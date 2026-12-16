@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="title">
+  <title id="title">团团伏在电脑前工作</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .wing { transform-origin: 116px 156px; animation: type 2s ease-in-out infinite; }
+      @keyframes type { 25%, 65% { transform: rotate(5deg); } 40%, 85% { transform: rotate(0deg); } }
+    }
+  </style>
+  <ellipse cx="160" cy="207" rx="121" ry="11" fill="#dee8d2"/>
+  <g stroke="#292b26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M140 191q16 6 34 7c7 0 11 6 4 8q-20 3-38-1-8-4 0-14Z" fill="#ffad55"/>
+    <path d="M51 151c-12-7-20-20-15-25 5-4 11 3 19 5 7 2 12-3 18-8 26-20 66-22 92-3 7-5 8-12 5-23-6-23 10-47 34-49 21-2 40 11 43 32 3 17-3 27-14 35-10 7-13 18-9 31 10 32-15 55-62 57h-39c-41 0-65-17-72-52Z" fill="#fffdf9"/>
+    <path d="M245 89c8 2 16 8 27 10 8 2 9 6 2 10-9 5-24 7-32 2-7-3-4-16 3-22Z" fill="#ffad55"/>
+    <ellipse cx="219" cy="82" rx="4.6" ry="5.8" fill="#292b26" stroke="none"/>
+    <path d="M166 193h106l-8 9H172Z" fill="#a4b4bc"/>
+    <path class="wing" d="M92 151q18 15 34 16c14-5 37-4 55 4 7 3 7 9 1 12-18 8-40 8-57 5q-19-4-25-15" fill="#f2f0e9"/>
+    <path d="M200 145q2-6 9-6h72q7 0 5 7l-13 41q-2 6-9 6h-78Z" fill="#94a6b4"/>
+    <path d="M239 175c-8 0-8-9-2-12 6-4 11 0 9 5-1 4-4 7-7 7Z" fill="#e8efe5" stroke="none"/>
+  </g>
+</svg>

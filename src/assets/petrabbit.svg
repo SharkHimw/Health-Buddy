@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 260" fill="none">
+<ellipse cx="140" cy="235" rx="73" ry="10" fill="#567442" opacity=".12"/>
+<g stroke="#48503f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="201" cy="208" r="19" fill="#fffdf9"/>
+<path d="M87 158c-13 24-19 50-7 65 14 17 104 17 119-2 11-17-1-47-15-64" fill="#fffdf9"/>
+<ellipse cx="140" cy="199" rx="26" ry="27" fill="#f2f0e9" stroke="none"/>
+<path d="M102 105C85 80 75 12 94 10c21-3 33 63 35 91m24 0c0-35 17-95 36-89 21 7-5 78-15 95" fill="#fffdf9"/>
+<path d="M109 87c-6-14-17-54-13-59 7 1 19 38 20 56m47 0c4-17 17-51 22-53 2 7-7 38-13 55" stroke="#e6b0ac" stroke-width="9"/>
+<path d="M94 97c-25 11-34 43-19 65 19 29 109 28 132-3 17-24-1-57-25-65-23-7-64-7-88 3Z" fill="#fffdf9"/>
+<g id="pet-eyes"><ellipse cx="110" cy="132" rx="4" ry="6" fill="#48503f" stroke="none"/><ellipse cx="171" cy="132" rx="4" ry="6" fill="#48503f" stroke="none"/></g>
+<path d="m136 145 5 4 5-4" fill="#d9978e" stroke="#d9978e"/><path d="M141 150v4m-9 1c4 5 7 3 9-1 3 4 6 6 10 1" stroke-width="2.5"/>
+<ellipse cx="95" cy="150" rx="10" ry="6" fill="#e8b8ae" stroke="none"/><ellipse cx="185" cy="150" rx="10" ry="6" fill="#e8b8ae" stroke="none"/>
+<path d="m110 204-5 17m65-17 6 17M92 229h32m33 0h31"/>
+</g></svg>

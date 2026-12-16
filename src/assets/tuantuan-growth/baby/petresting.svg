@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-baby-resting-title tt-baby-resting-desc">
+  <title id="tt-baby-resting-title">幼年团团 · 靠垫小憩</title>
+  <desc id="tt-baby-resting-desc">缩进星星小被子里，呼吸时被角一鼓一鼓。</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tt-baby-resting-nest { transform-origin: 150px 185px; animation: tt-baby-resting-nest 2.9s ease-in-out infinite; }
+      @keyframes tt-baby-resting-nest {
+        0%,100% { transform: scaleY(1); }
+        50% { transform: scaleY(1.055); }
+      }
+      .tt-baby-resting-dream { transform-origin: 5px 6px; animation: tt-baby-resting-dream 2.7s ease-out infinite; }
+      @keyframes tt-baby-resting-dream {
+        0% { opacity: 0; transform: translate(0px, 6px) scale(.62); }
+        27%, 62% { opacity: .93; }
+        100% { opacity: 0; transform: translate(19px, -24px) scale(1.15); }
+      }
+      .tt-baby-resting-sleepy { transform-origin: 5px 6px; animation: tt-baby-resting-sleepy 2.7s ease-out infinite; }
+      @keyframes tt-baby-resting-sleepy {
+        0%, 22% { opacity: 0; transform: translate(-10px, 9px); }
+        48% { opacity: .85; }
+        100% { opacity: 0; transform: translate(14px, -17px); }
+      }
+    }
+  </style>
+  <ellipse cx="155" cy="210" rx="103" ry="10" fill="#DEE8D2" stroke="none"/>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M75 176C66 177 55 186 62 199C68 214 106 213 157 213S247 214 251 197C256 178 238 175 221 174Z" fill="#AFC8DE"/>
+    <path d="M78 200q27 6 62 3m73-1q13 0 22-5" fill="none" stroke="#728FA7" stroke-width="2.4"/>
+    <g class="tt-baby-resting-nest">
+      <path d="M92 170C81 166 75 154 78 150C82 146 92 155 97 152Q113 129 152 137Q156 124 169 119Q153 112 176 112Q169 102 187 111C218 109 239 141 227 164C222 176 210 185 192 185H141Q105 185 92 170Z" fill="#FFFDF9"/>
+      <path d="M229 149q10 4 20 9c6 3 4 7-3 9q-12 3-21-3-5-4 4-15Z" fill="#FFAD55"/>
+      <ellipse cx="195" cy="159" rx="8" ry="4.2" fill="#F6C3A2" stroke="none"/>
+      <path d="M200 143q7 8 14 0" fill="none" stroke="#292B26" stroke-width="3.5"/>
+      <path d="M85 154C91 132 115 122 140 125Q166 126 168 141C157 155 156 169 163 185Q148 193 130 190Q98 191 85 154Z" fill="#A1BD86"/>
+      <path d="M159 129q15-3 17 9c-10 15-10 31-5 44q1 10-12 8c-10-19-8-42 0-61Z" fill="#D8E8BC" stroke-width="3.2"/>
+      <g transform="translate(124 154) scale(0.83)">
+        <path d="M-2-9Q0-14 3-8L5-4L10-3Q15-2 11 2L7 5L8 10Q8 14 4 12L0 10L-5 12Q-9 14-8 9L-7 5L-11 1Q-15-3-9-3L-4-4Z" fill="#FFF4C7" stroke="#855F39" stroke-width="2.4"/>
+      </g>
+      <ellipse cx="104" cy="148" rx="2.6" ry="2.6" fill="#FEF6D9" stroke="none"/>
+      <ellipse cx="140" cy="177" rx="2.6" ry="2.6" fill="#FEF6D9" stroke="none"/>
+      <ellipse cx="143" cy="140" rx="2.6" ry="2.6" fill="#FEF6D9" stroke="none"/>
+    </g>
+    <g transform="translate(225 89)">
+      <g class="tt-baby-resting-dream">
+        <path d="M0 0h11L0 12h11" fill="none" stroke="#65854D" stroke-width="3.1"/>
+      </g>
+      <g transform="translate(15 -18) scale(.7)">
+        <g class="tt-baby-resting-sleepy">
+          <path d="M0 0h11L0 12h11" fill="none" stroke="#65854D" stroke-width="3.1"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

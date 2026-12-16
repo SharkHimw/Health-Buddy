@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-youth-walking-title tt-youth-walking-desc">
+  <title id="tt-youth-walking-title">青年团团 · 散步</title>
+  <desc id="tt-youth-walking-desc">眯眼散步，边走边哼一段小曲。</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tt-youth-walking-far-leg { transform-origin: 0px 0px; animation: tt-youth-walking-far-leg 1.12s linear -0.56s infinite; }
+      @keyframes tt-youth-walking-far-leg {
+        0% { transform: skewX(17.65deg) scaleY(1.0000); }
+        25% { transform: skewX(0.00deg) scaleY(1.0000); }
+        50% { transform: skewX(-17.65deg) scaleY(1.0000); }
+        61% { transform: skewX(-21.80deg) scaleY(0.9091); }
+        76% { transform: skewX(0.00deg) scaleY(0.7273); }
+        91% { transform: skewX(18.43deg) scaleY(0.8864); }
+        100% { transform: skewX(17.65deg) scaleY(1.0000); }
+      }
+      .tt-youth-walking-far-foot { transform-origin: 0px 0px; animation: tt-youth-walking-far-foot 1.12s linear -0.56s infinite; }
+      @keyframes tt-youth-walking-far-foot {
+        0% { transform: translate(14px, 0px) rotate(0deg); }
+        25% { transform: translate(0px, 0px) rotate(0deg); }
+        50% { transform: translate(-14px, 0px) rotate(0deg); }
+        61% { transform: translate(-16px, -4px) rotate(17deg); }
+        76% { transform: translate(0px, -12px) rotate(3deg); }
+        91% { transform: translate(13px, -5px) rotate(-12deg); }
+        100% { transform: translate(14px, 0px) rotate(0deg); }
+      }
+      .tt-youth-walking-near-leg { transform-origin: 0px 0px; animation: tt-youth-walking-near-leg 1.12s linear infinite; }
+      @keyframes tt-youth-walking-near-leg {
+        0% { transform: skewX(17.65deg) scaleY(1.0000); }
+        25% { transform: skewX(0.00deg) scaleY(1.0000); }
+        50% { transform: skewX(-17.65deg) scaleY(1.0000); }
+        61% { transform: skewX(-21.80deg) scaleY(0.9091); }
+        76% { transform: skewX(0.00deg) scaleY(0.7273); }
+        91% { transform: skewX(18.43deg) scaleY(0.8864); }
+        100% { transform: skewX(17.65deg) scaleY(1.0000); }
+      }
+      .tt-youth-walking-near-foot { transform-origin: 0px 0px; animation: tt-youth-walking-near-foot 1.12s linear infinite; }
+      @keyframes tt-youth-walking-near-foot {
+        0% { transform: translate(14px, 0px) rotate(0deg); }
+        25% { transform: translate(0px, 0px) rotate(0deg); }
+        50% { transform: translate(-14px, 0px) rotate(0deg); }
+        61% { transform: translate(-16px, -4px) rotate(17deg); }
+        76% { transform: translate(0px, -12px) rotate(3deg); }
+        91% { transform: translate(13px, -5px) rotate(-12deg); }
+        100% { transform: translate(14px, 0px) rotate(0deg); }
+      }
+      .tt-youth-walking-wing { transform-origin: 165px 157px; animation: tt-youth-walking-wing 1.12s ease-in-out infinite; }
+      @keyframes tt-youth-walking-wing {
+        0%,100% { transform: rotate(-2deg); }
+        49% { transform: rotate(5deg); }
+      }
+      .tt-youth-walking-bounce { transform-origin: 150px 202px; animation: tt-youth-walking-bounce 0.56s ease-in-out infinite; }
+      @keyframes tt-youth-walking-bounce {
+        0%,100% { transform: translateY(1px) rotate(-1deg); }
+        44% { transform: translateY(-2px) rotate(1deg); }
+        90% { transform: translateY(0.5px) rotate(-1deg); }
+      }
+      .tt-youth-walking-stand { transform-origin: 154px 203px; animation: tt-youth-walking-up .24s ease-out backwards; }
+      @keyframes tt-youth-walking-up {
+        from { transform: scaleY(.41); }
+        to { transform: scaleY(1); }
+      }
+      .tt-youth-walking-rise { animation: tt-youth-walking-start .24s ease-out backwards; }
+      @keyframes tt-youth-walking-start {
+        from { transform: translateY(26px); }
+        to { transform: translateY(0px); }
+      }
+      .tt-youth-walking-breeze { animation: tt-youth-walking-breeze 1.4s linear infinite; }
+      @keyframes tt-youth-walking-breeze {
+        0% { opacity: 0; transform: translateX(7px); }
+        38% { opacity: .9; }
+        100% { opacity: 0; transform: translateX(-15px); }
+      }
+      .tt-youth-walking-hum { transform-origin: 0px 0px; animation: tt-youth-walking-hum 2.1s ease-in-out infinite; }
+      @keyframes tt-youth-walking-hum {
+        0% { opacity: 0; transform: translate(-3px, 15px) rotate(0deg); }
+        22%,64% { opacity: 1; }
+        100% { opacity: 0; transform: translate(13px, -9px) rotate(10deg); }
+      }
+      .tt-youth-walking-road { animation: tt-youth-walking-road 1.12s linear infinite; }
+      @keyframes tt-youth-walking-road {
+        from { stroke-dashoffset: 0; }
+        to { stroke-dashoffset: 56; }
+      }
+    }
+  </style>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="14" y="203" width="292" height="19" rx="8" fill="#D9E4CF" stroke="none"/>
+    <path d="M24 203H296" fill="none" stroke="#A0B290" stroke-width="2"/>
+    <g class="tt-youth-walking-road">
+      <path d="M24 214H296" fill="none" stroke="#F9FBF4" stroke-width="2.3" stroke-dasharray="22.400000000000002 33.6"/>
+    </g>
+    <g class="tt-youth-walking-stand">
+      <g transform="translate(140 152)">
+        <g class="tt-youth-walking-far-leg" transform="skewX(-17.7)">
+          <path d="M0 -4V44" fill="none" stroke="#292B26" stroke-width="12.8"/>
+          <path d="M0 -4V44" fill="none" stroke="#E39242" stroke-width="6.3"/>
+        </g>
+        <g transform="translate(0 44)">
+          <g class="tt-youth-walking-far-foot" transform="translate(-14 0)">
+            <path d="M-5-2Q0-6 6-3C14-1 23 1 23 4Q23 7 17 7H0Q-9 7-5-2Z" fill="#E39242" stroke-width="3.3"/>
+            <path d="M-3-4h6v5h-6Z" fill="#E39242" stroke="none"/>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(163 152)">
+        <g class="tt-youth-walking-near-leg" transform="skewX(17.7)">
+          <path d="M0 -4V44" fill="none" stroke="#292B26" stroke-width="12.8"/>
+          <path d="M0 -4V44" fill="none" stroke="#FFAD55" stroke-width="6.3"/>
+        </g>
+        <g transform="translate(0 44)">
+          <g class="tt-youth-walking-near-foot" transform="translate(14 0)">
+            <path d="M-5-2Q0-6 6-3C14-1 23 1 23 4Q23 7 17 7H0Q-9 7-5-2Z" fill="#FFAD55" stroke-width="3.3"/>
+            <path d="M-3-4h6v5h-6Z" fill="#FFAD55" stroke="none"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g class="tt-youth-walking-rise">
+      <g transform="translate(0 -26)">
+        <g class="tt-youth-walking-bounce">
+          <path d="M75 157 C64 150 58 139 62 135 C66 131 73 138 80 140 C87 142 90 136 98 131 C117 118 142 116 162 124 C164 121 163 116 162 109 C160 93 168 80 181 73 C179 69 174 66 176 64 C179 61 189 64 195 69 C220 64 241 81 242 104 C243 119 235 128 225 134 C218 138 218 143 220 151 C228 182 205 202 166 203 H136 C103 203 82 187 75 157Z" fill="#FFFDF9"/>
+          <g class="tt-youth-walking-wing">
+            <path d="M102 156c7 8 15 11 23 11 0 7 9 12 20 13 21 2 40-9 47-25" fill="#F2F0E9"/>
+          </g>
+          <path d="M240 104c8 2 14 7 23 9 8 1 9 5 3 9-8 5-20 6-27 3-6-3-5-15 1-21Z" fill="#FFAD55"/>
+          <ellipse cx="206" cy="113" rx="6.5" ry="3.4" fill="#F6C3A2" stroke="none" opacity=".7"/>
+          <path d="M209 98q7-9 14 0" fill="none" stroke="#292B26" stroke-width="3.6"/>
+        </g>
+      </g>
+    </g>
+    <g class="tt-youth-walking-breeze">
+      <path d="M37 83h19m-27 14h17m-8 14h20" fill="none" stroke="#9CB490" stroke-width="2.8"/>
+    </g>
+    <g transform="translate(262 52)">
+      <g class="tt-youth-walking-hum">
+        <path d="M-2 2V-12L8-15V-1" fill="none" stroke="#68865B" stroke-width="2.8"/>
+        <ellipse cx="-5" cy="3" rx="4.6" ry="3.5" fill="#65854D" stroke="none"/>
+        <ellipse cx="5" cy="0" rx="4.6" ry="3.5" fill="#65854D" stroke="none"/>
+      </g>
+    </g>
+  </g>
+</svg>

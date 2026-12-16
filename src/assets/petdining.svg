@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="title">
+  <title id="title">团团低头吃饭</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .goose { transform-origin: 158px 190px; animation: eat 4.8s infinite; }
+      .bill { transform-origin: 246px 117px; animation: chew 4.8s infinite; }
+
+      @keyframes eat {
+        0%, 6%, 60%, 100% { transform: none; }
+        21%, 25% { transform: translateX(-5px) rotate(24deg); }
+        33%, 37% { transform: rotate(9deg); }
+        47%, 51% { transform: translateX(-5px) rotate(23deg); }
+      }
+
+      @keyframes chew {
+        0%, 62%, 71%, 80%, 100% { transform: none; }
+        66%, 76% { transform: rotate(9deg); }
+      }
+    }
+  </style>
+  <ellipse cx="163" cy="207" rx="130" ry="10" fill="#dee8d2"/>
+  <g stroke="#292b26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#ffad55" d="M150 187c10 6 23 10 37 11 8 1 10 6 2 8-12 4-31 2-42-1-8-3-5-14 3-18Z"/>
+
+    <g class="goose">
+      <path fill="#fffdf9" d="M59 150c-12-7-20-19-15-24 5-5 12 3 20 5 7 2 12-3 18-8 24-19 65-21 94-4 6-4 9-10 7-20-4-22 13-43 36-43 22 0 38 15 39 35 1 16-5 27-18 33-10 6-13 15-9 27 9 29-15 51-61 52h-38c-37 0-64-17-73-53Z"/>
+      <path fill="#f2f0e9" d="M92 150c9 10 17 13 27 13-1 8 9 14 22 16 26 4 55-9 65-31"/>
+      <path class="bill" fill="#ffad55" d="M248 112c8 0 19 5 29 6 5 1 6 4 1 6-10 5-23 5-31 0-4-3-4-8 1-12Z"/>
+      <path fill="#ffad55" d="M255 101c8 2 15 8 24 10 5 2 6 5 1 7-10 3-23 0-31-4-4-2 0-14 6-13Z"/>
+      <ellipse cx="230" cy="95" rx="4.6" ry="5.6" fill="#292b26" stroke="none"/>
+    </g>
+
+    <ellipse cx="268" cy="177" rx="35" ry="10" fill="#557456"/>
+    <path fill="#e9b974" stroke="none" d="M239 177c5-3 7-8 13-7 4 0 7-4 12-3 5 1 6 3 10 3 8-2 11 3 16 4l7 5c-13 9-45 9-58-2Z"/>
+    <path fill="#bccc9f" d="M233 177c7 10 63 11 70 0l-5 13c-4 11-15 16-30 16s-26-5-30-16Z"/>
+    <path fill="none" stroke="#667c52" stroke-width="2.5" d="M251 191q16 7 33 1"/>
+  </g>
+</svg>

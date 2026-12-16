@@ -1,0 +1,8 @@
+# Copy to application-local.properties and fill in your local MySQL password.
+# This directory is resolved from either backend/ or the project root.
+spring.datasource.password=${DB_PASSWORD:YOUR_MYSQL_PASSWORD}
+# Optional temporary experience account for local development. Keep false when deploying.
+app.dev-login-enabled=false
+
+# Optional: configure this in application-local.properties or set DEEPSEEK_API_KEY.
+# app.ai.deepseek.api-key=

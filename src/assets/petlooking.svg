@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="tt-look" viewBox="0 0 320 232" role="img" aria-labelledby="tt-look-title tt-look-desc">
+  <title id="tt-look-title">团团左顾右盼</title>
+  <desc id="tt-look-desc">团团站在浅绿色路面上，转过长脖子向左看，再转回右边。</desc>
+
+  <style>
+    .tt-look {
+      --look-cycle: 1.6s;
+    }
+
+    .tt-look__silhouette {
+      --right: path("M65 128 C55 122 48 110 53 105 C57 101 63 106 69 108 C77 111 83 107 91 102 C115 86 140 83 163 92 C174 96 181 91 182 78 C182 65 179 55 185 43 C191 30 203 24 218 27 C239 29 251 44 250 60 C249 74 239 80 228 84 C216 89 215 103 219 119 C231 150 201 174 164 176 C119 179 82 165 65 128 Z");
+      --front: path("M65 128 C55 122 48 110 53 105 C57 101 63 106 69 108 C77 111 83 107 91 102 C115 86 140 83 163 92 C174 96 180 91 177 78 C172 67 168 56 175 43 C182 29 192 24 203 25 C224 25 235 41 234 57 C234 72 228 80 219 87 C211 95 215 105 219 119 C231 150 201 174 164 176 C119 179 82 165 65 128 Z");
+      --left: path("M65 128 C55 122 48 110 53 105 C57 101 63 106 69 108 C77 111 83 107 91 102 C115 86 140 83 163 92 C174 96 176 89 165 81 C154 75 140 66 141 54 C140 39 151 28 168 27 C189 26 205 40 206 58 C207 72 205 83 208 92 C212 101 216 108 219 119 C231 150 201 174 164 176 C119 179 82 165 65 128 Z");
+    }
+
+    .tt-look__bill {
+      --right: path("M241 58 C250 59 262 67 282 70 C291 72 291 78 282 82 C270 89 251 87 243 81 C237 77 237 64 241 58 Z");
+      --front: path("M188 64 C194 61 208 61 214 64 C221 68 221 74 215 78 C207 84 195 84 187 78 C181 74 182 68 188 64 Z");
+      --left: path("M113 71 C124 69 134 65 145 58 C152 57 155 67 153 75 C151 84 135 88 120 84 C112 82 103 75 113 71 Z");
+    }
+
+    .tt-look__other-eye {
+      opacity: 0;
+    }
+
+    @supports (d: path("M0 0")) {
+      .tt-look__silhouette, .tt-look__bill {
+        animation: tt-look-turn var(--look-cycle) ease-in-out infinite;
+      }
+
+      .tt-look__eye {
+        animation: tt-look-gaze var(--look-cycle) ease-in-out infinite;
+      }
+
+      .tt-look__other-eye {
+        animation: tt-look-front-eye var(--look-cycle) ease-in-out infinite;
+      }
+    }
+
+    @keyframes tt-look-turn {
+      0%, 12%, 90%, 100% { d: var(--right); }
+      25%, 77% { d: var(--front); }
+      38%, 64% { d: var(--left); }
+    }
+
+    @keyframes tt-look-gaze {
+      0%, 12%, 90%, 100% { transform: translate(0, 0); }
+      25%, 77% { transform: translate(-21px, 2px); }
+      38%, 64% { transform: translate(-72px, 1px); }
+    }
+
+    @keyframes tt-look-front-eye {
+      0%, 16%, 34%, 68%, 86%, 100% { opacity: 0; }
+      25%, 77% { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tt-look .tt-look__silhouette, .tt-look .tt-look__bill,
+      .tt-look .tt-look__eye, .tt-look .tt-look__other-eye { animation: none; }
+    }
+  </style>
+
+  <defs>
+    <path id="tt-look-foot" d="M-5-4H6L5 37c5 1 15 3 19 7 3 3 1 5-4 5H0c-5 0-7-2-7-6Z"/>
+  </defs>
+
+  <rect x="14" y="203" width="292" height="19" rx="8" fill="#D9E4CF"/>
+  <path d="M24 203h272" fill="none" stroke="#A0B290" stroke-width="2" stroke-linecap="round"/>
+  <path d="M24 214h272" fill="none" stroke="#F9FBF4" stroke-width="2" stroke-linecap="round" stroke-dasharray="16 24"/>
+
+  <g stroke="#292B26" stroke-width="3.6" stroke-linejoin="round">
+    <use href="#tt-look-foot" x="143" y="154" fill="#E39242"/>
+    <use href="#tt-look-foot" x="173" y="154" fill="#FFAD55"/>
+  </g>
+
+  <g stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path class="tt-look__silhouette" fill="#FFFDF9"
+          d="M65 128 C55 122 48 110 53 105 C57 101 63 106 69 108 C77 111 83 107 91 102 C115 86 140 83 163 92 C174 96 181 91 182 78 C182 65 179 55 185 43 C191 30 203 24 218 27 C239 29 251 44 250 60 C249 74 239 80 228 84 C216 89 215 103 219 119 C231 150 201 174 164 176 C119 179 82 165 65 128 Z"/>
+    <path fill="none" d="M93 124c10 11 20 15 32 14-1 9 9 17 23 18 23 2 45-11 54-30"/>
+    <path class="tt-look__bill" fill="#FFAD55"
+          d="M241 58 C250 59 262 67 282 70 C291 72 291 78 282 82 C270 89 251 87 243 81 C237 77 237 64 241 58 Z"/>
+    <ellipse class="tt-look__eye" cx="232" cy="53" rx="3.7" ry="5.3" fill="#292B26" stroke="none"/>
+    <ellipse class="tt-look__other-eye" cx="193" cy="55" rx="3.7" ry="5.3" fill="#292B26" stroke="none"/>
+  </g>
+</svg>

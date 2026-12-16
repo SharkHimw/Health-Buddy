@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-baby-sleeping-title tt-baby-sleeping-desc">
+  <title id="tt-baby-sleeping-title">幼年团团 · 打瞌睡</title>
+  <desc id="tt-baby-sleeping-desc">小翅膀偶尔动一下，脑袋随呼吸轻轻抬起。</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tt-baby-sleeping-tuck { transform-origin: 157px 170px; animation: tt-baby-sleeping-tuck 5.4s ease-in-out infinite; }
+      @keyframes tt-baby-sleeping-tuck {
+        0%, 55%, 73%, 100% { transform: rotate(0deg); }
+        60% { transform: rotate(5deg); }
+        68% { transform: rotate(2deg); }
+      }
+      .tt-baby-sleeping-doze { transform-origin: 153px 203px; animation: tt-baby-sleeping-doze 2.7s ease-in-out infinite; }
+      @keyframes tt-baby-sleeping-doze {
+        0%, 100% { transform: scaleY(1) rotate(0deg); }
+        46% { transform: scaleY(1.041) rotate(-1deg); }
+        82% { transform: scaleY(.998) rotate(.35deg); }
+      }
+      .tt-baby-sleeping-dream { transform-origin: 5px 6px; animation: tt-baby-sleeping-dream 2.7s ease-out infinite; }
+      @keyframes tt-baby-sleeping-dream {
+        0% { opacity: 0; transform: translate(0px, 6px) scale(.62); }
+        27%, 62% { opacity: .93; }
+        100% { opacity: 0; transform: translate(19px, -24px) scale(1.15); }
+      }
+      .tt-baby-sleeping-sleepy { transform-origin: 5px 6px; animation: tt-baby-sleeping-sleepy 2.7s ease-out infinite; }
+      @keyframes tt-baby-sleeping-sleepy {
+        0%, 22% { opacity: 0; transform: translate(-10px, 9px); }
+        48% { opacity: .85; }
+        100% { opacity: 0; transform: translate(14px, -17px); }
+      }
+    }
+  </style>
+  <ellipse cx="153" cy="205" rx="73" ry="8" fill="#DEE8D2" stroke="none"/>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M151 195c6 3 13 4 21 5 6 1 9 6 3 8-6 2-18 2-25 0-5-2-5-10 1-13Z" fill="#FFAD55"/>
+    <g class="tt-baby-sleeping-doze">
+      <path d="M91 168 C83 163 77 153 81 150 C84 147 91 154 97 152 C105 142 117 136 132 134 Q136 134 136 130 C136 114 144 100 158 93 C154 89 148 88 148 85 C149 81 160 82 168 87 C166 83 162 79 164 77 C167 74 178 80 183 87 C207 86 225 103 225 125 C225 137 220 146 213 152 Q210 154 210.5 158 C212 183 194 202 162 203 H143 C116 203 97 191 91 168Z" fill="#FFFDF9"/>
+      <g class="tt-baby-sleeping-tuck">
+        <path d="M112 164c5 6 11 8 17 8 0 5 6 9 15 9 13 0 23-7 27-17" fill="#F2F0E9"/>
+      </g>
+      <path d="M223 123c6 1 11 5 19 6 7 1 7 5 2 8-6 4-16 5-22 2-5-2-4-11 1-16Z" fill="#FFAD55"/>
+      <ellipse cx="189" cy="134" rx="8" ry="4.2" fill="#F6C3A2" stroke="none"/>
+      <path d="M194 118q7 8 14 0" fill="none" stroke="#292B26" stroke-width="3.5"/>
+    </g>
+    <g transform="translate(232 91)">
+      <g class="tt-baby-sleeping-dream">
+        <path d="M0 0h11L0 12h11" fill="none" stroke="#65854D" stroke-width="3.1"/>
+      </g>
+      <g transform="translate(15 -18) scale(.7)">
+        <g class="tt-baby-sleeping-sleepy">
+          <path d="M0 0h11L0 12h11" fill="none" stroke="#65854D" stroke-width="3.1"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

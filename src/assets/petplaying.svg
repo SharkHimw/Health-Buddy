@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="title">
+  <title id="title">团团用嘴轻推皮球</title>
+  <defs>
+    <clipPath id="ball-edge">
+      <circle cx="260" cy="183" r="21"/>
+    </clipPath>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .goose { transform-origin: 152px 185px; animation: nudge 3.5s ease-in-out infinite; }
+      .ball { animation: roll 3.5s ease-in-out infinite; }
+      .panels { transform-origin: 260px 183px; animation: spin 3.5s ease-in-out infinite; }
+
+      @keyframes nudge {
+        0%, 12%, 52%, 100% { transform: none; }
+        28% { transform: translateX(7px) rotate(3deg); }
+      }
+
+      @keyframes roll {
+        0%, 25%, 100% { transform: translateX(0); }
+        62% { transform: translateX(27px); }
+      }
+
+      @keyframes spin {
+        0%, 25%, 100% { transform: rotate(0); }
+        62% { transform: rotate(74deg); }
+      }
+    }
+  </style>
+  <ellipse cx="151" cy="207" rx="110" ry="11" fill="#dee8d2"/>
+  <g stroke="#292b26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M151 188q13 3 28 1c7-1 11 5 6 9-8 7-22 9-34 7-7-1-8-12 0-17Z" fill="#e89647"/>
+    <path d="M124 189q12 7 26 10c8 1 10 6 3 9-10 3-26 1-36-3-7-3-2-12 7-16Z" fill="#ffad55"/>
+    <g class="goose">
+      <path d="M53 151c-12-8-19-21-13-25 5-4 12 4 20 6 7 2 13-2 20-7 27-18 55-17 79-5 7 4 13 2 19-6 10-14 31-18 46-10 13 7 21 20 18 34-2 12-11 20-24 24-10 3-16 9-24 17-14 15-36 22-65 22h-13c-36 0-60-21-63-50Z" fill="#fffdf9"/>
+      <path d="M234 137c8 2 15 10 22 14 6 2 6 6 0 9-8 4-21 1-27-4-5-4-1-18 5-19Z" fill="#ffad55"/>
+      <ellipse cx="219" cy="129" rx="4.6" ry="5.5" fill="#292b26" stroke="none"/>
+      <path fill="#f2f0e9" d="M92 150c9 10 17 13 27 13-1 8 9 14 22 16 26 4 55-9 65-31"/>
+    </g>
+  </g>
+  <g class="ball">
+    <ellipse cx="260" cy="206" rx="23" ry="5" fill="#d3dfc8"/>
+    <g clip-path="url(#ball-edge)">
+      <circle cx="260" cy="183" r="21" fill="#eeb275"/>
+      <g class="panels">
+        <path d="M236 179q10-15 32-19 2 20 16 31l-9 19q-13-24-39-17Z" fill="#91b6a3"/>
+        <path d="M238 179q10-15 30-17 2 18 14 30m-43 1q23-4 37 14" fill="none" stroke="#fff4d9" stroke-width="2.5"/>
+      </g>
+    </g>
+    <circle cx="260" cy="183" r="21" fill="none" stroke="#292b26" stroke-width="4"/>
+    <path d="M247 179q2-5 7-7" fill="none" stroke="#fff9e9" stroke-width="2.8" stroke-linecap="round" opacity=".85"/>
+  </g>
+</svg>

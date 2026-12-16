@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-youth-working-title tt-youth-working-desc">
+  <title id="tt-youth-working-title">青年团团 · 工作</title>
+  <desc id="tt-youth-working-desc">用翅膀有节奏地敲键盘，偶尔抬头眨眼。</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tt-youth-working-tap { transform-origin: 115px 146px; animation: tt-youth-working-tap 1.52s ease-in-out infinite; }
+      @keyframes tt-youth-working-tap {
+        0%, 32%, 68%,100% { transform: rotate(0deg); }
+        18%, 51%, 83% { transform: rotate(7deg); }
+      }
+      .tt-youth-working-blink { transform-origin: 216px 98px; animation: tt-youth-working-blink 4.8s ease-in-out infinite; }
+      @keyframes tt-youth-working-blink {
+        0%, 30%, 36%, 100% { transform: scaleY(1); }
+        33% { transform: scaleY(.08); }
+      }
+      .tt-youth-working-work { transform-origin: 150px 203px; animation: tt-youth-working-work 4.56s ease-in-out infinite; }
+      @keyframes tt-youth-working-work {
+        0%, 100% { transform: rotate(0deg); }
+        33%, 52% { transform: rotate(2deg); }
+        74% { transform: rotate(-1deg); }
+      }
+    }
+  </style>
+  <ellipse cx="161" cy="207" rx="127" ry="9" fill="#DEE8D2" stroke="none"/>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(-30 0)">
+      <path d="M153 194c7 4 18 4 29 5 6 1 9 6 3 8-8 3-23 2-32 0-6-1-6-10 0-13Z" fill="#FFAD55"/>
+      <g class="tt-youth-working-work">
+        <path d="M75 157 C64 150 58 139 62 135 C66 131 73 138 80 140 C87 142 90 136 98 131 C117 118 142 116 162 124 C164 121 163 116 162 109 C160 93 168 80 181 73 C179 69 174 66 176 64 C179 61 189 64 195 69 C220 64 241 81 242 104 C243 119 235 128 225 134 C218 138 218 143 220 151 C228 182 205 202 166 203 H136 C103 203 82 187 75 157Z" fill="#FFFDF9"/>
+        <path d="M240 104c8 2 14 7 23 9 8 1 9 5 3 9-8 5-20 6-27 3-6-3-5-15 1-21Z" fill="#FFAD55"/>
+        <ellipse cx="206" cy="113" rx="6.5" ry="3.4" fill="#F6C3A2" stroke="none" opacity=".7"/>
+        <g class="tt-youth-working-blink">
+          <ellipse cx="216" cy="98" rx="5.4" ry="6.5" fill="#292B26" stroke="none"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(0 0)">
+      <path d="M146 192H265Q265 201 257 202H155Q146 201 146 192Z" fill="#AFBCC3"/>
+      <path d="M153 188h5m4 0h5m4 0h5" fill="none" stroke="#698190" stroke-width="2.2"/>
+      <path d="M189 192l20-37q2-7 9-7h60q7 0 5 8l-12 30q-2 6-9 6Z" fill="#8BAABC"/>
+      <path d="M230 169q11-1 17-12 5 17-12 20Z" fill="#E7F2DB" stroke="none"/>
+      <path d="M228 179l12-12" fill="none" stroke="#DFF1D6" stroke-width="2.4"/>
+    </g>
+    <g class="tt-youth-working-tap">
+      <path d="M113 141q10 13 32 17 27 1 33 10c8 13-15 16-32 12q-19-4-32-14" fill="#F2F0E9"/>
+    </g>
+  </g>
+</svg>

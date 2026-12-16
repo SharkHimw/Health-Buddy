@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-youth-studying-title tt-youth-studying-desc">
+  <title id="tt-youth-studying-title">青年团团 · 学习</title>
+  <desc id="tt-youth-studying-desc">看一本带橙色书签的笔记，读完一段再翻页。</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tt-youth-studying-blink { transform-origin: 216px 98px; animation: tt-youth-studying-blink 4.8s ease-in-out infinite; }
+      @keyframes tt-youth-studying-blink {
+        0%, 30%, 36%, 100% { transform: scaleY(1); }
+        33% { transform: scaleY(.08); }
+      }
+      .tt-youth-studying-reading { transform-origin: 147px 200px; animation: tt-youth-studying-reading 6.6s ease-in-out infinite; }
+      @keyframes tt-youth-studying-reading {
+        0%, 100% { transform: rotate(2deg); }
+        27%, 56% { transform: rotate(8deg); }
+        67%, 79% { transform: rotate(0deg); }
+      }
+      .tt-youth-studying-turn { transform-origin: 0px 20px; animation: tt-youth-studying-turn 6.6s ease-in-out infinite; }
+      @keyframes tt-youth-studying-turn {
+        0%, 52% { transform: skewY(0deg) scaleX(1); opacity: 0; }
+        56% { transform: skewY(0deg) scaleX(1); opacity: 1; }
+        61% { transform: skewY(-21deg) scaleX(.72); opacity: 1; }
+        65% { transform: skewY(-42deg) scaleX(.03); opacity: 1; }
+        69% { transform: skewY(23deg) scaleX(-.7); opacity: 1; }
+        74% { transform: skewY(0deg) scaleX(-1); opacity: 1; }
+        77%,100% { transform: skewY(0deg) scaleX(-1); opacity: 0; }
+      }
+    }
+  </style>
+  <ellipse cx="156" cy="209" rx="131" ry="10" fill="#DEE8D2" stroke="none"/>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(-26 0)">
+      <path d="M153 194c7 4 18 4 29 5 6 1 9 6 3 8-8 3-23 2-32 0-6-1-6-10 0-13Z" fill="#FFAD55"/>
+      <g class="tt-youth-studying-reading">
+        <path d="M75 157 C64 150 58 139 62 135 C66 131 73 138 80 140 C87 142 90 136 98 131 C117 118 142 116 162 124 C164 121 163 116 162 109 C160 93 168 80 181 73 C179 69 174 66 176 64 C179 61 189 64 195 69 C220 64 241 81 242 104 C243 119 235 128 225 134 C218 138 218 143 220 151 C228 182 205 202 166 203 H136 C103 203 82 187 75 157Z" fill="#FFFDF9"/>
+        <path d="M102 156c7 8 15 11 23 11 0 7 9 12 20 13 21 2 40-9 47-25" fill="#F2F0E9"/>
+        <path d="M240 104c8 2 14 7 23 9 8 1 9 5 3 9-8 5-20 6-27 3-6-3-5-15 1-21Z" fill="#FFAD55"/>
+        <ellipse cx="206" cy="113" rx="6.5" ry="3.4" fill="#F6C3A2" stroke="none" opacity=".7"/>
+        <g class="tt-youth-studying-blink">
+          <ellipse cx="216" cy="98" rx="5.4" ry="6.5" fill="#292B26" stroke="none"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(202 160)">
+      <g transform="scale(1.05)">
+        <path d="M-70-4Q-34-15 0 0Q36-15 70-4L80 38Q37 31 0 50Q-40 31-80 38Z" fill="#83A993"/>
+        <path d="M32 31l2 17 6-5 6 3-2-17Z" fill="#E79862" stroke-width="2.1"/>
+        <path d="M-67-8Q-33-17 0-2Q33-17 67-8L75 31Q37 25 0 43Q-37 25-75 31Z" fill="#FFF7DE"/>
+        <path d="M0-2V42" fill="none" stroke="#292B26" stroke-width="2.6"/>
+        <path d="M-57 2q18-3 43 6m-45 4q23-3 45 5m-47 5q23-3 37 2" fill="none" stroke="#A69777" stroke-width="2.6"/>
+        <path d="M13 8q22-9 42-7m-42 16q18-8 45-7M13 26q15-6 32-7" fill="none" stroke="#A69777" stroke-width="2.6"/>
+        <g class="tt-youth-studying-turn" opacity="0">
+          <path d="M0-2Q33-17 67-8L75 31Q37 25 0 43Z" fill="#FFFAEB" stroke-width="2.5"/>
+          <path d="M13 11q25-9 44-6M13 20q24-8 38-6" fill="none" stroke="#A69777" stroke-width="2.2"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-youth-dining-title tt-youth-dining-desc">
+  <title id="tt-youth-dining-title">青年团团 · 吃饭</title>
+  <desc id="tt-youth-dining-desc">低头吃两口，再抬头慢慢嚼。</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tt-youth-dining-blink { transform-origin: 218px 129px; animation: tt-youth-dining-blink 4.8s ease-in-out infinite; }
+      @keyframes tt-youth-dining-blink {
+        0%, 30%, 36%, 100% { transform: scaleY(1); }
+        33% { transform: scaleY(.08); }
+      }
+      .tt-youth-dining-crumb { animation: tt-youth-dining-crumb 4.9s linear infinite; }
+      @keyframes tt-youth-dining-crumb {
+        0%, 23%, 79%, 100% { opacity: 0; }
+        29%, 69% { opacity: 1; }
+      }
+      .tt-youth-dining-chew { transform-origin: 238px 148px; animation: tt-youth-dining-chew 4.9s ease-in-out infinite; }
+      @keyframes tt-youth-dining-chew {
+        0%, 55%, 66%, 76%, 90%, 100% { transform: rotate(0deg); }
+        61%, 71%, 82% { transform: rotate(-7deg); }
+      }
+      .tt-youth-dining-dip { transform-origin: 135px 202px; animation: tt-youth-dining-dip 4.9s ease-in-out infinite; }
+      @keyframes tt-youth-dining-dip {
+        0%, 8%, 60%, 100% { transform: rotate(-7deg); }
+        24%, 28%, 48%, 51% { transform: rotate(8deg); }
+        38% { transform: rotate(-1deg); }
+        74% { transform: rotate(-11deg); }
+      }
+    }
+  </style>
+  <ellipse cx="165" cy="208" rx="136" ry="10" fill="#DEE8D2" stroke="none"/>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(265 180)">
+      <ellipse rx="34" ry="10" fill="#5B7751"/>
+      <path d="M-30 1q1-9 10-9 5-8 12-5 6-7 12-1 12-6 15 5 8-1 11 9-21 15-60 1Z" fill="#FFE0A4" stroke="none"/>
+      <ellipse cx="-16" cy="-5" rx="4" ry="4" fill="#E99458" stroke="none"/>
+      <ellipse cx="-3" cy="-9" rx="3.2" ry="3.2" fill="#65854D" stroke="none"/>
+      <ellipse cx="12" cy="-6" rx="4" ry="4" fill="#EFAC61" stroke="none"/>
+      <ellipse cx="21" cy="-3" rx="3" ry="3" fill="#65854D" stroke="none"/>
+    </g>
+    <path d="M108 191q19 7 36 8c6 1 9 6 3 8q-20 4-41-1Z" fill="#FFAD55"/>
+    <g class="tt-youth-dining-dip">
+      <path d="M53 146C41 139 36 127 40 124Q44 121 57 129Q63 133 72 126Q108 101 152 120Q163 124 173 112Q165 98 184 104C207 88 234 99 242 121C249 141 239 157 221 165Q216 167 209 175Q191 203 147 203H120Q68 203 53 146Z" fill="#FFFDF9"/>
+      <path d="M78 149q12 14 26 13c0 8 13 16 27 16q31 1 47-25" fill="#F2F0E9"/>
+      <g class="tt-youth-dining-chew">
+        <path d="M241 137c8 3 13 9 23 13 6 3 5 7-2 9-10 3-22 1-29-5q-3-6 8-17Z" fill="#FFAD55"/>
+        <path d="M243 151q15 5 22 3" fill="none" stroke="#292B26" stroke-width="2.2"/>
+        <g class="tt-youth-dining-crumb" opacity="0">
+          <ellipse cx="253" cy="147" rx="3.7" ry="3.7" fill="#FFF1BA" stroke="none"/>
+          <ellipse cx="248" cy="148" rx="2" ry="2" fill="#D98F46" stroke="none"/>
+        </g>
+      </g>
+      <ellipse cx="208" cy="144" rx="6.5" ry="3.4" fill="#F6C3A2" stroke="none" opacity=".7"/>
+      <g class="tt-youth-dining-blink">
+        <ellipse cx="218" cy="129" rx="5.4" ry="6.5" fill="#292B26" stroke="none"/>
+      </g>
+    </g>
+    <g transform="translate(265 180)">
+      <path d="M-34 0C-24 12 25 12 34 0L29 13Q23 27 0 27Q-24 27-29 13Z" fill="#BCCC9F"/>
+      <path d="M-14 15q14 6 28 0" fill="none" stroke="#668451" stroke-width="2.8"/>
+    </g>
+  </g>
+</svg>

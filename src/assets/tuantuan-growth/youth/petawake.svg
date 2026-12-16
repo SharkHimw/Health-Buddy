@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="young-title young-desc">
+  <title id="young-title">青年时期的团团</title>
+  <desc id="young-desc">团团稍稍伸长了脖子，翅膀和尾羽也长开了，头顶还留着一撮向后翘的小绒毛。</desc>
+
+  <ellipse cx="150" cy="204" rx="93" ry="10" fill="#DEE8D2"/>
+  <g stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path id="young-foot" fill="#FFAD55"
+          d="M153 194c7 4 18 4 29 5 6 1 9 6 3 8-8 3-23 2-32 0-6-1-6-10 0-13Z"/>
+
+    <path id="young-body" fill="#FFFDF9"
+          d="M75 157
+             C64 150 58 139 62 135
+             C66 131 73 138 80 140
+             C87 142 90 136 98 131
+             C117 118 142 116 162 124
+             C164 121 163 116 162 109
+             C160 93 168 80 181 73
+             C179 69 174 66 176 64
+             C179 61 189 64 195 69
+             C220 64 241 81 242 104
+             C243 119 235 128 225 134
+             C218 138 218 143 220 151
+             C228 182 205 202 166 203
+             H136
+             C103 203 82 187 75 157Z"/>
+
+    <path id="young-wing" fill="#F2F0E9"
+          d="M102 156c7 8 15 11 23 11 0 7 9 12 20 13 21 2 40-9 47-25"/>
+
+    <path id="young-bill" fill="#FFAD55"
+          d="M240 104c8 2 14 7 23 9 8 1 9 5 3 9-8 5-20 6-27 3-6-3-5-15 1-21Z"/>
+    <ellipse cx="206" cy="113" rx="6.5" ry="3.4" fill="#F6C3A2" opacity=".7" stroke="none"/>
+    <ellipse cx="216" cy="98" rx="5.4" ry="6.5" fill="#292B26" stroke="none"/>
+  </g>
+</svg>

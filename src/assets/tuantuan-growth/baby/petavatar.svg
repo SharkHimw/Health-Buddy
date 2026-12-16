@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="tt-baby-avatar-title tt-baby-avatar-desc">
+  <title id="tt-baby-avatar-title">幼年团团 · 头像</title>
+  <desc id="tt-baby-avatar-desc">圆脸小鹅头像，保留亮眼和两撮小绒毛。</desc>
+  <g fill="none" stroke="#292B26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 68C5 57 13 52 14 48C6 37 8 22 21 14Q11 6 26 10Q20 0 34 9C49 8 56 19 56 31Q56 42 47 48Q45 51 49 56L56 68Z" fill="#FFFDF9"/>
+    <path d="M54 30q3 2 7 3 4 2-2 5-6 2-8-1-1-4 3-7Z" fill="#FFAD55"/>
+    <ellipse cx="34" cy="36.5" rx="4.6" ry="2.1" fill="#F6C3A2" stroke="none"/>
+    <ellipse cx="42" cy="28" rx="3.65" ry="4.2" fill="#292B26" stroke="none"/>
+    <ellipse cx="43.168" cy="26.572" rx="1.0585" ry="1.0585" fill="#FFFFFF" stroke="none"/>
+  </g>
+</svg>

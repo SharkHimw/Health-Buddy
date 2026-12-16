@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 130" role="img" aria-labelledby="title">
+  <title id="title">双翅扶着卡片的团团</title>
+
+  <g stroke="#292b26" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#fffdf9" d="M17 104C8 98 3 86 8 80c5-6 12 5 19 5 6 0 11-5 19-10 12-8 28-10 41 0 4-6 2-12-1-20-7-20 5-38 24-43 20-6 38 6 42 26 3 13-2 21-10 26-9 6-7 15-3 23 3 7 5 12 5 17"/>
+    <path fill="#ffad55" d="M151 43c6 2 12 5 19 6 7 1 8 5 2 9-7 6-16 7-24 4-6-2-7-8-3-14 2-4 4-6 6-5Z"/>
+    <ellipse cx="130" cy="37" rx="4.5" ry="5" fill="#292b26" stroke="none"/>
+
+    <path fill="#fffdf9" d="M35 105c0-9 9-17 20-17 12 0 22 8 22 17 0 7-5 11-11 11-3 0-5-1-6-3-5 6-14 6-20 2-3-2-5-6-5-10Z"/>
+    <path fill="none" d="M60 113c2-2 3-4 3-6"/>
+
+    <path fill="#fffdf9" d="M110 108c0-10 10-19 22-19 11 0 20 7 20 17 0 9-9 14-18 14-6 0-10-2-13-6-4 3-11 0-11-6Z"/>
+    <path fill="none" d="M121 114c-1-2-2-4-2-6"/>
+  </g>
+</svg>

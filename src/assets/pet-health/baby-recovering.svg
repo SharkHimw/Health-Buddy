@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" fill="none">
+  <title>慢慢恢复</title>
+  <style>
+    .buddy { transform-origin: 50% 82%; animation: breathe 3.6s ease-in-out infinite }
+    @keyframes breathe { 45% { transform: translateY(-3px) scaleY(1.025) } }
+    .lift { animation: float 3.6s ease-in-out infinite }
+    @keyframes float { 0%,100% { opacity:.12; transform: translateY(6px) scale(.7) } 55% { opacity:1; transform:translateY(-9px) } }
+
+    @media (prefers-reduced-motion:reduce) { * { animation:none !important } }
+  </style>
+  <ellipse cx="153" cy="205" rx="73" ry="8" fill="#DEE8D2"/>
+  <g class="buddy" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path id="gosling-foot" fill="#FFAD55"
+          d="M151 195c6 3 13 4 21 5 6 1 9 6 3 8-6 2-18 2-25 0-5-2-5-10 1-13Z"/>
+
+    <path id="gosling-body" fill="#FFFDF9"
+          d="M91 168
+             C83 163 77 153 81 150
+             C84 147 91 154 97 152
+             C105 142 117 136 132 134
+             Q136 134 136 130
+             C136 114 144 100 158 93
+             C154 89 148 88 148 85
+             C149 81 160 82 168 87
+             C166 83 162 79 164 77
+             C167 74 178 80 183 87
+             C207 86 225 103 225 125
+             C225 137 220 146 213 152
+             Q210 154 210.5 158
+             C212 183 194 202 162 203
+             H143
+             C116 203 97 191 91 168Z"/>
+
+    <path class="wing" id="gosling-wing" fill="#F2F0E9"
+          d="M112 164c5 6 11 8 17 8 0 5 6 9 15 9 13 0 23-7 27-17"/>
+
+    <path id="gosling-bill" fill="#FFAD55"
+          d="M223 123c6 1 11 5 19 6 7 1 7 5 2 8-6 4-16 5-22 2-5-2-4-11 1-16Z"/>
+    <g stroke="none">
+      <ellipse cx="189" cy="134" rx="8" ry="4.2" fill="#F6C3A2"/>
+      <path transform="translate(201 118)" d="M-6 0Q0 7 6 0" fill="none" stroke="#373830" stroke-width="3.5" stroke-linecap="round"/>
+
+    </g>
+  </g>
+
+  <g transform="translate(236 87)"><g class="lift"><path fill="#9bc489" stroke="#477451" stroke-width="2.5" d="M0 8C-24-6-6-20 0-9C9-20 20-5 0 8Z"/><path fill="#ffbf64" d="M14-21l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g></g>
+</svg>

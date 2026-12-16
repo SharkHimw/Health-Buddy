@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-baby-walking-title tt-baby-walking-desc">
+  <title id="tt-baby-walking-title">幼年团团 · 散步</title>
+  <desc id="tt-baby-walking-desc">迈着小碎步，追着一只上下翻飞的黄蝴蝶。</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tt-baby-walking-far-leg { transform-origin: 0px 0px; animation: tt-baby-walking-far-leg 0.92s linear -0.46s infinite; }
+      @keyframes tt-baby-walking-far-leg {
+        0% { transform: skewX(17.93deg) scaleY(1.0000); }
+        25% { transform: skewX(0.00deg) scaleY(1.0000); }
+        50% { transform: skewX(-17.93deg) scaleY(1.0000); }
+        61% { transform: skewX(-23.43deg) scaleY(0.8824); }
+        76% { transform: skewX(0.00deg) scaleY(0.7059); }
+        91% { transform: skewX(19.03deg) scaleY(0.8529); }
+        100% { transform: skewX(17.93deg) scaleY(1.0000); }
+      }
+      .tt-baby-walking-far-foot { transform-origin: 0px 0px; animation: tt-baby-walking-far-foot 0.92s linear -0.46s infinite; }
+      @keyframes tt-baby-walking-far-foot {
+        0% { transform: translate(11px, 0px) rotate(0deg); }
+        25% { transform: translate(0px, 0px) rotate(0deg); }
+        50% { transform: translate(-11px, 0px) rotate(0deg); }
+        61% { transform: translate(-13px, -4px) rotate(17deg); }
+        76% { transform: translate(0px, -10px) rotate(3deg); }
+        91% { transform: translate(10px, -5px) rotate(-12deg); }
+        100% { transform: translate(11px, 0px) rotate(0deg); }
+      }
+      .tt-baby-walking-near-leg { transform-origin: 0px 0px; animation: tt-baby-walking-near-leg 0.92s linear infinite; }
+      @keyframes tt-baby-walking-near-leg {
+        0% { transform: skewX(17.93deg) scaleY(1.0000); }
+        25% { transform: skewX(0.00deg) scaleY(1.0000); }
+        50% { transform: skewX(-17.93deg) scaleY(1.0000); }
+        61% { transform: skewX(-23.43deg) scaleY(0.8824); }
+        76% { transform: skewX(0.00deg) scaleY(0.7059); }
+        91% { transform: skewX(19.03deg) scaleY(0.8529); }
+        100% { transform: skewX(17.93deg) scaleY(1.0000); }
+      }
+      .tt-baby-walking-near-foot { transform-origin: 0px 0px; animation: tt-baby-walking-near-foot 0.92s linear infinite; }
+      @keyframes tt-baby-walking-near-foot {
+        0% { transform: translate(11px, 0px) rotate(0deg); }
+        25% { transform: translate(0px, 0px) rotate(0deg); }
+        50% { transform: translate(-11px, 0px) rotate(0deg); }
+        61% { transform: translate(-13px, -4px) rotate(17deg); }
+        76% { transform: translate(0px, -10px) rotate(3deg); }
+        91% { transform: translate(10px, -5px) rotate(-12deg); }
+        100% { transform: translate(11px, 0px) rotate(0deg); }
+      }
+      .tt-baby-walking-wing { transform-origin: 150px 161px; animation: tt-baby-walking-wing 0.92s ease-in-out infinite; }
+      @keyframes tt-baby-walking-wing {
+        0%,100% { transform: rotate(-2deg); }
+        49% { transform: rotate(9deg); }
+      }
+      .tt-baby-walking-blink { transform-origin: 201px 118px; animation: tt-baby-walking-blink 3.7s ease-in-out infinite; }
+      @keyframes tt-baby-walking-blink {
+        0%, 30%, 36%, 100% { transform: scaleY(1); }
+        33% { transform: scaleY(.08); }
+      }
+      .tt-baby-walking-bounce { transform-origin: 153px 202px; animation: tt-baby-walking-bounce 0.46s ease-in-out infinite; }
+      @keyframes tt-baby-walking-bounce {
+        0%,100% { transform: translateY(1px) rotate(-1deg); }
+        44% { transform: translateY(-2px) rotate(1deg); }
+        90% { transform: translateY(0.5px) rotate(-1deg); }
+      }
+      .tt-baby-walking-stand { transform-origin: 154px 203px; animation: tt-baby-walking-up .24s ease-out backwards; }
+      @keyframes tt-baby-walking-up {
+        from { transform: scaleY(.41); }
+        to { transform: scaleY(1); }
+      }
+      .tt-baby-walking-rise { animation: tt-baby-walking-start .24s ease-out backwards; }
+      @keyframes tt-baby-walking-start {
+        from { transform: translateY(19px); }
+        to { transform: translateY(0px); }
+      }
+      .tt-baby-walking-breeze { animation: tt-baby-walking-breeze 1.4s linear infinite; }
+      @keyframes tt-baby-walking-breeze {
+        0% { opacity: 0; transform: translateX(7px); }
+        38% { opacity: .9; }
+        100% { opacity: 0; transform: translateX(-15px); }
+      }
+      .tt-baby-walking-butterfly { transform-origin: 0px 0px; animation: tt-baby-walking-butterfly 0.33s ease-in-out infinite; }
+      @keyframes tt-baby-walking-butterfly {
+        0%,100% { transform: scaleX(1); }
+        50% { transform: scaleX(.32); }
+      }
+      .tt-baby-walking-flutter { transform-origin: 0px 0px; animation: tt-baby-walking-flutter 3.9s ease-in-out infinite; }
+      @keyframes tt-baby-walking-flutter {
+        0%,100% { transform: translate(0px, 5px) rotate(-5deg); }
+        29% { transform: translate(-13px, -9px) rotate(12deg); }
+        66% { transform: translate(7px, -20px) rotate(-10deg); }
+      }
+      .tt-baby-walking-road { animation: tt-baby-walking-road 0.92s linear infinite; }
+      @keyframes tt-baby-walking-road {
+        from { stroke-dashoffset: 0; }
+        to { stroke-dashoffset: 44; }
+      }
+    }
+  </style>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="14" y="203" width="292" height="19" rx="8" fill="#D9E4CF" stroke="none"/>
+    <path d="M24 203H296" fill="none" stroke="#A0B290" stroke-width="2"/>
+    <g class="tt-baby-walking-road">
+      <path d="M24 214H296" fill="none" stroke="#F9FBF4" stroke-width="2.3" stroke-dasharray="17.6 26.4"/>
+    </g>
+    <g class="tt-baby-walking-stand">
+      <g transform="translate(141 162)">
+        <g class="tt-baby-walking-far-leg" transform="skewX(-17.9)">
+          <path d="M0 -4V34" fill="none" stroke="#292B26" stroke-width="12.8"/>
+          <path d="M0 -4V34" fill="none" stroke="#E39242" stroke-width="6.3"/>
+        </g>
+        <g transform="translate(0 34)">
+          <g class="tt-baby-walking-far-foot" transform="translate(-11 0)">
+            <path d="M-5-2Q0-6 6-3C10-2 19 1 19 4Q19 7 14 7H0Q-8 7-5-2Z" fill="#E39242" stroke-width="3.3"/>
+            <path d="M-3-4h6v5h-6Z" fill="#E39242" stroke="none"/>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(158 162)">
+        <g class="tt-baby-walking-near-leg" transform="skewX(17.9)">
+          <path d="M0 -4V34" fill="none" stroke="#292B26" stroke-width="12.8"/>
+          <path d="M0 -4V34" fill="none" stroke="#FFAD55" stroke-width="6.3"/>
+        </g>
+        <g transform="translate(0 34)">
+          <g class="tt-baby-walking-near-foot" transform="translate(11 0)">
+            <path d="M-5-2Q0-6 6-3C10-2 19 1 19 4Q19 7 14 7H0Q-8 7-5-2Z" fill="#FFAD55" stroke-width="3.3"/>
+            <path d="M-3-4h6v5h-6Z" fill="#FFAD55" stroke="none"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g class="tt-baby-walking-rise">
+      <g transform="translate(0 -19)">
+        <g class="tt-baby-walking-bounce">
+          <path d="M91 168 C83 163 77 153 81 150 C84 147 91 154 97 152 C105 142 117 136 132 134 Q136 134 136 130 C136 114 144 100 158 93 C154 89 148 88 148 85 C149 81 160 82 168 87 C166 83 162 79 164 77 C167 74 178 80 183 87 C207 86 225 103 225 125 C225 137 220 146 213 152 Q210 154 210.5 158 C212 183 194 202 162 203 H143 C116 203 97 191 91 168Z" fill="#FFFDF9"/>
+          <g class="tt-baby-walking-wing">
+            <path d="M112 164c5 6 11 8 17 8 0 5 6 9 15 9 13 0 23-7 27-17" fill="#F2F0E9"/>
+          </g>
+          <path d="M223 123c6 1 11 5 19 6 7 1 7 5 2 8-6 4-16 5-22 2-5-2-4-11 1-16Z" fill="#FFAD55"/>
+          <ellipse cx="189" cy="134" rx="8" ry="4.2" fill="#F6C3A2" stroke="none"/>
+          <g class="tt-baby-walking-blink">
+            <ellipse cx="201" cy="118" rx="6.2" ry="7.3" fill="#292B26" stroke="none"/>
+            <ellipse cx="202.984" cy="115.518" rx="1.7979999999999998" ry="1.7979999999999998" fill="#FFFFFF" stroke="none"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g class="tt-baby-walking-breeze">
+      <path d="M53 108H76m-35 13h24m-8 13h14" fill="none" stroke="#9CB490" stroke-width="2.8"/>
+    </g>
+    <g transform="translate(275 78)">
+      <g class="tt-baby-walking-flutter">
+        <g class="tt-baby-walking-butterfly">
+          <path d="M0 0C-15 7-18-8-5-5C-13-19 4-20 0 0Z" fill="#F4C46F" stroke="#9F713D" stroke-width="1.7"/>
+          <path d="M-2-2l5 5" fill="none" stroke="#624D32" stroke-width="2.2"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

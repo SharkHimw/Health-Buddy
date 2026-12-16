@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="tt-walk" viewBox="0 0 320 232" role="img" aria-labelledby="tt-walk-title tt-walk-desc">
+  <title id="tt-walk-title">团团散步</title>
+  <desc id="tt-walk-desc">白鹅团团站起来，眯着眼睛朝右散步。身后的风线和脚下的路面标线往左退。</desc>
+
+  <style>
+    .tt-walk {
+      --rise-time: .24s;
+      --cycle: 1.04s;
+      --step: .52s;
+    }
+
+    .tt-walk__rise {
+      animation: tt-walk-rise var(--rise-time) ease-out both;
+    }
+
+    .tt-walk__leg-height {
+      transform-origin: 0 203px;
+      animation: tt-walk-extend var(--rise-time) ease-out both;
+    }
+
+    .tt-walk__leg {
+      transform-origin: 0 0;
+      transform: translateY(1px) rotate(-17deg);
+      animation: tt-walk-stride var(--cycle) var(--rise-time) infinite;
+    }
+
+    .tt-walk__leg--far {
+      animation-delay: calc(var(--rise-time) - var(--step));
+    }
+
+    .tt-walk__body {
+      animation: tt-walk-sway var(--step) var(--rise-time) infinite ease-in-out;
+    }
+
+    .tt-walk__lane {
+      animation: tt-walk-road var(--cycle) var(--rise-time) infinite linear;
+    }
+
+    .tt-walk__breeze {
+      opacity: 0;
+      animation: tt-walk-breeze var(--breeze-cycle) calc(var(--rise-time) + var(--breeze-delay)) infinite linear;
+    }
+
+    @keyframes tt-walk-rise {
+      from { transform: translateY(24px); }
+      to { transform: translateY(0); }
+    }
+
+    @keyframes tt-walk-extend {
+      from { transform: scaleY(.5); }
+      to { transform: scaleY(1); }
+    }
+
+    @keyframes tt-walk-stride {
+      0%, 100% {
+        transform: translateY(1px) rotate(-17deg);
+        animation-timing-function: linear;
+      }
+      30% {
+        transform: translateY(-2px) rotate(0deg);
+        animation-timing-function: linear;
+      }
+      57% {
+        transform: translateY(-4px) rotate(17deg);
+        animation-timing-function: ease-out;
+      }
+      79% {
+        transform: translateY(-11px) rotate(2deg);
+        animation-timing-function: ease-in;
+      }
+    }
+
+    @keyframes tt-walk-sway {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    /* Positive offset moves left by one full dash-and-gap period. */
+    @keyframes tt-walk-road {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 40; }
+    }
+
+    @keyframes tt-walk-breeze {
+      0% { transform: translateX(0); opacity: 0; }
+      24% { opacity: .82; }
+      72% { opacity: .56; }
+      100% { transform: translateX(-14px); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tt-walk * { animation: none; }
+      .tt-walk__leg--far { transform: translateY(-4px) rotate(17deg); }
+      .tt-walk__breeze { opacity: .65; }
+    }
+  </style>
+
+  <defs>
+    <path id="tt-walk-foot" d="M-5-4H6L5 37c5 1 15 3 19 7 3 3 1 5-4 5H0c-5 0-7-2-7-6Z"/>
+  </defs>
+
+  <rect x="14" y="203" width="292" height="19" rx="8" fill="#D9E4CF"/>
+  <path d="M24 203h272" fill="none" stroke="#A0B290" stroke-width="2" stroke-linecap="round"/>
+  <path class="tt-walk__lane" d="M24 214h272" fill="none" stroke="#F9FBF4" stroke-width="2"
+        stroke-linecap="round" stroke-dasharray="16 24"/>
+
+  <g fill="none" stroke="#8FA784" stroke-width="2.6" stroke-linecap="round">
+    <path class="tt-walk__breeze" d="M23 76h26" style="--breeze-cycle: .92s; --breeze-delay: 0s"/>
+    <path class="tt-walk__breeze" d="M32 91h15" style="--breeze-cycle: 1.19s; --breeze-delay: .11s"/>
+    <path class="tt-walk__breeze" d="M18 106h25" style="--breeze-cycle: 1.46s; --breeze-delay: .27s"/>
+  </g>
+
+  <g class="tt-walk__leg-height" stroke="#292B26" stroke-width="3.6" stroke-linejoin="round">
+    <g transform="translate(143 154)">
+      <use href="#tt-walk-foot" class="tt-walk__leg tt-walk__leg--far" fill="#E39242"/>
+    </g>
+    <g transform="translate(170 154)">
+      <use href="#tt-walk-foot" class="tt-walk__leg" fill="#FFAD55"/>
+    </g>
+  </g>
+
+  <g class="tt-walk__rise">
+    <g class="tt-walk__body" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#FFFDF9"
+            d="M65 128c-10-6-17-18-12-23 4-4 10 1 16 3 8 3 14-1 22-6 24-16 49-19 72-10 10 4 13-3 14-17 1-24 17-41 39-41 21 0 36 15 37 33 1 13-8 21-20 26-13 5-18 14-14 26 12 31-18 55-55 57-45 3-82-11-99-48Z"/>
+      <path fill="none" d="M93 124c10 11 20 15 32 14-1 9 9 17 23 18 23 2 45-11 54-30"/>
+      <path fill="#FFAD55" d="M249 66c9 5 22 8 35 10 7 1 8 6 2 10-9 7-26 9-38 5-9-3-8-18 1-25Z"/>
+      <ellipse cx="229" cy="77" rx="6" ry="3.2" fill="#F6C3A2" stroke="none"/>
+      <path d="M221 63q6-7 13 0" fill="none" stroke-width="3.1"/>
+    </g>
+  </g>
+</svg>

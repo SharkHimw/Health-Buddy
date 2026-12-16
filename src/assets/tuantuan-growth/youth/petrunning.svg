@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-youth-running-title tt-youth-running-desc">
+  <title id="tt-youth-running-title">青年团团 · 跑步</title>
+  <desc id="tt-youth-running-desc">身体前倾，压低眉毛迈大步，额头甩出两滴汗。</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tt-youth-running-far-leg { transform-origin: 0px 0px; animation: tt-youth-running-far-leg 0.74s linear -0.37s infinite; }
+      @keyframes tt-youth-running-far-leg {
+        0% { transform: skewX(35.27deg) scaleY(0.9318); }
+        6% { transform: skewX(19.80deg) scaleY(1.0000); }
+        24% { transform: skewX(0.00deg) scaleY(1.0000); }
+        41% { transform: skewX(-18.78deg) scaleY(1.0000); }
+        50% { transform: skewX(-36.63deg) scaleY(0.8864); }
+        64% { transform: skewX(-49.84deg) scaleY(0.6136); }
+        77% { transform: skewX(0.00deg) scaleY(0.5909); }
+        90% { transform: skewX(39.47deg) scaleY(0.7727); }
+        100% { transform: skewX(35.27deg) scaleY(0.9318); }
+      }
+      .tt-youth-running-far-foot { transform-origin: 0px 0px; animation: tt-youth-running-far-foot 0.74s linear -0.37s infinite; }
+      @keyframes tt-youth-running-far-foot {
+        0% { transform: translate(29px, -3px) rotate(-11deg); }
+        6% { transform: translate(15.84px, 0px) rotate(0deg); }
+        24% { transform: translate(0px, 0px) rotate(0deg); }
+        41% { transform: translate(-14.96px, 0px) rotate(0deg); }
+        50% { transform: translate(-29px, -5px) rotate(21deg); }
+        64% { transform: translate(-32px, -17px) rotate(38deg); }
+        77% { transform: translate(0px, -18px) rotate(13deg); }
+        90% { transform: translate(28px, -10px) rotate(-15deg); }
+        100% { transform: translate(29px, -3px) rotate(-11deg); }
+      }
+      .tt-youth-running-near-leg { transform-origin: 0px 0px; animation: tt-youth-running-near-leg 0.74s linear infinite; }
+      @keyframes tt-youth-running-near-leg {
+        0% { transform: skewX(35.27deg) scaleY(0.9318); }
+        6% { transform: skewX(19.80deg) scaleY(1.0000); }
+        24% { transform: skewX(0.00deg) scaleY(1.0000); }
+        41% { transform: skewX(-18.78deg) scaleY(1.0000); }
+        50% { transform: skewX(-36.63deg) scaleY(0.8864); }
+        64% { transform: skewX(-49.84deg) scaleY(0.6136); }
+        77% { transform: skewX(0.00deg) scaleY(0.5909); }
+        90% { transform: skewX(39.47deg) scaleY(0.7727); }
+        100% { transform: skewX(35.27deg) scaleY(0.9318); }
+      }
+      .tt-youth-running-near-foot { transform-origin: 0px 0px; animation: tt-youth-running-near-foot 0.74s linear infinite; }
+      @keyframes tt-youth-running-near-foot {
+        0% { transform: translate(29px, -3px) rotate(-11deg); }
+        6% { transform: translate(15.84px, 0px) rotate(0deg); }
+        24% { transform: translate(0px, 0px) rotate(0deg); }
+        41% { transform: translate(-14.96px, 0px) rotate(0deg); }
+        50% { transform: translate(-29px, -5px) rotate(21deg); }
+        64% { transform: translate(-32px, -17px) rotate(38deg); }
+        77% { transform: translate(0px, -18px) rotate(13deg); }
+        90% { transform: translate(28px, -10px) rotate(-15deg); }
+        100% { transform: translate(29px, -3px) rotate(-11deg); }
+      }
+      .tt-youth-running-wing { transform-origin: 165px 157px; animation: tt-youth-running-wing 0.37s ease-in-out infinite; }
+      @keyframes tt-youth-running-wing {
+        0%,100% { transform: rotate(-5deg); }
+        49% { transform: rotate(10deg); }
+      }
+      .tt-youth-running-blink { transform-origin: 216px 98px; animation: tt-youth-running-blink 4.8s ease-in-out infinite; }
+      @keyframes tt-youth-running-blink {
+        0%, 30%, 36%, 100% { transform: scaleY(1); }
+        33% { transform: scaleY(.08); }
+      }
+      .tt-youth-running-bounce { transform-origin: 150px 202px; animation: tt-youth-running-bounce 0.37s ease-in-out infinite; }
+      @keyframes tt-youth-running-bounce {
+        0%,100% { transform: translateY(-4px) rotate(5deg); }
+        44% { transform: translateY(2px) rotate(7deg); }
+        90% { transform: translateY(-5px) rotate(5deg); }
+      }
+      .tt-youth-running-stand { transform-origin: 154px 203px; animation: tt-youth-running-up .24s ease-out backwards; }
+      @keyframes tt-youth-running-up {
+        from { transform: scaleY(.41); }
+        to { transform: scaleY(1); }
+      }
+      .tt-youth-running-rise { animation: tt-youth-running-start .24s ease-out backwards; }
+      @keyframes tt-youth-running-start {
+        from { transform: translateY(26px); }
+        to { transform: translateY(0px); }
+      }
+      .tt-youth-running-drop-0 { animation: tt-youth-running-drop-0 0.74s ease-out infinite; }
+      @keyframes tt-youth-running-drop-0 {
+        0% { opacity: 0; transform: translate(1px, 7px); }
+        18% { opacity: 1; }
+        82%,100% { opacity: 0; transform: translate(-22px, -19px); }
+      }
+      .tt-youth-running-drop-1 { animation: tt-youth-running-drop-1 0.74s ease-out -0.37s infinite; }
+      @keyframes tt-youth-running-drop-1 {
+        0% { opacity: 0; transform: translate(1px, 7px); }
+        18% { opacity: 1; }
+        82%,100% { opacity: 0; transform: translate(-22px, -19px); }
+      }
+      .tt-youth-running-trail { animation: tt-youth-running-trail 0.74s ease-in-out infinite; }
+      @keyframes tt-youth-running-trail {
+        0%,100% { opacity: .15; transform: translateX(0px); }
+        40% { opacity: 1; }
+        90% { opacity: 0; transform: translateX(-16px); }
+      }
+      .tt-youth-running-road { animation: tt-youth-running-road 0.74s linear infinite; }
+      @keyframes tt-youth-running-road {
+        from { stroke-dashoffset: 0; }
+        to { stroke-dashoffset: 88; }
+      }
+    }
+  </style>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="14" y="203" width="292" height="19" rx="8" fill="#D9E4CF" stroke="none"/>
+    <path d="M24 203H296" fill="none" stroke="#A0B290" stroke-width="2"/>
+    <g class="tt-youth-running-road">
+      <path d="M24 214H296" fill="none" stroke="#F9FBF4" stroke-width="2.3" stroke-dasharray="35.2 52.8"/>
+    </g>
+    <g class="tt-youth-running-stand">
+      <g transform="translate(140 152)">
+        <g class="tt-youth-running-far-leg" transform="skewX(-33.4)">
+          <path d="M0 -4V44" fill="none" stroke="#292B26" stroke-width="12.8"/>
+          <path d="M0 -4V44" fill="none" stroke="#E39242" stroke-width="6.3"/>
+        </g>
+        <g transform="translate(0 44)">
+          <g class="tt-youth-running-far-foot" transform="translate(-29 0)">
+            <path d="M-5-2Q0-6 6-3C14-1 23 1 23 4Q23 7 17 7H0Q-9 7-5-2Z" fill="#E39242" stroke-width="3.3"/>
+            <path d="M-3-4h6v5h-6Z" fill="#E39242" stroke="none"/>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(163 152)">
+        <g class="tt-youth-running-near-leg" transform="skewX(33.4)">
+          <path d="M0 -4V44" fill="none" stroke="#292B26" stroke-width="12.8"/>
+          <path d="M0 -4V44" fill="none" stroke="#FFAD55" stroke-width="6.3"/>
+        </g>
+        <g transform="translate(0 44)">
+          <g class="tt-youth-running-near-foot" transform="translate(29 0)">
+            <path d="M-5-2Q0-6 6-3C14-1 23 1 23 4Q23 7 17 7H0Q-9 7-5-2Z" fill="#FFAD55" stroke-width="3.3"/>
+            <path d="M-3-4h6v5h-6Z" fill="#FFAD55" stroke="none"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g class="tt-youth-running-rise">
+      <g transform="translate(0 -26)">
+        <g class="tt-youth-running-bounce">
+          <path d="M75 157 C64 150 58 139 62 135 C66 131 73 138 80 140 C87 142 90 136 98 131 C117 118 142 116 162 124 C164 121 163 116 162 109 C160 93 168 80 181 73 C179 69 174 66 176 64 C179 61 189 64 195 69 C220 64 241 81 242 104 C243 119 235 128 225 134 C218 138 218 143 220 151 C228 182 205 202 166 203 H136 C103 203 82 187 75 157Z" fill="#FFFDF9"/>
+          <g class="tt-youth-running-wing">
+            <path d="M167 147C147 147 121 137 104 124Q94 117 96 129L101 139Q88 132 91 145C101 168 139 178 166 166" fill="#F2F0E9"/>
+          </g>
+          <path d="M240 104c8 2 14 7 23 9 8 1 9 5 3 9-8 5-20 6-27 3-6-3-5-15 1-21Z" fill="#FFAD55"/>
+          <ellipse cx="206" cy="113" rx="6.5" ry="3.4" fill="#F6C3A2" stroke="none" opacity=".7"/>
+          <g class="tt-youth-running-blink">
+            <ellipse cx="216" cy="98" rx="5.4" ry="6.5" fill="#292B26" stroke="none"/>
+          </g>
+          <path d="M207 85l13 4" fill="none" stroke="#292B26" stroke-width="3"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(166 36)">
+      <g class="tt-youth-running-drop-0">
+        <g transform="rotate(-47) scale(0.87)">
+          <path d="M0-8Q2-4 5 0C13 12-12 15-5 0Z" fill="#90C7DE" stroke="#59859C" stroke-width="1.6"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(148 48)">
+      <g class="tt-youth-running-drop-1">
+        <g transform="rotate(-47) scale(0.68)">
+          <path d="M0-8Q2-4 5 0C13 12-12 15-5 0Z" fill="#90C7DE" stroke="#59859C" stroke-width="1.6"/>
+        </g>
+      </g>
+    </g>
+    <g class="tt-youth-running-trail">
+      <path d="M31 99h20m-10 14h14" fill="none" stroke="#A0B691" stroke-width="3"/>
+    </g>
+  </g>
+</svg>

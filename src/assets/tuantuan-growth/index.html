@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>团团成长图鉴 · 健康伙伴</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#25382c;background:#f3f6ee;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(100% - 28px,860px);margin:0 auto 56px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:34px 4px 20px}
+.brand{color:#52724b;letter-spacing:.18em;font-size:13px;font-weight:700}
+h1{font-size:clamp(25px,5vw,38px);margin:5px 0 2px;line-height:1.35}
+p{margin:4px 0;color:#556653;font-size:14px}
+.top img{width:clamp(52px,14vw,88px);border-radius:50%;background:#e0ebcd;margin-right:2%}
+nav{background:#f3f6ee;position:sticky;top:0;z-index:2;padding:10px 0 14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button,select{font:inherit;font-size:14px;font-weight:600;border-radius:20px;padding:8px 16px;border:0;cursor:pointer;background:none;color:#41583e;min-height:40px}
+button:hover{background:#e5ebdb}
+button[aria-pressed=true]{background:#3e623e;color:white}
+select{margin-left:auto;border:1px solid #ccd7c0;border-radius:12px;background:#fbfcf8;padding:6px 10px}
+article{background:#fffefa;border:1px solid #dfe7d8;border-radius:22px;padding:18px 20px 20px;margin:0 0 18px;box-shadow:0 3px 5px #455a3405}
+header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+h2{font-size:19px;margin:0}
+small{font-size:12px;color:#587450}
+code{margin-left:auto;font-size:13px;color:#677263}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+a{display:block;color:inherit;text-decoration:none;border-radius:14px;min-width:0}
+.pose{display:grid;position:relative;aspect-ratio:320/232;align-items:center;justify-items:center;background:#faf6ec;border-radius:14px;overflow:hidden}
+.youth .pose{background:#f0f5e9}
+.pose img{width:100%;position:absolute;height:100%;object-fit:contain}
+.pose.avatar img{width:35%;height:auto;border-radius:50%;background:#fff9}
+.pose.runinschool img{height:90%}
+.pose.gripping img{height:auto;width:55%;top:13%}
+.pose.gripping:before{content:"";position:absolute;inset:56.83% 8% 0;border-radius:12px 12px 0 0;background:#709354}
+.caption{display:block;margin-top:12px;font-size:14px;color:#4b584d;padding:0 3px}
+b{color:#865221;margin-right:8px}
+.youth b{color:#406735}
+a:hover .pose{box-shadow:inset 0 0 0 2px #98b48c}
+[hidden]{display:none}
+footer{padding:10px 0;color:#556653;text-align:center;font-size:13px}
+@media(max-width:600px){
+ main{width:calc(100% - 20px)}
+ .top{padding-top:22px;padding-bottom:8px}.top p{font-size:12px}.top img{margin:0}
+ nav{gap:2px}button,select{font-size:13px;padding:5px 9px}select{padding:4px 5px}
+ article{padding:12px;border-radius:17px}.pair{gap:8px}.caption{font-size:12px;margin-top:7px;padding:0}
+ b{display:block}.pose{border-radius:10px}header{gap:6px}h2{font-size:16px}code{font-size:11px}
+}
+</style>
+</head>
+<body><main>
+<div class="top"><div><div class="brand">健康伙伴</div><h1>团团成长图鉴</h1>
+<p>15 组动作与造型，点击团团可单独打开 SVG。</p></div>
+<img src="baby/petavatar.svg" alt=""></div>
+<nav aria-label="筛选动作">
+<button type="button" aria-pressed="true">全部</button>
+<button type="button" aria-pressed="false">日常</button>
+<button type="button" aria-pressed="false">运动</button>
+<button type="button" aria-pressed="false">陪伴</button>
+<button type="button" aria-pressed="false">形象</button>
+<select aria-label="素材类型"><option value="">所有类型</option><option value="true">仅动画</option><option value="false">仅静态</option></select>
+</nav>
+<section aria-label="动作对照">
+<article data-group="日常" data-motion="false">
+ <header><h2>醒着</h2><small>静态</small><code>petawake.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petawake.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 醒着">
+ <span class="pose awake"><img src="baby/petawake.svg" alt="幼年团团 · 醒着"></span>
+ <span class="caption"><b>幼年</b>两撮软绒毛，圆肚子，眼睛里有一点小亮光。</span></a>
+<a class="portrait youth" href="youth/petawake.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 醒着">
+ <span class="pose awake"><img src="youth/petawake.svg" alt="青年团团 · 醒着"></span>
+ <span class="caption"><b>青年</b>一撮后翘的绒毛，翅膀和脖子都长开了。</span></a></div>
+</article>
+<article data-group="日常" data-motion="true">
+ <header><h2>打瞌睡</h2><small>动画</small><code>petsleeping.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petsleeping.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 打瞌睡">
+ <span class="pose sleeping"><img src="baby/petsleeping.svg" alt="幼年团团 · 打瞌睡"></span>
+ <span class="caption"><b>幼年</b>小翅膀偶尔动一下，脑袋随呼吸轻轻抬起。</span></a>
+<a class="portrait youth" href="youth/petsleeping.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 打瞌睡">
+ <span class="pose sleeping"><img src="youth/petsleeping.svg" alt="青年团团 · 打瞌睡"></span>
+ <span class="caption"><b>青年</b>眯眼打盹，收拢的翅膀跟着呼吸舒展。</span></a></div>
+</article>
+<article data-group="日常" data-motion="true">
+ <header><h2>靠垫小憩</h2><small>动画</small><code>petresting.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petresting.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 靠垫小憩">
+ <span class="pose resting"><img src="baby/petresting.svg" alt="幼年团团 · 靠垫小憩"></span>
+ <span class="caption"><b>幼年</b>缩进星星小被子里，呼吸时被角一鼓一鼓。</span></a>
+<a class="portrait youth" href="youth/petresting.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 靠垫小憩">
+ <span class="pose resting"><img src="youth/petresting.svg" alt="青年团团 · 靠垫小憩"></span>
+ <span class="caption"><b>青年</b>把脑袋搁在软枕上，安静地打个盹。</span></a></div>
+</article>
+<article data-group="日常" data-motion="true">
+ <header><h2>吃饭</h2><small>动画</small><code>petdining.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petdining.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 吃饭">
+ <span class="pose dining"><img src="baby/petdining.svg" alt="幼年团团 · 吃饭"></span>
+ <span class="caption"><b>幼年</b>朝小橙碗连啄两口，抬头嚼掉嘴边的小米粒。</span></a>
+<a class="portrait youth" href="youth/petdining.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 吃饭">
+ <span class="pose dining"><img src="youth/petdining.svg" alt="青年团团 · 吃饭"></span>
+ <span class="caption"><b>青年</b>低头吃两口，再抬头慢慢嚼。</span></a></div>
+</article>
+<article data-group="运动" data-motion="true">
+ <header><h2>散步</h2><small>动画</small><code>petwalking.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petwalking.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 散步">
+ <span class="pose walking"><img src="baby/petwalking.svg" alt="幼年团团 · 散步"></span>
+ <span class="caption"><b>幼年</b>迈着小碎步，追着一只上下翻飞的黄蝴蝶。</span></a>
+<a class="portrait youth" href="youth/petwalking.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 散步">
+ <span class="pose walking"><img src="youth/petwalking.svg" alt="青年团团 · 散步"></span>
+ <span class="caption"><b>青年</b>眯眼散步，边走边哼一段小曲。</span></a></div>
+</article>
+<article data-group="运动" data-motion="true">
+ <header><h2>跑步</h2><small>动画</small><code>petrunning.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petrunning.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 跑步">
+ <span class="pose running"><img src="baby/petrunning.svg" alt="幼年团团 · 跑步"></span>
+ <span class="caption"><b>幼年</b>两只小脚跑得飞快，眯起眼睛扇动短翅膀。</span></a>
+<a class="portrait youth" href="youth/petrunning.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 跑步">
+ <span class="pose running"><img src="youth/petrunning.svg" alt="青年团团 · 跑步"></span>
+ <span class="caption"><b>青年</b>身体前倾，压低眉毛迈大步，额头甩出两滴汗。</span></a></div>
+</article>
+<article data-group="运动" data-motion="true">
+ <header><h2>坐着喘气</h2><small>动画</small><code>petwaiting.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petwaiting.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 坐着喘气">
+ <span class="pose waiting"><img src="baby/petwaiting.svg" alt="幼年团团 · 坐着喘气"></span>
+ <span class="caption"><b>幼年</b>坐在跑道上甩甩脚，扇着小翅膀呼出一小团气。</span></a>
+<a class="portrait youth" href="youth/petwaiting.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 坐着喘气">
+ <span class="pose waiting"><img src="youth/petwaiting.svg" alt="青年团团 · 坐着喘气"></span>
+ <span class="caption"><b>青年</b>两脚向前伸，调整呼吸，额角的汗珠慢慢滑落。</span></a></div>
+</article>
+<article data-group="运动" data-motion="true">
+ <header><h2>左顾右盼</h2><small>动画</small><code>petlooking.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petlooking.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 左顾右盼">
+ <span class="pose looking"><img src="baby/petlooking.svg" alt="幼年团团 · 左顾右盼"></span>
+ <span class="caption"><b>幼年</b>转过脸看一眼，回头时小翅膀跟着抖两下。</span></a>
+<a class="portrait youth" href="youth/petlooking.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 左顾右盼">
+ <span class="pose looking"><img src="youth/petlooking.svg" alt="青年团团 · 左顾右盼"></span>
+ <span class="caption"><b>青年</b>站稳脚步，伸着脖子左右张望。</span></a></div>
+</article>
+<article data-group="陪伴" data-motion="true">
+ <header><h2>学习</h2><small>动画</small><code>petstudying.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petstudying.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 学习">
+ <span class="pose studying"><img src="baby/petstudying.svg" alt="幼年团团 · 学习"></span>
+ <span class="caption"><b>幼年</b>读星星和小山的图画书，低头凑近看，翻页时又把头抬起来。</span></a>
+<a class="portrait youth" href="youth/petstudying.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 学习">
+ <span class="pose studying"><img src="youth/petstudying.svg" alt="青年团团 · 学习"></span>
+ <span class="caption"><b>青年</b>看一本带橙色书签的笔记，读完一段再翻页。</span></a></div>
+</article>
+<article data-group="陪伴" data-motion="true">
+ <header><h2>工作</h2><small>动画</small><code>petworking.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petworking.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 工作">
+ <span class="pose working"><img src="baby/petworking.svg" alt="幼年团团 · 工作"></span>
+ <span class="caption"><b>幼年</b>抬起小翅膀敲两下，电脑上贴着小星星。</span></a>
+<a class="portrait youth" href="youth/petworking.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 工作">
+ <span class="pose working"><img src="youth/petworking.svg" alt="青年团团 · 工作"></span>
+ <span class="caption"><b>青年</b>用翅膀有节奏地敲键盘，偶尔抬头眨眼。</span></a></div>
+</article>
+<article data-group="陪伴" data-motion="true">
+ <header><h2>玩球</h2><small>动画</small><code>petplaying.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petplaying.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 玩球">
+ <span class="pose playing"><img src="baby/petplaying.svg" alt="幼年团团 · 玩球"></span>
+ <span class="caption"><b>幼年</b>好奇地推一推大皮球，抬头等它滚回来。</span></a>
+<a class="portrait youth" href="youth/petplaying.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 玩球">
+ <span class="pose playing"><img src="youth/petplaying.svg" alt="青年团团 · 玩球"></span>
+ <span class="caption"><b>青年</b>压低身体，伸着脖子用嘴把小皮球滚出去。</span></a></div>
+</article>
+<article data-group="形象" data-motion="false">
+ <header><h2>扶卡片</h2><small>静态</small><code>petgripping.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petgripping.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 扶卡片">
+ <span class="pose gripping"><img src="baby/petgripping.svg" alt="幼年团团 · 扶卡片"></span>
+ <span class="caption"><b>幼年</b>刚好能从卡片上探出头，两只小翅膀搭着卡边。</span></a>
+<a class="portrait youth" href="youth/petgripping.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 扶卡片">
+ <span class="pose gripping"><img src="youth/petgripping.svg" alt="青年团团 · 扶卡片"></span>
+ <span class="caption"><b>青年</b>双翅分开扶住卡片，挺起脖子望向右边。</span></a></div>
+</article>
+<article data-group="形象" data-motion="false">
+ <header><h2>头像</h2><small>静态</small><code>petavatar.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petavatar.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 头像">
+ <span class="pose avatar"><img src="baby/petavatar.svg" alt="幼年团团 · 头像"></span>
+ <span class="caption"><b>幼年</b>圆脸小鹅头像，保留亮眼和两撮小绒毛。</span></a>
+<a class="portrait youth" href="youth/petavatar.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 头像">
+ <span class="pose avatar"><img src="youth/petavatar.svg" alt="青年团团 · 头像"></span>
+ <span class="caption"><b>青年</b>伸长一点脖子向右看，额头留一撮翘毛。</span></a></div>
+</article>
+<article data-group="形象" data-motion="false">
+ <header><h2>校园接力</h2><small>静态</small><code>petruninschool.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petruninschool.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 校园接力">
+ <span class="pose runinschool"><img src="baby/petruninschool.svg" alt="幼年团团 · 校园接力"></span>
+ <span class="caption"><b>幼年</b>戴上大围巾，眯眼腾空跨出一小步。</span></a>
+<a class="portrait youth" href="youth/petruninschool.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 校园接力">
+ <span class="pose runinschool"><img src="youth/petruninschool.svg" alt="青年团团 · 校园接力"></span>
+ <span class="caption"><b>青年</b>爪印围巾随着步子扬起，迈开双脚参加校园接力。</span></a></div>
+</article>
+<article data-group="形象" data-motion="false">
+ <header><h2>爪印围巾</h2><small>静态</small><code>petscarf.svg</code></header>
+ <div class="pair"><a class="portrait baby" href="baby/petscarf.svg" target="_blank" rel="noopener" aria-label="单独打开幼年团团 · 爪印围巾">
+ <span class="pose scarf"><img src="baby/petscarf.svg" alt="幼年团团 · 爪印围巾"></span>
+ <span class="caption"><b>幼年</b>第一次戴上爪印围巾，长长的穗子快碰到脚尖了。</span></a>
+<a class="portrait youth" href="youth/petscarf.svg" target="_blank" rel="noopener" aria-label="单独打开青年团团 · 爪印围巾">
+ <span class="pose scarf"><img src="youth/petscarf.svg" alt="青年团团 · 爪印围巾"></span>
+ <span class="caption"><b>青年</b>闭着眼睛试戴绿色围巾，胸口露出一枚奶白色爪印。</span></a></div>
+</article>
+</section>
+<p id="empty" hidden role="status">这个分类下没有对应的素材。可以切换到“所有类型”。</p>
+<footer>动画会跟随设备的“减少动态效果”设置。建议用浏览器打开此页。</footer>
+</main>
+<script>
+const buttons = document.querySelectorAll('nav button')
+const select = document.querySelector('select')
+const entries = document.querySelectorAll('article')
+function refresh(){
+  const group = document.querySelector('[aria-pressed="true"]').textContent
+  let count = 0
+  for(const el of entries){
+    el.hidden = (group !== '全部' && group !== el.dataset.group) || (select.value !== '' && select.value !== el.dataset.motion)
+    if(!el.hidden) count++
+  }
+  document.querySelector('#empty').hidden = count > 0
+  window.scrollTo(0,0)
+}
+for(const button of buttons){
+  button.addEventListener('click', () => {
+    for(const b of buttons) b.setAttribute('aria-pressed', String(b === button))
+    refresh()
+  })
+}
+select.addEventListener('change',refresh)
+</script>
+</body></html>

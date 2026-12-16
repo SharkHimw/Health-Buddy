@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="234" height="244" viewBox="0 0 234 244" role="img" aria-labelledby="tt-youth-runinschool-title tt-youth-runinschool-desc">
+  <title id="tt-youth-runinschool-title">青年团团 · 校园接力</title>
+  <desc id="tt-youth-runinschool-desc">爪印围巾随着步子扬起，迈开双脚参加校园接力。</desc>
+  <g fill="none" stroke="#292B26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M86 178L51 205Q60 229 44 231C32 229 17 205 26 193Q30 187 42 189L69 161Z" fill="#E39242"/>
+    <path d="M133 176q19 1 29 12c13-12 29-15 33-11 7 10-21 36-36 36q-6 0-7-11l-28-14Z" fill="#FFAD55"/>
+    <path d="M33 146Q19 132 25 111C18 99 14 79 25 79Q30 78 44 89Q66 104 91 94C92 71 91 42 116 27Q100 9 128 21C162 8 192 30 194 57Q196 78 176 94Q165 102 168 117C176 157 141 194 100 195Q56 195 33 146Z" fill="#FFFDF9"/>
+    <path d="M48 145q23 12 52-13" fill="none" stroke="#292B26" stroke-width="5"/>
+    <path d="M188 49q15 6 29 6c12 1 4 13-8 17q-17 6-24 0-6-7 3-23Z" fill="#FFAD55"/>
+    <path d="M148 54q11 9 19-4" fill="none" stroke="#292B26" stroke-width="4.4"/>
+    <ellipse cx="146" cy="68" rx="7" ry="3.6" fill="#F6C3A2" stroke="none"/>
+    <g transform="translate(114 161) scale(1.26)">
+      <path d="M0 0l-2 7m11-5-2 7m11-5-2 7m11-5-2 7m11-5-2 7" fill="none" stroke="#292B26" stroke-width="3.5"/>
+    </g>
+    <path d="M129 109Q125 142 110 161L160 174Q178 149 164 112Z" fill="#8EAC52"/>
+    <g transform="translate(143 144) rotate(11) scale(1.18)">
+      <path d="M-8 3q8-10 16 0c7 9-1 10-5 8q-3-1-6 0c-7 3-11-1-5-8Z" fill="#FFFBE9" stroke="none"/>
+      <ellipse cx="-10" cy="-3" rx="2.7" ry="3.4" fill="#FFFBE9" stroke="none"/>
+      <ellipse cx="-4" cy="-8" rx="2.8" ry="3.6" fill="#FFFBE9" stroke="none"/>
+      <ellipse cx="4" cy="-8" rx="2.8" ry="3.6" fill="#FFFBE9" stroke="none"/>
+      <ellipse cx="10" cy="-3" rx="2.7" ry="3.4" fill="#FFFBE9" stroke="none"/>
+    </g>
+    <path d="M94 72Q85 68 82 80Q69 90 83 102C110 123 161 128 173 115Q179 109 175 100Q173 91 166 91C149 97 116 92 94 72Z" fill="#A5C36C"/>
+    <path d="M89 88q19 18 45 19" fill="none" stroke="#D3E4A6" stroke-width="3"/>
+  </g>
+</svg>

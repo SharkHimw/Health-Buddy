@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="gosling-title gosling-desc">
+  <title id="gosling-title">幼年的团团</title>
+  <desc id="gosling-desc">一只朝右看的小鹅，头顶翘起两撮绒毛，短短的小翅膀贴在圆肚子上，露出一点橙色的脚蹼。</desc>
+
+  <ellipse cx="153" cy="205" rx="73" ry="8" fill="#DEE8D2"/>
+  <g stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path id="gosling-foot" fill="#FFAD55"
+          d="M151 195c6 3 13 4 21 5 6 1 9 6 3 8-6 2-18 2-25 0-5-2-5-10 1-13Z"/>
+
+    <path id="gosling-body" fill="#FFFDF9"
+          d="M91 168
+             C83 163 77 153 81 150
+             C84 147 91 154 97 152
+             C105 142 117 136 132 134
+             Q136 134 136 130
+             C136 114 144 100 158 93
+             C154 89 148 88 148 85
+             C149 81 160 82 168 87
+             C166 83 162 79 164 77
+             C167 74 178 80 183 87
+             C207 86 225 103 225 125
+             C225 137 220 146 213 152
+             Q210 154 210.5 158
+             C212 183 194 202 162 203
+             H143
+             C116 203 97 191 91 168Z"/>
+
+    <path id="gosling-wing" fill="#F2F0E9"
+          d="M112 164c5 6 11 8 17 8 0 5 6 9 15 9 13 0 23-7 27-17"/>
+
+    <path id="gosling-bill" fill="#FFAD55"
+          d="M223 123c6 1 11 5 19 6 7 1 7 5 2 8-6 4-16 5-22 2-5-2-4-11 1-16Z"/>
+    <g stroke="none">
+      <ellipse cx="189" cy="134" rx="8" ry="4.2" fill="#F6C3A2"/>
+      <ellipse cx="201" cy="118" rx="6.2" ry="7.3" fill="#292B26"/>
+      <circle cx="203" cy="115.6" r="1.8" fill="#FFFFFF"/>
+    </g>
+  </g>
+</svg>

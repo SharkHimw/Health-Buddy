@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-baby-scarf-title tt-baby-scarf-desc">
+  <title id="tt-baby-scarf-title">幼年团团 · 爪印围巾</title>
+  <desc id="tt-baby-scarf-desc">第一次戴上爪印围巾，长长的穗子快碰到脚尖了。</desc>
+  <ellipse cx="153" cy="205" rx="73" ry="8" fill="#DEE8D2" stroke="none"/>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M91 168 C83 163 77 153 81 150 C84 147 91 154 97 152 C105 142 117 136 132 134 Q136 134 136 130 C136 114 144 100 158 93 C154 89 148 88 148 85 C149 81 160 82 168 87 C166 83 162 79 164 77 C167 74 178 80 183 87 C207 86 225 103 225 125 C225 137 220 146 213 152 Q210 154 210.5 158 C212 183 194 202 162 203 H143 C116 203 97 191 91 168Z" fill="#FFFDF9"/>
+    <path d="M112 164c5 6 11 8 17 8 0 5 6 9 15 9 13 0 23-7 27-17" fill="#F2F0E9"/>
+    <path d="M223 123c6 1 11 5 19 6 7 1 7 5 2 8-6 4-16 5-22 2-5-2-4-11 1-16Z" fill="#FFAD55"/>
+    <ellipse cx="189" cy="134" rx="8" ry="4.2" fill="#F6C3A2" stroke="none"/>
+    <ellipse cx="201" cy="118" rx="6.2" ry="7.3" fill="#292B26" stroke="none"/>
+    <ellipse cx="202.984" cy="115.518" rx="1.7979999999999998" ry="1.7979999999999998" fill="#FFFFFF" stroke="none"/>
+    <g transform="translate(163 185) scale(0.93)">
+      <path d="M0 0l-2 7m11-5-2 7m11-5-2 7m11-5-2 7m11-5-2 7" fill="none" stroke="#292B26" stroke-width="3.5"/>
+    </g>
+    <path d="M171 148q1 13-11 35-1 4 4 5l30 6q6 1 7-3 9-22 6-37Z" fill="#8DAB53"/>
+    <g transform="translate(185 175) rotate(11) scale(0.84)">
+      <path d="M-8 3q8-10 16 0c7 9-1 10-5 8q-3-1-6 0c-7 3-11-1-5-8Z" fill="#FFFBE9" stroke="none"/>
+      <ellipse cx="-10" cy="-3" rx="2.7" ry="3.4" fill="#FFFBE9" stroke="none"/>
+      <ellipse cx="-4" cy="-8" rx="2.8" ry="3.6" fill="#FFFBE9" stroke="none"/>
+      <ellipse cx="4" cy="-8" rx="2.8" ry="3.6" fill="#FFFBE9" stroke="none"/>
+      <ellipse cx="10" cy="-3" rx="2.7" ry="3.4" fill="#FFFBE9" stroke="none"/>
+    </g>
+    <path d="M137 120c-6-2-10 3-10 8-8 5-7 14-1 20 14 15 67 25 85 12q6-4 5-11-2-3-5-4-12 7-35 1-26-6-39-26Z" fill="#94B75F"/>
+    <path d="M135 136q8 11 34 17" fill="none" stroke="#C2D996" stroke-width="2.6"/>
+  </g>
+</svg>

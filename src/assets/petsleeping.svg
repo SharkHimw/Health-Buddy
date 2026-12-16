@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="title description">
+  <title id="title">睡着的团团</title>
+  <desc id="description">一只橙嘴白鹅收起脚闭眼休息，身体随呼吸轻轻起伏。</desc>
+  <style>
+    .goose {
+      transform-origin: 160px 203px;
+      animation: breathe 1.6s ease-in-out infinite;
+    }
+
+    .sleep-mark {
+      opacity: 0;
+      animation: drift 1.6s ease-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.025); }
+    }
+
+    @keyframes drift {
+      0% { opacity: 0; transform: translate(0, 0); }
+      25% { opacity: 1; }
+      100% { opacity: 0; transform: translate(8px, -24px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .goose, .sleep-mark { animation: none; }
+      .sleep-mark { opacity: .8; }
+    }
+  </style>
+
+  <ellipse cx="147" cy="204" rx="108" ry="11" fill="#DEE8D2"/>
+
+  <g class="goose" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#FFAD55" d="M156 192c8 5 22 5 35 6 6 1 9 6 3 8-10 3-28 2-38 0-6-1-6-10 0-14Z"/>
+
+    <path fill="#FFFDF9" d="M60 150c-12-7-20-20-15-25 5-4 11 3 19 5 7 2 12-3 18-8 24-19 66-22 95-3 5-5 6-11 4-22-5-24 13-45 37-45 21 0 38 14 40 34 2 16-3 27-14 34-10 6-14 14-10 27 10 32-16 55-63 56h-40c-40 0-64-18-71-53Z"/>
+
+    <path fill="#F2F0E9" d="M92 150c9 10 17 13 27 13-1 8 9 14 22 16 26 4 55-9 65-31"/>
+
+    <path fill="#FFAD55" d="M256 91c9 2 17 8 27 10 9 2 10 6 3 10-9 6-23 7-31 3-7-3-6-16 1-23Z"/>
+
+    <path fill="none" d="M224 84q7 8 14 0"/>
+  </g>
+
+  <path class="sleep-mark" d="M265 69h13l-13 14h13" fill="none" stroke="#65854D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

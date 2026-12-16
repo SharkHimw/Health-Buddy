@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="tt-rest" viewBox="0 0 320 232" role="img" aria-labelledby="tt-rest-title tt-rest-desc">
+  <title id="tt-rest-title">团团坐着喘气</title>
+  <desc id="tt-rest-desc">白鹅团团坐在浅绿色路面上，两脚朝前伸，身体随喘息轻轻起伏。</desc>
+
+  <style>
+    .tt-rest {
+      --breath-cycle: .76s;
+    }
+
+    .tt-rest__body {
+      transform-origin: 155px 175px;
+      animation: tt-rest-breathe var(--breath-cycle) ease-in-out infinite;
+    }
+
+    .tt-rest__exhale {
+      opacity: 0;
+      animation: tt-rest-exhale var(--breath-cycle) linear infinite;
+    }
+
+    @keyframes tt-rest-breathe {
+      0%, 100% { transform: rotate(0deg) scaleY(1); }
+      38% { transform: rotate(-1deg) scaleY(1.028); }
+      72% { transform: rotate(.65deg) scaleY(.992); }
+    }
+
+    @keyframes tt-rest-exhale {
+      0%, 36% { opacity: 0; transform: translate(0, 0); }
+      55% { opacity: .8; }
+      90%, 100% { opacity: 0; transform: translate(8px, -2px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tt-rest__body, .tt-rest__exhale { animation: none; }
+    }
+  </style>
+
+  <defs>
+    <path id="tt-rest-foot" d="M-5-4H6L5 37c5 1 15 3 19 7 3 3 1 5-4 5H0c-5 0-7-2-7-6Z"/>
+  </defs>
+
+  <rect x="14" y="203" width="292" height="19" rx="8" fill="#D9E4CF"/>
+  <path d="M24 203h272" fill="none" stroke="#A0B290" stroke-width="2" stroke-linecap="round"/>
+  <path d="M24 214h272" fill="none" stroke="#F9FBF4" stroke-width="2" stroke-linecap="round" stroke-dasharray="16 24"/>
+
+  <g stroke="#292B26" stroke-width="3.6" stroke-linejoin="round">
+    <use href="#tt-rest-foot" transform="translate(194 169) rotate(-47)" fill="#E39242"/>
+    <use href="#tt-rest-foot" transform="translate(174 165) rotate(-35)" fill="#FFAD55"/>
+  </g>
+
+  <g transform="translate(0 24)">
+    <g class="tt-rest__body" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#FFFDF9"
+            d="M65 128c-10-6-17-18-12-23 4-4 10 1 16 3 8 3 14-1 22-6 24-16 49-19 72-10 10 4 13-3 14-17 1-24 17-41 39-41 21 0 36 15 37 33 1 13-8 21-20 26-13 5-18 14-14 26 12 31-18 55-55 57-45 3-82-11-99-48Z"/>
+      <path fill="none" d="M93 124c10 11 20 15 32 14-1 9 9 17 23 18 23 2 45-11 54-30"/>
+      <path fill="#FFAD55" d="M249 66c9 5 22 8 35 10 7 1 8 6 2 10-9 7-26 9-38 5-9-3-8-18 1-25Z"/>
+      <path fill="none" d="M262 84q12 2 24-2" stroke-width="2"/>
+      <path fill="none" d="M222 62q5 4 12 1" stroke-width="3.1"/>
+    </g>
+  </g>
+
+  <path class="tt-rest__exhale" d="M293 104q5-2 12-2m-11 8h9"
+        fill="none" stroke="#8FA784" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="234" height="244" viewBox="0 0 234 244" role="img" aria-labelledby="title">
+  <title id="title">戴绿色围巾跑步的团团</title>
+  <defs>
+    <linearGradient id="feathers" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#fffdf9"/>
+      <stop offset="1" stop-color="#f4efe6"/>
+    </linearGradient>
+    <linearGradient id="scarf" x2="0.45" y2="1">
+      <stop offset="0" stop-color="#a9c36c"/>
+      <stop offset="1" stop-color="#83a249"/>
+    </linearGradient>
+    <linearGradient id="orange" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#ffc265"/>
+      <stop offset="1" stop-color="#eda342"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#30281c" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="url(#orange)">
+      <path d="M78 188c-7 4-16 11-25 19-3 3-2 6 1 12 4 9 1 16-5 17-9 2-18-7-23-17-5-10-5-21 2-25 4-2 7-2 12-2l17-14z"/>
+      <path d="M139 182c11-2 22 1 30 7 7-7 18-13 26-13 7 0 9 5 5 13-5 10-16 21-28 26-8 4-14 3-15-3l-1-6c-3-5-12-9-18-14z"/>
+    </g>
+    <path fill="url(#feathers)" d="M89 101c0-15 2-24 3-36 1-30 22-55 51-57 23-2 42 10 49 27 6 11 4 22-2 33-4 7-13 13-17 20-4 7-4 14-1 23 6 16 6 31-2 46-13 25-38 40-69 43-27 3-54-7-65-29-10-5-18-13-21-24-3-9-2-16 5-22-7-7-12-19-12-28 0-9 5-14 12-13 9 1 17 9 27 15 7 4 15 3 23 3z"/>
+    <path fill="#e9e2d8" stroke="none" d="M95 60c4-24 21-43 42-48-16 7-29 23-32 44-3 21 1 32 15 43l-23 3c-8-8-5-24-2-42z" opacity=".55"/>
+    <path fill="url(#orange)" d="M187 34c8 3 18 3 27 3 8 0 13 2 11 8-3 8-18 16-31 16-8 0-12-4-11-10 0-6 2-11 4-17z"/>
+    <path fill="none" d="M151 45c5 5 13 3 16-5"/>
+    <path fill="none" d="M57 164c17 4 31-2 43-16"/>
+    <path fill="url(#scarf)" d="M130 118c10-3 25-4 39 1 9 16 9 36-1 55l-5 5-43-16c8-13 10-29 10-45z"/>
+    <path fill="none" d="m115 163-5 9m14-5-5 10m14-7-5 9m14-6-5 9m14-6-5 8m14-6-4 8"/>
+    <g fill="#fffdf2" stroke="none" transform="rotate(12 150 151)">
+      <path d="M141 154c2-3 5-5 8-5 4 0 8 4 9 8 1 3-1 5-4 5-2 0-4-1-6-1s-4 1-6 1c-4 0-5-4-1-8z"/>
+      <ellipse cx="139" cy="148" rx="2.8" ry="3.2" transform="rotate(-30 139 148)"/>
+      <ellipse cx="144.5" cy="142.3" rx="2.8" ry="3.5" transform="rotate(-13 144.5 142.3)"/>
+      <ellipse cx="152" cy="141.9" rx="2.8" ry="3.6" transform="rotate(10 152 141.9)"/>
+      <ellipse cx="158.5" cy="146.5" rx="2.8" ry="3.3" transform="rotate(30 158.5 146.5)"/>
+    </g>
+    <path fill="url(#scarf)" d="M92 77c-5-3-9 0-10 7-7 4-9 13-3 19 17 18 51 26 80 24 15-1 22-5 19-15 6-8 3-20-4-22-14 7-35 7-50 4-15-3-27-10-32-17z"/>
+    <path fill="none" stroke="#c5d895" stroke-width="2.8" opacity=".55" d="M87 91c11 10 27 16 44 18"/>
+  </g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" fill="none">
+  <title>慢慢恢复</title>
+  <style>
+    .buddy { transform-origin: 50% 82%; animation: breathe 3.6s ease-in-out infinite }
+    @keyframes breathe { 45% { transform: translateY(-3px) scaleY(1.025) } }
+    .lift { animation: float 3.6s ease-in-out infinite }
+    @keyframes float { 0%,100% { opacity:.12; transform: translateY(6px) scale(.7) } 55% { opacity:1; transform:translateY(-9px) } }
+
+    @media (prefers-reduced-motion:reduce) { * { animation:none !important } }
+  </style>
+  <ellipse cx="147" cy="204" rx="108" ry="11" fill="#DEE8D2"/>
+
+  <g class="buddy" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#FFAD55" d="M156 192c8 5 22 5 35 6 6 1 9 6 3 8-10 3-28 2-38 0-6-1-6-10 0-14Z"/>
+
+    <path fill="#FFFDF9" d="M60 150c-12-7-20-20-15-25 5-4 11 3 19 5 7 2 12-3 18-8 24-19 66-22 95-3 5-5 6-11 4-22-5-24 13-45 37-45 21 0 38 14 40 34 2 16-3 27-14 34-10 6-14 14-10 27 10 32-16 55-63 56h-40c-40 0-64-18-71-53Z"/>
+
+    <path class="wing" fill="#F2F0E9" d="M92 150c9 10 17 13 27 13-1 8 9 14 22 16 26 4 55-9 65-31"/>
+
+    <path fill="#FFAD55" d="M256 91c9 2 17 8 27 10 9 2 10 6 3 10-9 6-23 7-31 3-7-3-6-16 1-23Z"/>
+
+    <path transform="translate(231 83)" d="M-6 0Q0 7 6 0" fill="none" stroke="#373830" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+
+  <g transform="translate(266 52)"><g class="lift"><path fill="#9bc489" stroke="#477451" stroke-width="2.5" d="M0 8C-24-6-6-20 0-9C9-20 20-5 0 8Z"/><path fill="#ffbf64" d="M14-21l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g></g>
+</svg>

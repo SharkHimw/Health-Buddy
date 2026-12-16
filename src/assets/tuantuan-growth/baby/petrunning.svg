@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-baby-running-title tt-baby-running-desc">
+  <title id="tt-baby-running-title">幼年团团 · 跑步</title>
+  <desc id="tt-baby-running-desc">两只小脚跑得飞快，眯起眼睛扇动短翅膀。</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tt-baby-running-far-leg { transform-origin: 0px 0px; animation: tt-baby-running-far-leg 0.64s linear -0.32s infinite; }
+      @keyframes tt-baby-running-far-leg {
+        0% { transform: skewX(36.57deg) scaleY(0.9118); }
+        6% { transform: skewX(19.80deg) scaleY(1.0000); }
+        24% { transform: skewX(0.00deg) scaleY(1.0000); }
+        41% { transform: skewX(-18.78deg) scaleY(1.0000); }
+        50% { transform: skewX(-38.42deg) scaleY(0.8529); }
+        64% { transform: skewX(-49.76deg) scaleY(0.6471); }
+        77% { transform: skewX(0.00deg) scaleY(0.5882); }
+        90% { transform: skewX(42.51deg) scaleY(0.7059); }
+        100% { transform: skewX(36.57deg) scaleY(0.9118); }
+      }
+      .tt-baby-running-far-foot { transform-origin: 0px 0px; animation: tt-baby-running-far-foot 0.64s linear -0.32s infinite; }
+      @keyframes tt-baby-running-far-foot {
+        0% { transform: translate(23px, -3px) rotate(-11deg); }
+        6% { transform: translate(12.24px, 0px) rotate(0deg); }
+        24% { transform: translate(0px, 0px) rotate(0deg); }
+        41% { transform: translate(-11.56px, 0px) rotate(0deg); }
+        50% { transform: translate(-23px, -5px) rotate(21deg); }
+        64% { transform: translate(-26px, -12px) rotate(38deg); }
+        77% { transform: translate(0px, -14px) rotate(13deg); }
+        90% { transform: translate(22px, -10px) rotate(-15deg); }
+        100% { transform: translate(23px, -3px) rotate(-11deg); }
+      }
+      .tt-baby-running-near-leg { transform-origin: 0px 0px; animation: tt-baby-running-near-leg 0.64s linear infinite; }
+      @keyframes tt-baby-running-near-leg {
+        0% { transform: skewX(36.57deg) scaleY(0.9118); }
+        6% { transform: skewX(19.80deg) scaleY(1.0000); }
+        24% { transform: skewX(0.00deg) scaleY(1.0000); }
+        41% { transform: skewX(-18.78deg) scaleY(1.0000); }
+        50% { transform: skewX(-38.42deg) scaleY(0.8529); }
+        64% { transform: skewX(-49.76deg) scaleY(0.6471); }
+        77% { transform: skewX(0.00deg) scaleY(0.5882); }
+        90% { transform: skewX(42.51deg) scaleY(0.7059); }
+        100% { transform: skewX(36.57deg) scaleY(0.9118); }
+      }
+      .tt-baby-running-near-foot { transform-origin: 0px 0px; animation: tt-baby-running-near-foot 0.64s linear infinite; }
+      @keyframes tt-baby-running-near-foot {
+        0% { transform: translate(23px, -3px) rotate(-11deg); }
+        6% { transform: translate(12.24px, 0px) rotate(0deg); }
+        24% { transform: translate(0px, 0px) rotate(0deg); }
+        41% { transform: translate(-11.56px, 0px) rotate(0deg); }
+        50% { transform: translate(-23px, -5px) rotate(21deg); }
+        64% { transform: translate(-26px, -12px) rotate(38deg); }
+        77% { transform: translate(0px, -14px) rotate(13deg); }
+        90% { transform: translate(22px, -10px) rotate(-15deg); }
+        100% { transform: translate(23px, -3px) rotate(-11deg); }
+      }
+      .tt-baby-running-wing { transform-origin: 150px 161px; animation: tt-baby-running-wing 0.32s ease-in-out infinite; }
+      @keyframes tt-baby-running-wing {
+        0%,100% { transform: rotate(-5deg); }
+        49% { transform: rotate(18deg); }
+      }
+      .tt-baby-running-bounce { transform-origin: 153px 202px; animation: tt-baby-running-bounce 0.32s ease-in-out infinite; }
+      @keyframes tt-baby-running-bounce {
+        0%,100% { transform: translateY(-4px) rotate(5deg); }
+        44% { transform: translateY(2px) rotate(7deg); }
+        90% { transform: translateY(-6px) rotate(5deg); }
+      }
+      .tt-baby-running-stand { transform-origin: 154px 203px; animation: tt-baby-running-up .24s ease-out backwards; }
+      @keyframes tt-baby-running-up {
+        from { transform: scaleY(.41); }
+        to { transform: scaleY(1); }
+      }
+      .tt-baby-running-rise { animation: tt-baby-running-start .24s ease-out backwards; }
+      @keyframes tt-baby-running-start {
+        from { transform: translateY(19px); }
+        to { transform: translateY(0px); }
+      }
+      .tt-baby-running-drop-0 { animation: tt-baby-running-drop-0 0.64s ease-out infinite; }
+      @keyframes tt-baby-running-drop-0 {
+        0% { opacity: 0; transform: translate(1px, 7px); }
+        18% { opacity: 1; }
+        82%,100% { opacity: 0; transform: translate(-22px, -19px); }
+      }
+      .tt-baby-running-drop-1 { animation: tt-baby-running-drop-1 0.64s ease-out -0.32s infinite; }
+      @keyframes tt-baby-running-drop-1 {
+        0% { opacity: 0; transform: translate(1px, 7px); }
+        18% { opacity: 1; }
+        82%,100% { opacity: 0; transform: translate(-22px, -19px); }
+      }
+      .tt-baby-running-trail { animation: tt-baby-running-trail 0.64s ease-in-out infinite; }
+      @keyframes tt-baby-running-trail {
+        0%,100% { opacity: .15; transform: translateX(0px); }
+        40% { opacity: 1; }
+        90% { opacity: 0; transform: translateX(-16px); }
+      }
+      .tt-baby-running-road { animation: tt-baby-running-road 0.64s linear infinite; }
+      @keyframes tt-baby-running-road {
+        from { stroke-dashoffset: 0; }
+        to { stroke-dashoffset: 68; }
+      }
+    }
+  </style>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="14" y="203" width="292" height="19" rx="8" fill="#D9E4CF" stroke="none"/>
+    <path d="M24 203H296" fill="none" stroke="#A0B290" stroke-width="2"/>
+    <g class="tt-baby-running-road">
+      <path d="M24 214H296" fill="none" stroke="#F9FBF4" stroke-width="2.3" stroke-dasharray="27.200000000000003 40.8"/>
+    </g>
+    <g class="tt-baby-running-stand">
+      <g transform="translate(141 162)">
+        <g class="tt-baby-running-far-leg" transform="skewX(-34.1)">
+          <path d="M0 -4V34" fill="none" stroke="#292B26" stroke-width="12.8"/>
+          <path d="M0 -4V34" fill="none" stroke="#E39242" stroke-width="6.3"/>
+        </g>
+        <g transform="translate(0 34)">
+          <g class="tt-baby-running-far-foot" transform="translate(-23 0)">
+            <path d="M-5-2Q0-6 6-3C10-2 19 1 19 4Q19 7 14 7H0Q-8 7-5-2Z" fill="#E39242" stroke-width="3.3"/>
+            <path d="M-3-4h6v5h-6Z" fill="#E39242" stroke="none"/>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(158 162)">
+        <g class="tt-baby-running-near-leg" transform="skewX(34.1)">
+          <path d="M0 -4V34" fill="none" stroke="#292B26" stroke-width="12.8"/>
+          <path d="M0 -4V34" fill="none" stroke="#FFAD55" stroke-width="6.3"/>
+        </g>
+        <g transform="translate(0 34)">
+          <g class="tt-baby-running-near-foot" transform="translate(23 0)">
+            <path d="M-5-2Q0-6 6-3C10-2 19 1 19 4Q19 7 14 7H0Q-8 7-5-2Z" fill="#FFAD55" stroke-width="3.3"/>
+            <path d="M-3-4h6v5h-6Z" fill="#FFAD55" stroke="none"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g class="tt-baby-running-rise">
+      <g transform="translate(0 -19)">
+        <g class="tt-baby-running-bounce">
+          <path d="M91 168 C83 163 77 153 81 150 C84 147 91 154 97 152 C105 142 117 136 132 134 Q136 134 136 130 C136 114 144 100 158 93 C154 89 148 88 148 85 C149 81 160 82 168 87 C166 83 162 79 164 77 C167 74 178 80 183 87 C207 86 225 103 225 125 C225 137 220 146 213 152 Q210 154 210.5 158 C212 183 194 202 162 203 H143 C116 203 97 191 91 168Z" fill="#FFFDF9"/>
+          <g class="tt-baby-running-wing">
+            <path d="M151 152C135 152 121 141 111 133C107 130 103 132 104 138Q104 143 108 149Q99 147 102 155C108 170 132 178 151 170" fill="#F2F0E9"/>
+          </g>
+          <path d="M223 123c6 1 11 5 19 6 7 1 7 5 2 8-6 4-16 5-22 2-5-2-4-11 1-16Z" fill="#FFAD55"/>
+          <ellipse cx="189" cy="134" rx="8" ry="4.2" fill="#F6C3A2" stroke="none"/>
+          <path d="M196 113l10 6-10 4" fill="none" stroke="#292B26" stroke-width="3.6"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(132 55)">
+      <g class="tt-baby-running-drop-0">
+        <g transform="rotate(-47) scale(0.87)">
+          <path d="M0-8Q2-4 5 0C13 12-12 15-5 0Z" fill="#90C7DE" stroke="#59859C" stroke-width="1.6"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(114 67)">
+      <g class="tt-baby-running-drop-1">
+        <g transform="rotate(-47) scale(0.68)">
+          <path d="M0-8Q2-4 5 0C13 12-12 15-5 0Z" fill="#90C7DE" stroke="#59859C" stroke-width="1.6"/>
+        </g>
+      </g>
+    </g>
+    <g class="tt-baby-running-trail">
+      <path d="M44 121h21m-9 13h11" fill="none" stroke="#A0B691" stroke-width="3"/>
+    </g>
+  </g>
+</svg>

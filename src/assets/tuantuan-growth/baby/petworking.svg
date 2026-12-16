@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-baby-working-title tt-baby-working-desc">
+  <title id="tt-baby-working-title">幼年团团 · 工作</title>
+  <desc id="tt-baby-working-desc">抬起小翅膀敲两下，电脑上贴着小星星。</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tt-baby-working-tap { transform-origin: 123px 149px; animation: tt-baby-working-tap 2s ease-in-out infinite; }
+      @keyframes tt-baby-working-tap {
+        0%, 30%, 72%, 100% { transform: rotate(0deg); }
+        16%, 50% { transform: rotate(12deg); }
+        85% { transform: rotate(-6deg); }
+      }
+      .tt-baby-working-blink { transform-origin: 201px 118px; animation: tt-baby-working-blink 3.7s ease-in-out infinite; }
+      @keyframes tt-baby-working-blink {
+        0%, 30%, 36%, 100% { transform: scaleY(1); }
+        33% { transform: scaleY(.08); }
+      }
+      .tt-baby-working-work { transform-origin: 150px 203px; animation: tt-baby-working-work 4s ease-in-out infinite; }
+      @keyframes tt-baby-working-work {
+        0%, 100% { transform: rotate(0deg); }
+        33%, 52% { transform: rotate(3deg); }
+        74% { transform: rotate(-1deg); }
+      }
+      .tt-baby-working-keys { animation: tt-baby-working-keys 2s linear infinite; }
+      @keyframes tt-baby-working-keys {
+        0%, 14%, 35%, 48%, 72%, 100% { opacity: 0; }
+        19%, 54% { opacity: 1; }
+      }
+    }
+  </style>
+  <ellipse cx="161" cy="207" rx="127" ry="9" fill="#DEE8D2" stroke="none"/>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(-32 0)">
+      <path d="M151 195c6 3 13 4 21 5 6 1 9 6 3 8-6 2-18 2-25 0-5-2-5-10 1-13Z" fill="#FFAD55"/>
+      <g class="tt-baby-working-work">
+        <path d="M91 168 C83 163 77 153 81 150 C84 147 91 154 97 152 C105 142 117 136 132 134 Q136 134 136 130 C136 114 144 100 158 93 C154 89 148 88 148 85 C149 81 160 82 168 87 C166 83 162 79 164 77 C167 74 178 80 183 87 C207 86 225 103 225 125 C225 137 220 146 213 152 Q210 154 210.5 158 C212 183 194 202 162 203 H143 C116 203 97 191 91 168Z" fill="#FFFDF9"/>
+        <path d="M223 123c6 1 11 5 19 6 7 1 7 5 2 8-6 4-16 5-22 2-5-2-4-11 1-16Z" fill="#FFAD55"/>
+        <ellipse cx="189" cy="134" rx="8" ry="4.2" fill="#F6C3A2" stroke="none"/>
+        <g class="tt-baby-working-blink">
+          <ellipse cx="201" cy="118" rx="6.2" ry="7.3" fill="#292B26" stroke="none"/>
+          <ellipse cx="202.984" cy="115.518" rx="1.7979999999999998" ry="1.7979999999999998" fill="#FFFFFF" stroke="none"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(0 0)">
+      <path d="M146 192H265Q265 201 257 202H155Q146 201 146 192Z" fill="#AFBCC3"/>
+      <path d="M153 188h5m4 0h5m4 0h5" fill="none" stroke="#698190" stroke-width="2.2"/>
+      <path d="M189 192l20-37q2-7 9-7h60q7 0 5 8l-12 30q-2 6-9 6Z" fill="#A9C4D7"/>
+      <g transform="translate(239 170) scale(1.04)">
+        <path d="M-2-9Q0-14 3-8L5-4L10-3Q15-2 11 2L7 5L8 10Q8 14 4 12L0 10L-5 12Q-9 14-8 9L-7 5L-11 1Q-15-3-9-3L-4-4Z" fill="#FFE9A9" stroke="#855F39" stroke-width="2.4"/>
+      </g>
+    </g>
+    <g class="tt-baby-working-tap">
+      <path d="M124 145q8 17 31 17c9 0 17 8 14 14q-1 5-8 6-22 1-40-15" fill="#F2F0E9"/>
+    </g>
+    <g class="tt-baby-working-keys" opacity="0">
+      <path d="M165 157l-3-8m12 10 4-7" fill="none" stroke="#B77C31" stroke-width="2.6"/>
+    </g>
+  </g>
+</svg>

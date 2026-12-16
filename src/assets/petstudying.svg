@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="title">
+  <title id="title">团团低头看书，轻轻翻页</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .reader { transform-origin: 156px 185px; animation: read 6s ease-in-out infinite; }
+      .eye { transform-origin: 226px 107px; animation: blink 6s infinite; }
+      .page { transform-origin: 214px 181px; animation: turn 6s infinite; }
+
+      @keyframes read {
+        0%, 100% { transform: none; }
+        35%, 61% { transform: rotate(4deg); }
+        76% { transform: rotate(1deg); }
+      }
+
+      @keyframes blink {
+        0%, 34%, 40%, 100% { transform: scaleY(1); }
+        37% { transform: scaleY(.15); }
+      }
+
+      @keyframes turn {
+        0%, 57% { opacity: 0; transform: scaleX(1); }
+        60% { opacity: 1; transform: skewY(0) scaleX(1); }
+        64% { opacity: 1; transform: skewY(-24deg) scaleX(.72); }
+        67% { opacity: 1; transform: skewY(0) scaleX(.07); }
+        71% { opacity: 1; transform: skewY(24deg) scaleX(-.72); }
+        75% { opacity: 1; transform: skewY(0) scaleX(-1); }
+        78%, 100% { opacity: 0; transform: scaleX(-1); }
+      }
+    }
+  </style>
+  <ellipse cx="160" cy="208" rx="126" ry="11" fill="#dee8d2"/>
+  <g stroke="#292b26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M116 187c10 7 22 10 38 11 7 0 10 6 2 8-12 4-29 2-41-2-7-3-7-14 1-17Z" fill="#ffad55"/>
+    <g class="reader">
+      <path d="M55 149c-12-7-19-20-14-25 5-5 11 2 20 5 7 2 11-3 18-7 24-18 57-21 84-6 8 5 14 2 15-8 0-20 16-38 38-38 20 0 36 15 38 34 1 15-6 26-21 32-11 4-15 12-13 24 4 29-23 43-62 43h-31c-35 0-63-17-72-54Z" fill="#fffdf9"/>
+      <path d="M249 113c8 3 14 10 22 14 6 3 6 7-1 9-10 3-22 0-29-6-5-4 2-20 8-17Z" fill="#ffad55"/>
+      <ellipse class="eye" cx="226" cy="107" rx="4.6" ry="5.5" fill="#292b26" stroke="none"/>
+      <path fill="#f2f0e9" d="M92 150c9 10 17 13 27 13-1 8 9 14 22 16 26 4 55-9 65-31"/>
+    </g>
+
+    <path d="M143 157q37-10 71 5 35-15 71-5l11 42q-40-9-82 12-42-21-82-12Z" fill="#8eafce"/>
+    <path d="M147 153q33-9 67 7 34-16 67-7l10 38q-38-6-77 14-39-20-77-14Z" fill="#fff6db"/>
+    <path d="M214 160v45" fill="none" stroke-width="2.5"/>
+    <path d="M156 166q24-2 46 8m-48 1q24-2 45 8m29-10q20-10 43-7m-41 16q19-9 36-7" fill="none" stroke="#a49977" stroke-width="2.5"/>
+    <g class="page" opacity="0">
+      <path d="M214 160q34-16 67-7l10 38q-38-6-77 14Z" fill="#fff9e8" stroke-width="2.8"/>
+      <path d="M227 173q21-10 44-7m-41 16q19-9 36-7" fill="none" stroke="#a49977" stroke-width="2.4"/>
+    </g>
+  </g>
+</svg>

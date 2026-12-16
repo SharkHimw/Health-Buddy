@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 260" fill="none">
+<ellipse cx="141" cy="235" rx="79" ry="10" fill="#567442" opacity=".12"/>
+<g stroke="#48503f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M204 210c45 12 51-40 30-43-15-1-6 26-28 15" fill="#fffdf9"/>
+<path d="M83 150c-11 22-17 56-7 71 11 17 115 19 128-1 10-17-4-58-17-73" fill="#fffdf9"/>
+<ellipse cx="140" cy="198" rx="30" ry="29" fill="#f2f0e9" stroke="none"/>
+<path d="M78 108 70 40c-2-10 6-13 13-6l37 30M164 65l35-32c8-7 14-4 13 7l-6 70" fill="#fffdf9"/>
+<path d="m82 77-4-30 24 23M183 70l20-22-2 30" fill="#e9aea0" stroke="none"/>
+<path d="M78 88c-22 20-20 62 5 77 23 14 91 19 119-4 23-18 18-61-5-77-27-20-95-20-119 4Z" fill="#fffdf9"/>
+<path d="m127 71 4 13m12-15 1 14m12-11-3 12" stroke="#b48e60" stroke-width="5"/>
+<g id="pet-eyes"><ellipse cx="110" cy="121" rx="4" ry="6" fill="#48503f" stroke="none"/><ellipse cx="171" cy="121" rx="4" ry="6" fill="#48503f" stroke="none"/></g>
+<path d="m135 135 6 5 6-5Z" fill="#d9978e" stroke="#d9978e"/><path d="M141 141v5m0 0c-8 5-13 2-15-1m15 1c8 5 13 2 15-1" stroke-width="2.5"/>
+<path d="m72 128 21 4m-23 9 23-2m96-7 22-4m-22 11 22 3" stroke-width="2"/>
+<ellipse cx="96" cy="139" rx="9" ry="5" fill="#e6b4a1" stroke="none"/><ellipse cx="184" cy="139" rx="9" ry="5" fill="#e6b4a1" stroke="none"/>
+<path d="M108 208v17m66-17v17M95 228h30m31 0h31"/>
+</g></svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-baby-waiting-title tt-baby-waiting-desc">
+  <title id="tt-baby-waiting-title">幼年团团 · 坐着喘气</title>
+  <desc id="tt-baby-waiting-desc">坐在跑道上甩甩脚，扇着小翅膀呼出一小团气。</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tt-baby-waiting-wiggle { transform-origin: 166px 197px; animation: tt-baby-waiting-wiggle 1.55s ease-in-out infinite; }
+      @keyframes tt-baby-waiting-wiggle {
+        0%, 21%, 50%, 100% { transform: rotate(0deg); }
+        10%, 33% { transform: rotate(-12deg); }
+      }
+      .tt-baby-waiting-fan { transform-origin: 164px 166px; animation: tt-baby-waiting-fan 0.92s ease-in-out infinite; }
+      @keyframes tt-baby-waiting-fan {
+        0%, 100% { transform: rotate(0deg); }
+        42% { transform: rotate(10deg); }
+      }
+      .tt-baby-waiting-rest { transform-origin: 150px 199px; animation: tt-baby-waiting-rest 0.92s ease-in-out infinite; }
+      @keyframes tt-baby-waiting-rest {
+        0%, 100% { transform: scaleY(1) rotate(0deg); }
+        39% { transform: scaleY(1.045) rotate(-1.4deg); }
+        78% { transform: scaleY(.99) rotate(.8deg); }
+      }
+      .tt-baby-waiting-huff { transform-origin: 0px 0px; animation: tt-baby-waiting-huff 0.92s ease-in-out infinite; }
+      @keyframes tt-baby-waiting-huff {
+        0%,33% { opacity: 0; transform: translate(0px, 0px) scale(.6); }
+        56% { opacity: 1; }
+        100% { opacity: 0; transform: translate(19px, -4px) scale(1.2); }
+      }
+      .tt-baby-waiting-sweat { transform-origin: 0px 0px; animation: tt-baby-waiting-sweat 2.3000000000000003s ease-in-out infinite; }
+      @keyframes tt-baby-waiting-sweat {
+        0% { opacity: 0; transform: translateY(-6px); }
+        28%,66% { opacity: 1; }
+        100% { opacity: 0; transform: translateY(10px); }
+      }
+    }
+  </style>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="14" y="203" width="292" height="19" rx="8" fill="#D9E4CF" stroke="none"/>
+    <path d="M24 203H296" fill="none" stroke="#A0B290" stroke-width="2"/>
+    <path d="M24 214H296" fill="none" stroke="#F9FBF4" stroke-width="2.3" stroke-dasharray="16 24"/>
+    <g transform="translate(-13 0)">
+      <path d="M172 176l33 10q7-15 14-13c5 1 5 9 4 15q-2 15-12 14l-37-8Z" fill="#E39242"/>
+      <g class="tt-baby-waiting-wiggle">
+        <path d="M150 188l34 6q8-17 14-12c5 4 3 18-1 24q-4 5-17 2l-33-5Z" fill="#FFAD55"/>
+      </g>
+    </g>
+    <g transform="translate(-13 -3)">
+      <g class="tt-baby-waiting-rest">
+        <path d="M91 168 C83 163 77 153 81 150 C84 147 91 154 97 152 C105 142 117 136 132 134 Q136 134 136 130 C136 114 144 100 158 93 C154 89 148 88 148 85 C149 81 160 82 168 87 C166 83 162 79 164 77 C167 74 178 80 183 87 C207 86 225 103 225 125 C225 137 220 146 213 152 Q210 154 210.5 158 C212 183 194 202 162 203 H143 C116 203 97 191 91 168Z" fill="#FFFDF9"/>
+        <g class="tt-baby-waiting-fan">
+          <path d="M117 161q2 14 14 17-2 13 15 12 19-1 26-20" fill="#F2F0E9"/>
+        </g>
+        <path d="M223 123c6 1 11 5 19 6 7 1 7 5 2 8-6 4-16 5-22 2-5-2-4-11 1-16Z" fill="#FFAD55"/>
+        <path d="M227 133q9 2 19-1" fill="none" stroke="#292B26" stroke-width="2.1"/>
+        <ellipse cx="189" cy="134" rx="8" ry="4.2" fill="#F6C3A2" stroke="none"/>
+        <path d="M194 118q7 8 14 0" fill="none" stroke="#292B26" stroke-width="3.5"/>
+      </g>
+    </g>
+    <g transform="translate(241 144)">
+      <g class="tt-baby-waiting-huff">
+        <path d="M1 5q-5-5 2-7-2-7 5-5 6-5 9 2 10 1 4 9-1 5-9 3-3 3-6-1Z" fill="#FBFEF8" stroke="#9BAC93" stroke-width="1.8"/>
+      </g>
+    </g>
+    <g transform="translate(-19 0)">
+      <g transform="translate(135 112)">
+        <g class="tt-baby-waiting-sweat">
+          <path d="M0-7C1-3 6 2 5 6Q0 14-5 6C-6 2-1-3 0-7Z" fill="#A5D3E6" stroke="#6B97A6" stroke-width="1.7"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

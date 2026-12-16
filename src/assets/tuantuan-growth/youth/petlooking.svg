@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-youth-looking-title tt-youth-looking-desc">
+  <title id="tt-youth-looking-title">青年团团 · 左顾右盼</title>
+  <desc id="tt-youth-looking-desc">站稳脚步，伸着脖子左右张望。</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (d: path("M0 0")) {
+        .tt-youth-looking-turn { animation: tt-youth-looking-turn 3.2s ease-in-out infinite; }
+        @keyframes tt-youth-looking-turn {
+          0%, 13%, 91%, 100% { d: path("M75 157 C64 150 58 139 62 135 C66 131 73 138 80 140 C87 142 90 136 98 131 C117 118 142 116 162 124 C164 121 163 116 162 109 C160 93 168 80 181 73 C179 69 174 66 176 64 C179 61 189 64 195 69 C220 64 241 81 242 104 C243 119 235 128 225 134 C218 138 218 143 220 151 C228 182 205 202 166 203 H136 C103 203 82 187 75 157Z"); }
+          25%, 79% { d: path("M75 157 C64 150 58 139 62 135 C66 131 73 138 80 140 C87 142 90 136 98 131 C112 122 133 117 151 122 C151 119 147 112 147 106 C146 90 154 78 167 71 C165 67 160 64 162 62 C165 59 175 62 181 67 C206 62 227 79 228 102 C229 117 223 125 218 131 C214 135 217 143 220 151 C228 182 205 202 166 203 H136 C103 203 82 187 75 157Z"); }
+          37%, 67% { d: path("M75 157 C64 150 58 139 62 135 C66 131 73 138 80 140 C87 142 90 136 98 131 C110 123 121 119 131 119 C128 115 127 109 127 104 C127 87 136 75 149 68 C147 64 142 61 144 59 C147 56 157 59 163 64 C188 59 207 76 208 99 C209 112 204 116 207 127 C210 137 218 143 220 151 C228 182 205 202 166 203 H136 C103 203 82 187 75 157Z"); }
+        }
+        .tt-youth-looking-bill { animation: tt-youth-looking-bill 3.2s ease-in-out infinite; }
+        @keyframes tt-youth-looking-bill {
+          0%, 13%, 91%, 100% { d: path("M240 104 C248 106 254 111 263 113 C271 114 272 118 266 122 C258 127 246 128 239 125 C233 122 234 110 240 104Z"); }
+          25%, 79% { d: path("M176 104 C182 101 193 101 199 104 C206 108 206 114 200 118 C193 123 182 123 175 118 C169 114 169 108 176 104Z"); }
+          37%, 67% { d: path("M106 108 C115 106 121 101 129 99 C135 105 136 117 130 120 C123 123 111 122 103 117 C97 113 98 109 106 108Z"); }
+        }
+        .tt-youth-looking-gaze { animation: tt-youth-looking-gaze 3.2s ease-in-out infinite; }
+        @keyframes tt-youth-looking-gaze {
+          0%, 13%, 91%, 100% { transform: translate(0px, 0px); }
+          25%, 79% { transform: translate(-11px, -3px); }
+          37%, 67% { transform: translate(-64px, -5px); }
+        }
+        .tt-youth-looking-blush { animation: tt-youth-looking-blush 3.2s ease-in-out infinite; }
+        @keyframes tt-youth-looking-blush {
+          0%, 13%, 91%, 100% { transform: translate(-10px, 15px); }
+          25%, 79% { transform: translate(-3px, 11px); }
+          37%, 67% { transform: translate(-54px, 10px); }
+        }
+        .tt-youth-looking-front { animation: tt-youth-looking-front 3.2s ease-in-out infinite; }
+        @keyframes tt-youth-looking-front {
+          0%, 18%, 31%, 73%, 86%, 100% { opacity: 0; }
+          24%, 26%, 78%, 80% { opacity: 1; }
+        }
+      }
+      .tt-youth-looking-wing { transform-origin: 155px 165px; animation: tt-youth-looking-wing 3.2s ease-in-out infinite; }
+      @keyframes tt-youth-looking-wing {
+        0%, 38%, 73%, 100% { transform: rotate(0deg); }
+        50%, 62% { transform: rotate(6deg); }
+        56% { transform: rotate(3deg); }
+      }
+    }
+  </style>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="14" y="203" width="292" height="19" rx="8" fill="#D9E4CF" stroke="none"/>
+    <path d="M24 203H296" fill="none" stroke="#A0B290" stroke-width="2"/>
+    <path d="M24 214H296" fill="none" stroke="#F9FBF4" stroke-width="2.3" stroke-dasharray="16 24"/>
+    <g transform="translate(127 203)">
+      <path d="M-3-34H5L-2-10Q15-5 14-2Q14 0 10 0H-6Q-13 0-10-9Z" fill="#E39242"/>
+    </g>
+    <g transform="translate(175 203)">
+      <path d="M-5-34H4L9-10Q24-6 24-3Q24 0 19 0H6Q0 0 0-8Z" fill="#FFAD55"/>
+    </g>
+    <g transform="translate(0 -26)">
+      <path d="M75 157 C64 150 58 139 62 135 C66 131 73 138 80 140 C87 142 90 136 98 131 C117 118 142 116 162 124 C164 121 163 116 162 109 C160 93 168 80 181 73 C179 69 174 66 176 64 C179 61 189 64 195 69 C220 64 241 81 242 104 C243 119 235 128 225 134 C218 138 218 143 220 151 C228 182 205 202 166 203 H136 C103 203 82 187 75 157Z" fill="#FFFDF9" class="tt-youth-looking-turn"/>
+      <g class="tt-youth-looking-wing">
+        <path d="M102 156c7 8 15 11 23 11 0 7 9 12 20 13 21 2 40-9 47-25" fill="#F2F0E9"/>
+      </g>
+      <g class="tt-youth-looking-blush" transform="translate(-10 15)">
+        <ellipse cx="216" cy="98" rx="6" ry="3.4" fill="#F6C3A2" stroke="none" opacity=".7"/>
+      </g>
+      <g class="tt-youth-looking-gaze">
+        <ellipse cx="216" cy="98" rx="5.4" ry="6.5" fill="#292B26" stroke="none"/>
+      </g>
+      <g class="tt-youth-looking-front" opacity="0">
+        <g transform="translate(170 95)">
+          <ellipse cx="0" cy="0" rx="5.4" ry="6.5" fill="#292B26" stroke="none"/>
+          <ellipse cx="-7" cy="15" rx="6" ry="3.4" fill="#F6C3A2" stroke="none"/>
+        </g>
+      </g>
+      <path d="M240 104 C248 106 254 111 263 113 C271 114 272 118 266 122 C258 127 246 128 239 125 C233 122 234 110 240 104Z" fill="#FFAD55" class="tt-youth-looking-bill"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" fill="none">
+  <title>吃撑了，揉揉肚子</title>
+  <style>
+    .buddy { transform-origin: 50% 82%; animation: breathe 2.4s ease-in-out infinite }
+    @keyframes breathe { 45% { transform: rotate(4deg) scaleY(.94) } }
+    .drop { animation: drip 2.8s ease-in infinite }
+    @keyframes drip { 0%,100% { opacity:0 } 35%,70% { opacity:1 } 95% { transform:translateY(15px); opacity:0 } }
+    .wing { transform-box:fill-box; transform-origin: center; animation: rub 1.2s ease-in-out infinite alternate }
+    @keyframes rub { to { transform:translate(8px,4px) rotate(12deg) } }
+    .ache { animation: throb 1.2s ease-in-out infinite }
+    @keyframes throb { 50% { transform:scale(1.17) rotate(-20deg) } }
+    .jolt { animation: pang 2.4s ease-in-out infinite }
+    @keyframes pang { 0%,25%,65%,100% { opacity:0 } 40%,56% { opacity:1; transform:translate(4px,-2px) } }
+    @media (prefers-reduced-motion:reduce) { * { animation:none !important } }
+  </style>
+  <ellipse cx="153" cy="205" rx="73" ry="8" fill="#DEE8D2"/>
+  <g class="buddy" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path id="gosling-foot" fill="#FFAD55"
+          d="M151 195c6 3 13 4 21 5 6 1 9 6 3 8-6 2-18 2-25 0-5-2-5-10 1-13Z"/>
+
+    <path id="gosling-body" fill="#FFFDF9"
+          d="M91 168
+             C83 163 77 153 81 150
+             C84 147 91 154 97 152
+             C105 142 117 136 132 134
+             Q136 134 136 130
+             C136 114 144 100 158 93
+             C154 89 148 88 148 85
+             C149 81 160 82 168 87
+             C166 83 162 79 164 77
+             C167 74 178 80 183 87
+             C207 86 225 103 225 125
+             C225 137 220 146 213 152
+             Q210 154 210.5 158
+             C212 183 194 202 162 203
+             H143
+             C116 203 97 191 91 168Z"/>
+
+    <path class="wing" id="gosling-wing" fill="#F2F0E9"
+          d="M112 164c5 6 11 8 17 8 0 5 6 9 15 9 13 0 23-7 27-17"/>
+
+    <path id="gosling-bill" fill="#FFAD55"
+          d="M223 123c6 1 11 5 19 6 7 1 7 5 2 8-6 4-16 5-22 2-5-2-4-11 1-16Z"/>
+    <g stroke="none">
+      <ellipse cx="189" cy="134" rx="8" ry="4.2" fill="#F6C3A2"/>
+      <path transform="translate(201 118)" d="M-5 -4L5 0 -5 4" fill="none" stroke="#373830" stroke-width="3.5" stroke-linecap="round"/>
+
+    </g>
+  </g>
+  <g transform="translate(179 175)"><g class="ache"><ellipse rx="20" ry="14" fill="#ff9276" opacity=".44"/><path d="M-13 2q3-15 18-9q13 7 1 14q-11 6-13-4q0-6 9-4" fill="none" stroke="#bc5438" stroke-width="3.3" stroke-linecap="round"/></g><g class="jolt" fill="none" stroke="#e08037" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M35-4l11-12 1 9 12-9M37 6l12-3-3 8 12-1"/></g></g>
+  <g transform="translate(173 109)"><path class="drop" d="M0 0Q-12 16 0 17Q12 16 0 0Z" fill="#95d1e1" stroke="#486c78" stroke-width="2"/></g>
+</svg>

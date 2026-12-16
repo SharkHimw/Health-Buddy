@@ -1,0 +1,13 @@
+.onboarding { --guide-ink: #28342b; --guide-muted: #788270; --guide-green: #4d7436; display: flex; flex-direction: column; box-sizing: border-box; width: min(100%,440px); min-height: 100vh; min-height: 100dvh; margin: auto; padding: max(24px,env(safe-area-inset-top)) 30px max(24px,env(safe-area-inset-bottom)); color: var(--guide-ink); background: #f7f7f3; font: 14px/1.5 'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif; letter-spacing: normal; box-shadow: 0 0 44px #26392216; }
+.onboarding *, .onboarding *::before, .onboarding *::after { box-sizing: border-box; }
+.onboarding button, .onboarding input { font: inherit; }
+.onboarding button { cursor: pointer; }
+.onboarding button:disabled { opacity: .55; cursor: default; }
+.onboarding button:focus-visible, .onboarding input:focus-visible { outline: 2px solid #4d7436; outline-offset: 4px; }
+.onboarding .guide-copy h1 { margin: 0; color: var(--guide-ink); font: 700 clamp(29px,8vw,35px)/1.35 'PingFang SC','Microsoft YaHei',sans-serif; letter-spacing: -1.2px; }
+.onboarding .guide-copy p { margin: 15px 0 0; max-width: 29em; color: #66735d; font-size: 14px; line-height: 1.9; }
+.onboarding .guide-primary { display: block; width: 100%; min-height: 52px; padding: 13px 16px; border: 1px solid #4d7436; border-radius: 16px; color: #fffefa; background: #4d7436; font-size: 15px; font-weight: 650; box-shadow: 0 3px 0 #3e602b; }
+.onboarding .guide-primary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #3e602b; }
+.onboarding .guide-error { margin: 16px 0 0; padding: 11px 13px; border-radius: 11px; color: #98432c; background: #f7eae2; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.onboarding .quiet-caption { margin: 17px 0 0; text-align: center; color: #6d7b62; font-size: 11px; }
+@media (max-width: 360px) { .onboarding { padding-inline: 23px; } }

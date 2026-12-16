@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" role="img" aria-labelledby="tt-baby-looking-title tt-baby-looking-desc">
+  <title id="tt-baby-looking-title">幼年团团 · 左顾右盼</title>
+  <desc id="tt-baby-looking-desc">转过脸看一眼，回头时小翅膀跟着抖两下。</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (d: path("M0 0")) {
+        .tt-baby-looking-turn { animation: tt-baby-looking-turn 2.55s ease-in-out infinite; }
+        @keyframes tt-baby-looking-turn {
+          0%, 13%, 91%, 100% { d: path("M91 168 C83 163 77 153 81 150 C84 147 91 154 97 152 C105 142 117 136 132 134 Q136 134 136 130 C136 114 144 100 158 93 C154 89 148 88 148 85 C149 81 160 82 168 87 C166 83 162 79 164 77 C167 74 178 80 183 87 C207 86 225 103 225 125 C225 137 220 146 213 152 Q210 154 210.5 158 C212 183 194 202 162 203 H143 C116 203 97 191 91 168Z"); }
+          25%, 79% { d: path("M91 168 C83 163 77 153 81 150 C84 147 91 154 97 152 C105 143 114 138 124 136 Q128 136 127 130 C125 113 132 101 148 93 C144 89 138 87 138 84 C139 80 150 82 158 87 C156 83 152 79 154 77 C157 74 168 80 173 87 C197 86 216 104 216 126 C216 138 211 145 208 150 Q206 152 209 158 C212 183 194 202 162 203 H143 C116 203 97 191 91 168Z"); }
+          37%, 67% { d: path("M91 168 C83 163 77 153 81 150 C84 147 91 154 97 152 C104 144 110 141 115 138 Q118 137 116 132 C112 114 120 99 135 92 C131 88 125 87 125 84 C126 80 137 81 145 86 C143 82 139 78 141 76 C144 73 155 79 160 86 C183 85 201 102 202 124 C202 136 202 139 206 147 Q210 153 210.5 158 C212 183 194 202 162 203 H143 C116 203 97 191 91 168Z"); }
+        }
+        .tt-baby-looking-bill { animation: tt-baby-looking-bill 2.55s ease-in-out infinite; }
+        @keyframes tt-baby-looking-bill {
+          0%, 13%, 91%, 100% { d: path("M223 123 C229 124 234 128 242 129 C249 130 249 134 244 137 C238 141 228 142 222 139 C217 137 218 128 223 123Z"); }
+          25%, 79% { d: path("M161 126 C166 123 177 123 182 126 C188 129 187 134 182 137 C177 141 166 141 161 137 C156 134 155 129 161 126Z"); }
+          37%, 67% { d: path("M99 128 C107 127 112 123 118 122 C123 127 124 136 119 138 C113 141 103 140 97 136 C92 133 92 129 99 128Z"); }
+        }
+        .tt-baby-looking-gaze { animation: tt-baby-looking-gaze 2.55s ease-in-out infinite; }
+        @keyframes tt-baby-looking-gaze {
+          0%, 13%, 91%, 100% { transform: translate(0px, 0px); }
+          25%, 79% { transform: translate(-11px, -1px); }
+          37%, 67% { transform: translate(-62px, -1px); }
+        }
+        .tt-baby-looking-blush { animation: tt-baby-looking-blush 2.55s ease-in-out infinite; }
+        @keyframes tt-baby-looking-blush {
+          0%, 13%, 91%, 100% { transform: translate(-12px, 16px); }
+          25%, 79% { transform: translate(-5px, 14px); }
+          37%, 67% { transform: translate(-50px, 15px); }
+        }
+        .tt-baby-looking-front { animation: tt-baby-looking-front 2.55s ease-in-out infinite; }
+        @keyframes tt-baby-looking-front {
+          0%, 18%, 31%, 73%, 86%, 100% { opacity: 0; }
+          24%, 26%, 78%, 80% { opacity: 1; }
+        }
+      }
+      .tt-baby-looking-wing { transform-origin: 155px 165px; animation: tt-baby-looking-wing 2.55s ease-in-out infinite; }
+      @keyframes tt-baby-looking-wing {
+        0%, 38%, 73%, 100% { transform: rotate(0deg); }
+        50%, 62% { transform: rotate(12deg); }
+        56% { transform: rotate(3deg); }
+      }
+    }
+  </style>
+  <g fill="none" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="14" y="203" width="292" height="19" rx="8" fill="#D9E4CF" stroke="none"/>
+    <path d="M24 203H296" fill="none" stroke="#A0B290" stroke-width="2"/>
+    <path d="M24 214H296" fill="none" stroke="#F9FBF4" stroke-width="2.3" stroke-dasharray="16 24"/>
+    <g transform="translate(133 203)">
+      <path d="M-3-34H5L-2-10Q15-5 14-2Q14 0 10 0H-6Q-13 0-10-9Z" fill="#E39242"/>
+    </g>
+    <g transform="translate(172 203)">
+      <path d="M-5-34H4L9-10Q24-6 24-3Q24 0 19 0H6Q0 0 0-8Z" fill="#FFAD55"/>
+    </g>
+    <g transform="translate(0 -19)">
+      <path d="M91 168 C83 163 77 153 81 150 C84 147 91 154 97 152 C105 142 117 136 132 134 Q136 134 136 130 C136 114 144 100 158 93 C154 89 148 88 148 85 C149 81 160 82 168 87 C166 83 162 79 164 77 C167 74 178 80 183 87 C207 86 225 103 225 125 C225 137 220 146 213 152 Q210 154 210.5 158 C212 183 194 202 162 203 H143 C116 203 97 191 91 168Z" fill="#FFFDF9" class="tt-baby-looking-turn"/>
+      <g class="tt-baby-looking-wing">
+        <path d="M112 164c5 6 11 8 17 8 0 5 6 9 15 9 13 0 23-7 27-17" fill="#F2F0E9"/>
+      </g>
+      <g class="tt-baby-looking-blush" transform="translate(-12 16)">
+        <ellipse cx="201" cy="118" rx="8" ry="4" fill="#F6C3A2" stroke="none"/>
+      </g>
+      <g class="tt-baby-looking-gaze">
+        <ellipse cx="201" cy="118" rx="6.2" ry="7.3" fill="#292B26" stroke="none"/>
+        <ellipse cx="202.984" cy="115.518" rx="1.7979999999999998" ry="1.7979999999999998" fill="#FFFFFF" stroke="none"/>
+      </g>
+      <g class="tt-baby-looking-front" opacity="0">
+        <g transform="translate(153 117)">
+          <ellipse cx="0" cy="0" rx="6.2" ry="7.3" fill="#292B26" stroke="none"/>
+          <ellipse cx="1.9840000000000002" cy="-2.482" rx="1.7979999999999998" ry="1.7979999999999998" fill="#FFFFFF" stroke="none"/>
+          <ellipse cx="-7" cy="15" rx="8" ry="4" fill="#F6C3A2" stroke="none"/>
+        </g>
+      </g>
+      <path d="M223 123 C229 124 234 128 242 129 C249 130 249 134 244 137 C238 141 228 142 222 139 C217 137 218 128 223 123Z" fill="#FFAD55" class="tt-baby-looking-bill"/>
+    </g>
+  </g>
+</svg>

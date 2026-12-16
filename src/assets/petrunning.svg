@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="tt-run" viewBox="0 0 320 232" role="img" aria-labelledby="tt-run-title tt-run-desc">
+  <title id="tt-run-title">团团跑步</title>
+  <desc id="tt-run-desc">白鹅团团从蹲姿站起来，认真地向前跑。脚下路面向后移动，额边甩出两滴汗。</desc>
+
+  <style>
+    .tt-run {
+      --lead-in: .24s;
+      --stride: .72s;
+      --step: calc(var(--stride) / 2);
+    }
+
+    .tt-run__rise {
+      animation: tt-rise var(--lead-in) ease-out both;
+    }
+
+    .tt-run__leg-height {
+      transform-origin: 0 202px;
+      animation: tt-extend var(--lead-in) ease-out both;
+    }
+
+    .tt-run__leg {
+      transform: rotate(-26deg);
+      animation: tt-stride var(--stride) var(--lead-in) infinite ease-in-out;
+    }
+
+    .tt-run__leg--far {
+      animation-delay: calc(var(--lead-in) - var(--step));
+    }
+
+    .tt-run__body {
+      animation: tt-bob var(--step) var(--lead-in) infinite ease-in-out;
+    }
+
+    .tt-run__lane {
+      animation: tt-road var(--stride) var(--lead-in) infinite linear;
+    }
+
+    .tt-run__sweat {
+      opacity: 0;
+      animation: tt-sweat var(--stride) var(--lead-in) infinite ease-out;
+    }
+
+    .tt-run__sweat--second {
+      animation-delay: calc(var(--lead-in) + var(--step));
+    }
+
+    @keyframes tt-rise {
+      from { transform: translateY(26px); }
+      to { transform: translateY(0); }
+    }
+
+    @keyframes tt-extend {
+      from { transform: scaleY(.4); }
+      to { transform: scaleY(1); }
+    }
+
+    @keyframes tt-stride {
+      0%, 100% { transform: translateY(3px) rotate(-26deg); }
+      25% { transform: translateY(-1px) rotate(1deg); }
+      50% { transform: translateY(0) rotate(33deg); }
+      75% { transform: translateY(-12px) rotate(10deg); }
+    }
+
+    @keyframes tt-bob {
+      0%, 100% { transform: translateY(0); }
+      28% { transform: translateY(2px); }
+      74% { transform: translateY(-4px); }
+    }
+
+  /* A positive offset shifts the dashes left by one dash-and-gap period. */
+    @keyframes tt-road {
+    to { stroke-dashoffset: 56; }
+    }
+
+    @keyframes tt-sweat {
+      0% { opacity: 0; transform: translate(0, 3px); }
+      18% { opacity: 1; }
+      72%, 100% { opacity: 0; transform: translate(-18px, -17px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tt-run * { animation: none; }
+      .tt-run__leg--far { transform: rotate(28deg); }
+      .tt-run__sweat { opacity: 1; }
+    }
+  </style>
+
+  <defs>
+    <path id="tt-run-foot" d="M-5-4h11l-1 38c4 1 17 3 22 8 4 4 1 6-5 6H1c-6 0-9-3-8-8Z"/>
+    <path id="tt-run-drop" d="M0-7C2-2 6 1 6 5a6 6 0 0 1-12 0c0-4 4-7 6-12Z"/>
+  </defs>
+
+  <rect x="14" y="203" width="292" height="19" rx="8" fill="#D9E4CF"/>
+  <path d="M24 203h272" fill="none" stroke="#A0B290" stroke-width="2" stroke-linecap="round"/>
+  <path class="tt-run__lane" d="M24 214h272" fill="none" stroke="#F9FBF4" stroke-width="2"
+        stroke-linecap="round" stroke-dasharray="21 35"/>
+
+  <g class="tt-run__leg-height" stroke="#292B26" stroke-width="3.6" stroke-linejoin="round">
+    <g transform="translate(146 154)">
+      <use href="#tt-run-foot" class="tt-run__leg tt-run__leg--far" fill="#E39242"/>
+    </g>
+    <g transform="translate(171 154)">
+      <use href="#tt-run-foot" class="tt-run__leg" fill="#FFAD55"/>
+    </g>
+  </g>
+
+  <g class="tt-run__rise">
+    <g class="tt-run__body" stroke="#292B26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#FFFDF9"
+            d="M65 128c-10-6-17-18-12-23 4-4 10 1 16 3 8 3 14-1 22-6 24-16 49-19 72-10 10 4 13-3 14-17 1-24 17-41 39-41 21 0 36 15 37 33 1 13-8 21-20 26-13 5-18 14-14 26 12 31-18 55-55 57-45 3-82-11-99-48Z"/>
+      <path fill="none" d="M93 124c10 11 20 15 32 14-1 9 9 17 23 18 23 2 45-11 54-30"/>
+      <path fill="#FFAD55" d="M249 66c9 5 22 8 35 10 7 1 8 6 2 10-9 7-26 9-38 5-9-3-8-18 1-25Z"/>
+      <ellipse cx="231" cy="64" rx="3.5" ry="5.4" fill="#292B26" stroke="none"/>
+      <path d="m221 51 14 5" fill="none" stroke-width="3.1"/>
+    </g>
+  </g>
+
+  <g fill="#83B8CE" stroke="#527F94" stroke-width="1.4" stroke-linejoin="round">
+    <g transform="translate(204 29)">
+      <g class="tt-run__sweat">
+        <use href="#tt-run-drop" transform="rotate(-35)"/>
+      </g>
+    </g>
+    <g transform="translate(186 40)">
+      <g class="tt-run__sweat tt-run__sweat--second">
+        <use href="#tt-run-drop" transform="rotate(-48) scale(.7)"/>
+      </g>
+    </g>
+  </g>
+</svg>
