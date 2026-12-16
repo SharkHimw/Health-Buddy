@@ -1,4 +1,4 @@
-# Heath-Buddy
+# Heath-Buddy (尚未完成)
 
 Vue 3 健康记录应用，配套 Spring Boot 后端。用户、领养信息、任务计划和实际运动、饮食记录按账号存入 MySQL。
 
