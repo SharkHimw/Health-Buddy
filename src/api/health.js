@@ -54,7 +54,7 @@ export function createHealthApi(request) {
   }
 
   return {
-    read, saveEntry, savePlan,
+    read, saveEntry, savePlan, workoutRoute: workoutApi.route,
     removeEntry: entry => remove(entry.kind === 'workout' ? '/api/workouts' : '/api/meals', entry.id),
     removePlan: id => remove('/api/plans', id),
   }

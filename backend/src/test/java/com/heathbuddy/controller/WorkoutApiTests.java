@@ -4,9 +4,11 @@ import com.heathbuddy.common.ApiExceptionHandler;
 import com.heathbuddy.model.PetGrowth;
 import com.heathbuddy.model.WorkoutRecord;
 import com.heathbuddy.model.WorkoutRequest;
+import com.heathbuddy.model.WorkoutRoute;
 import com.heathbuddy.repository.WorkoutRepository;
 import com.heathbuddy.service.UserService;
 import com.heathbuddy.service.WorkoutService;
+import com.heathbuddy.service.WorkoutCharge;
 import com.heathbuddy.service.PetHealthService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,11 +38,16 @@ class WorkoutApiTests {
         when(users.requireUserId(nullable(Authentication.class))).thenReturn("1");
         var repository = mock(WorkoutRepository.class);
         var records = new LinkedHashMap<String, WorkoutRecord>();
+        var routes = new LinkedHashMap<String, WorkoutRoute>();
+        when(repository.route(eq("1"), anyString())).thenAnswer(call ->
+                Optional.ofNullable(routes.get(call.getArgument(1, String.class))));
         when(repository.insert(eq("1"), any(WorkoutRequest.class))).thenAnswer(call -> {
             WorkoutRequest request = call.getArgument(1);
+            if (request.route() != null) routes.putIfAbsent(request.id(), request.route());
             return Optional.of(records.computeIfAbsent(request.id(), id -> new WorkoutRecord(id, request.type(),
                     "run".equals(request.type()) ? "跑步" : "步行", request.startedAt(), request.at(),
-                    request.elapsedSeconds().intValue(), request.distanceKm(), request.estimatedCalories(), Instant.now())));
+                    request.elapsedSeconds().intValue(), request.distanceKm(), request.estimatedCalories(), Instant.now(),
+                    null, null, request.route() != null)));
         });
         when(repository.list(eq("1"), nullable(String.class))).thenAnswer(call -> {
             String type = call.getArgument(1);
@@ -55,7 +62,7 @@ class WorkoutApiTests {
                 .entrySet().stream().map(day -> PetGrowth.Day.of(day.getKey(), day.getValue())).toList());
         doAnswer(call -> { records.remove(call.getArgument(1, String.class)); return null; })
                 .when(repository).remove(eq("1"), anyString());
-        mvc = MockMvcBuilders.standaloneSetup(new WorkoutController(new WorkoutService(repository, mock(PetHealthService.class)), users))
+        mvc = MockMvcBuilders.standaloneSetup(new WorkoutController(new WorkoutService(repository, mock(PetHealthService.class), mock(WorkoutCharge.class)), users))
                 .setControllerAdvice(new ApiExceptionHandler()).build();
     }
 
@@ -82,6 +89,26 @@ class WorkoutApiTests {
                 .andExpect(jsonPath("$.data[0].receivedAt").isNotEmpty())
                 .andExpect(jsonPath("$.data[0].distanceKm").doesNotExist())
                 .andExpect(jsonPath("$.data[1].label").value("步行"));
+    }
+
+    @Test
+    void loadsCoordinatesOnlyOnDetailRequest() throws Exception {
+        String body = record("tracked", "walk", "2026-11-18T01:00:00Z")
+                .replace("\"distanceKm\":null", """
+                        "route":{"online":true,"points":[{"lat":30.1,"lng":120.1,"newSegment":true}]}
+                        """);
+        upload(body);
+        mvc.perform(get("/api/workouts")).andExpect(jsonPath("$.data[0].hasRoute").value(true))
+                .andExpect(jsonPath("$.data[0].route").doesNotExist());
+        mvc.perform(get("/api/workouts/route").param("id", "tracked"))
+                .andExpect(jsonPath("$.data.points[0].lat").value(30.1))
+                .andExpect(jsonPath("$.data.points[0].newSegment").value(true));
+        mvc.perform(get("/api/workouts/route").param("id", "missing")).andExpect(status().isNotFound());
+        for (String invalid : new String[]{body.replace("30.1", "100"), body.replace("120.1", "-200"),
+                body.replace("true", "false"), body.replace("30.1", "null")}) {
+            mvc.perform(post("/api/workouts").contentType(MediaType.APPLICATION_JSON).content(invalid))
+                    .andExpect(status().isBadRequest());
+        }
     }
 
     @Test

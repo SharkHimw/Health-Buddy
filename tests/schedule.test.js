@@ -316,3 +316,50 @@ test('提醒仅在开始分钟触发，跨午夜延续时段不会再次提醒�
   log.mealWindowsToday.value = [{ id: 'breakfast', planId: 'm', title: '早餐', start: '09:00', end: '09:30' }]
   assert.equal(dueReminder(schedule.current.value, schedule.minutesNow.value).title, '早餐')
 })
+
+test('智能安排整批校验，冲突不写入，确认后保留重复时段和原模板，旧预览失效', async () => {
+  const s = await open()
+  complete(s)
+  s.save({ start: '22:00', end: '07:00', action: 'rest', sleep: true, repeat: true })
+  s.saveTemplate('日常')
+  const before = s.snapshot.value
+  const draft = { ...s.planningSnapshot(), action: 'run', sessions: [
+    { start: '10:00', end: '10:25' }, { start: '12:15', end: '12:35' },
+  ] }
+  assert.throws(() => s.addWorkouts(draft), /重叠/)
+  assert.deepEqual(s.snapshot.value, before)
+  draft.sessions[1] = { start: '14:00', end: '14:20' }
+  s.addWorkouts(draft)
+  assert.equal(s.timeline.value.filter(t => t.type === 'run').length, 2)
+  assert.ok(s.snapshot.value.some(t => t.sleep && t.repeat))
+  assert.deepEqual(s.templates.value[0].slots, before)
+  assert.throws(() => s.addWorkouts(draft), /重新生成/)
+})
+
+test('智能安排可以关联当天任务，缺少必选项时只进草稿，任务进度变化后拒绝旧方案', async () => {
+  const s = await open()
+  log.todayPlans.value = [{ id: 'p', title: '跑步目标', type: 'run', total: 30, completed: 0 }]
+  const draft = { ...s.planningSnapshot(), taskId: 'p', sessions: [{ start: '17:00', end: '17:30' }] }
+  log.todayPlans.value[0].completed = 15
+  assert.throws(() => s.addWorkouts(draft), /重新生成/)
+  s.addWorkouts({ ...draft, ...s.planningSnapshot(), sessions: [{ start: '17:00', end: '17:15' }] })
+  assert.equal(s.drafting.value, true)
+  assert.equal(s.activeTimeline.value.length, 0)
+  complete(s)
+  assert.equal(s.workouts.value.next.taskId, 'p')
+  assert.equal(log.todayPlans.value[0].completed, 15)
+})
+
+test('通用运动目标按时段选择步行和跑步，套用模板后保留运动方式', async () => {
+  const s = await open()
+  complete(s)
+  log.todayPlans.value = [{ id: 'mixed', title: '每日运动', type: 'exercise', total: 45, completed: 0 }]
+  s.addWorkouts({ ...s.planningSnapshot(), taskId: 'mixed', sessions: [
+    { start: '17:00', end: '17:25', workout: 'run' }, { start: '19:00', end: '19:20', workout: 'walk' },
+  ] })
+  s.saveTemplate('两段运动')
+  s.applyTemplate(s.templates.value[0].id)
+  const items = s.timeline.value.filter(t => t.taskId === 'mixed')
+  assert.deepEqual(items.map(t => scheduleAppearance(t).workout), ['run', 'walk'])
+  assert.equal(items[0].title, '每日运动 · 跑步')
+})

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject, onMounted, ref } from 'vue'
 import HealthSheet from '../shared/HealthSheet.vue'
+import HelpTip from '../shared/HelpTip.vue'
 import PetImage from '../shared/PetImage.vue'
 import { petHealthKey, sleepNames } from '../../data/petHealth.js'
 
@@ -87,7 +88,7 @@ function showPreview(value) {
         <p class="advice">{{ advice }}</p>
         <template v-if="food">
           <div class="line">
-            <h3>今日用餐</h3>
+            <h3>今日用餐<HelpTip label="今日用餐" topic="share" /></h3>
             <b v-if="info.windows.length">{{ completed }} / {{ info.windows.length }} 餐</b>
           </div>
           <p v-if="!info.windows.length" class="hint">还没有用餐时段。可以在饮食计划或时间表中添加。</p>
@@ -98,11 +99,10 @@ function showPreview(value) {
               @click="act(w.skipped ? 'undo' : 'skip', String(w.start))">{{ w.skipped ? '撤销' : '标记跳过' }}</button>
           </div>
           <p v-if="nextMeal" class="hint">下次用餐　{{ nextMeal.date || '' }} {{ nextMeal.start }}–{{ nextMeal.end }}</p>
-          <p class="hint">饱食度以 40～79 为舒适区。同一时段只分享一次正餐，小食单独计算。</p>
         </template>
         <template v-else>
           <div class="line">
-            <h3>今天的变化</h3><b>{{ points(info.change) }} 分</b>
+            <h3>今天的变化<HelpTip label="今天的变化" topic="health" /></h3><b>{{ points(info.change) }} 分</b>
           </div>
           <div class="line factor"><b>昨晚睡眠</b><span>{{ sleepNames[info.sleep] || '还没记录' }}</span><small>{{ points(info.sleepPoints) }}</small></div>
           <div class="sheet-segments" role="group" aria-label="昨晚睡得怎么样">
@@ -116,7 +116,6 @@ function showPreview(value) {
           <div class="line factor"><b>运动</b><span>{{ info.skippedWorkout ? '已跳过' : info.workoutMinutes + ' 分钟' }}{{ info.metWorkout ? ' · 达标' : '' }}</span><small>{{ points(info.workoutPoints) }}</small></div>
           <button v-if="info.plannedWorkout && !info.workoutMinutes && !info.metWorkout" type="button" class="skip" :disabled="limited"
             @click="act('skipWorkout', info.skippedWorkout ? 'no' : 'yes')">{{ info.skippedWorkout ? '撤销跳过' : '今天跳过运动计划' }}</button>
-          <p class="hint">按北京时间每日结算，单日最多增加 7 分或减少 10 分。分数仅用于小鹅养成。</p>
         </template>
       </template>
     </template>
@@ -146,8 +145,8 @@ function showPreview(value) {
 .portrait h3 { font-size: 16px; }
 .portrait strong { color: var(--accent); font-size: 32px; font-weight: 800; }
 .portrait span, .portrait p { font-size: 13px; color: var(--sheet-subtle); }
-.portrait progress { display: block; margin: 3px 0 8px; width: 100%; height: 8px; border: none; border-radius: 9px; overflow: hidden; background: #d1ddc9; accent-color: var(--accent); }
-progress::-webkit-progress-bar { background: #d1ddc9; }
+.portrait progress { display: block; margin: 3px 0 8px; width: 100%; height: 8px; border: none; border-radius: 9px; overflow: hidden; background: var(--theme-track, #d1ddc9); accent-color: var(--accent); }
+progress::-webkit-progress-bar { background: var(--theme-track, #d1ddc9); }
 progress::-webkit-progress-value { background: var(--accent); border-radius: 9px; }
 .care-sheet .advice, .care-sheet .hint, .problem { padding: 9px 2px; color: var(--sheet-subtle); font-size: 13px; line-height: 1.6; }
 .care-sheet .advice { font-size: 14px; }

@@ -8,6 +8,9 @@ import java.util.List;
 public record PetGrowth(String adopted, String today, long total, int level, String stage,
                         String youthAt, String adultAt, List<Day> days) {
     public static final ZoneOffset ZONE = ZoneOffset.ofHours(8);
+    public static final int LEVEL_POINTS = 50;
+    public static final int YOUTH_POINTS = 150;
+    public static final int ADULT_POINTS = 600;
     public record Day(String date, long seconds, int activity, int bonus) {
         public static Day of(String date, long seconds) {
             long minutes = seconds / 60;
@@ -22,11 +25,11 @@ public record PetGrowth(String adopted, String today, long total, int level, Str
         String youth = null, adult = null;
         for (Day day : days) {
             total += day.activity() + day.bonus();
-            if (total >= 150 && youth == null) youth = day.date();
-            if (total >= 600 && adult == null) adult = day.date();
+            if (total >= YOUTH_POINTS && youth == null) youth = day.date();
+            if (total >= ADULT_POINTS && adult == null) adult = day.date();
         }
         String stage = adult != null ? "adult" : youth != null ? "youth" : "baby";
-        return new PetGrowth(adopted, LocalDate.now(ZONE).toString(), total, (int)(total / 50 + 1),
+        return new PetGrowth(adopted, LocalDate.now(ZONE).toString(), total, (int)(total / LEVEL_POINTS + 1),
                 stage, youth, adult, days);
     }
 

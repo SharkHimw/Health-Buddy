@@ -34,6 +34,7 @@ defineExpose({
 <template>
   <div class="home-page">
     <PetPanel
+      v-if="!showWorkout"
       :pet="pet"
       :user-name="userName"
       :avatar-url="avatarUrl"
@@ -43,9 +44,11 @@ defineExpose({
       @edit="emit('edit')"
       @growth="emit('action', 'growth', '成长进度')"
       @care="action => emit('action', action)"
+      @survey="anchor => emit('action', 'plan-survey', '计划问卷', anchor)"
       @account="emit('action', 'account', '账号与安全')"
       @privacy="emit('action', 'privacy', '计步与轮播')"
       @outfit="emit('action', 'outfit', '装扮')"
+      @chat="emit('action', 'pet-chat', '聊天')"
       @exercise="type => emit('action', 'exercise', '运动', type)"
     >
       <template v-if="$slots.pet" #pet="slotProps">
@@ -78,8 +81,8 @@ defineExpose({
 }
 
 .home-actions {
-  --button-clearance: 14px;
+  --button-clearance: 24px;
   margin-top: auto;
-  padding: calc(clamp(24px, 5dvh, 40px) - var(--button-clearance)) var(--page-inset) var(--button-clearance);
+  padding: clamp(14px, calc(12dvh - 84px), 26px) var(--page-inset) var(--button-clearance);
 }
 </style>

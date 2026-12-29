@@ -25,10 +25,10 @@ const emit = defineEmits(['action'])
         <slot name="pet-avatar"><PetImage class="pet-avatar-image" pose="avatar" alt="" /></slot>
       </div>
       <div class="companion-copy">
-        <h2>{{ petName }}陪伴</h2>
-        <p>今天也一起动一动吧！</p>
+        <h2>{{ petName }}</h2>
+        <p>今天过得怎么样呀？</p>
       </div>
-      <button type="button" class="chat" @click="emit('action', 'pet-chat', '聊天')">聊一聊</button>
+      <button type="button" class="chat" aria-haspopup="dialog" :aria-label="'和' + petName + '聊一聊'" @click="emit('action', 'pet-chat', '聊天')">聊一聊</button>
     </article>
   </section>
 </template>
@@ -38,7 +38,7 @@ const emit = defineEmits(['action'])
 
 .plan-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .plan-actions button {
-  --button-edge: #d5ddce;
+  --button-edge: var(--theme-track, #d5ddce);
   --button-shadow: #344b2726;
   display: flex;
   align-items: center;
@@ -60,9 +60,9 @@ const emit = defineEmits(['action'])
 }
 .plan-actions img { flex: none; width: clamp(22px, 8cqi, 34px); height: clamp(22px, 8cqi, 34px); }
 .plan-actions .create {
-  --button-edge: #42662d;
+  --button-edge: var(--theme-edge, #42662d);
   --button-shadow: #344b2738;
-  background: linear-gradient(120deg, #689447, #578238);
+  background: linear-gradient(120deg, var(--theme-start, #689447), var(--theme-end, #578238));
   color: white;
 }
 .create img { filter: brightness(0) invert(1); }
@@ -74,7 +74,7 @@ const emit = defineEmits(['action'])
 .companion-avatar :slotted(svg) { width: 100%; height: 100%; }
 .companion-copy h2 { margin: 0 0 2px; color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 850; line-height: 1.2; overflow-wrap: anywhere; }
 .companion-copy p { color: var(--muted); font-size: 12px; }
-.chat { min-height: 32px; padding: 3px 10px; border: 1.4px solid currentColor; border-radius: 99px; background: transparent; font-size: 12px; font-weight: 750; white-space: nowrap; }
+.chat { min-height: 42px; padding: 4px 14px; border-radius: 99px; color: var(--record-green); background: var(--record-tint); font-size: 14px; font-weight: 750; white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
   .plan-actions button { transition: none; }

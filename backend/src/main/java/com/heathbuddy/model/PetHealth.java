@@ -4,6 +4,8 @@ import java.util.*;
 
 /** 小鹅的游戏数值。计划与记录分别保存，未记录的餐食或睡眠不视作跳过。 */
 public final class PetHealth {
+    public record StatusDay(String date, String status) {}
+
     private PetHealth() {}
 
     public record Span(int start, int end) {
@@ -12,6 +14,7 @@ public final class PetHealth {
     public record Target(String type, boolean distance, double total) {}
     public record Meal(int minute, boolean shared) {}
     public record Exercise(String type, int seconds, double km) {}
+    public record PaidMeal(int minute, int gain) {}
     public record Snack(String id, String food, int minute) {}
     public record Window(int start, int end, boolean eaten, boolean skipped) {}
     public record Facts(List<Meal> meals, List<Exercise> workouts) {}
@@ -24,6 +27,7 @@ public final class PetHealth {
         public List<Span> sleepWindows = List.of();
         public List<Span> windows = List.of();
         public List<Target> targets = List.of();
+        public List<PaidMeal> paidMeals = new ArrayList<>();
         public List<Snack> snacks = new ArrayList<>();
         public Set<Integer> skipped = new HashSet<>();
         public String sleep = "";
@@ -122,6 +126,7 @@ public final class PetHealth {
             boolean eaten = facts.meals().stream().anyMatch(m -> m.minute() <= minute && w.contains(m.minute()));
             windows.add(new Window(w.start(), w.end(), eaten, !eaten && care.skipped.contains(w.start())));
         }
+        for (var meal : care.paidMeals) gains[meal.minute()] += meal.gain();
         var stock = new HashMap<>(STOCK);
         for (var s : care.snacks) {
             gains[s.minute()] += FOOD.get(s.food());

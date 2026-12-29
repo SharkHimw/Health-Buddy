@@ -1,448 +1,139 @@
 <script setup>
-import { ref } from 'vue'
-import CampusBack from './CampusBack.vue'
-import activeIcon from '../../../assets/active.svg'
-import mileageIcon from '../../../assets/mileage.svg'
+import { stageOf } from '../../../data/inventory.js'
+import { computed } from 'vue'
+import { stages, house, useCircles } from '../../../data/campusCircle.js'
+import { periodKey } from '../../../data/healthLog.js'
 import PetImage from '../../../components/shared/PetImage.vue'
-import { campusCircle } from '../../../data/campusCircle.js'
+import CircleGarden from './CircleGarden.vue'
+import gift from '../../../assets/growth-gift.svg'
 
-defineProps({
-  userName: { type: String, required: true },
+const props = defineProps({ tab: String, schedule: Object, me: Object })
+const emit = defineEmits(['open', 'act', 'tell', 'tab', 'workout'])
+const { current: circle, state, busy, goal } = useCircles()
+const members = computed(() => new Map(circle.value.members.map(member => [member.id, member])))
+const people = computed(() => [...circle.value.members].sort((a,b) => (b.count ?? -1) - (a.count ?? -1)))
+const level = computed(() => house(circle.value.total))
+const events = computed(() => {
+  const all = circle.value.events
+  return [...all.filter(e => e.open), ...all.filter(e => !e.open).reverse()]
 })
-
-const emit = defineEmits(['back'])
-const { name, weeklyActivities, weeklyTarget, myActivities, mileage, activeMembers, members, activities } = campusCircle
-const membersById = new Map(members.map(member => [member.id, member]))
-const milestones = [0, 1, 2, 3, 4].map(step => Math.round(weeklyTarget * step / 4))
-const progress = Math.min(weeklyActivities / weeklyTarget, 1)
-const remaining = Math.max(weeklyTarget - weeklyActivities, 0)
-const cheerKey = 'health-buddy.campus-cheer'
-
-function loadCheer() {
-  try {
-    return localStorage.getItem(cheerKey) === 'true'
-  } catch {
-    return false
-  }
+const date = day => day === state.value.today ? '今天' : day.slice(5).replace('-', '月') + '日'
+const sport = event => event.workout === 'walk' ? '步行' : '跑步'
+function react(member) {
+  emit('act', '/members/' + member.id + '/cheer', 'PUT', { on: !member.cheered },
+    member.cheered ? '已取消加油' : '已把鼓励送给' + member.name)
 }
-
-const cheered = ref(loadCheer())
-
-function toggleCheer() {
-  cheered.value = !cheered.value
+function attend(event) {
+  if (event.joined) return emit('open', 'cancel', event)
+  emit('act', '/events/' + event.id, 'PUT', { on: true }, '已报名，活动当天可以加入今日安排')
+}
+function arrange(event) {
+  const local = time => new Date(event.day + 'T' + time + ':00+08:00')
+  const format = time => local(time).toTimeString().slice(0,5)
   try {
-    localStorage.setItem(cheerKey, String(cheered.value))
-  } catch {
-    // The reaction still works while this page is open.
-  }
+    if (periodKey(local(event.start), 'day') !== props.schedule.today.value ||
+        periodKey(local(event.end), 'day') !== props.schedule.today.value) throw new Error('请在设备当地的活动当天添加')
+    props.schedule.addWorkouts({
+      stamp: props.schedule.planningSnapshot().stamp,
+      sessions: [{ start: format(event.start), end: format(event.end) }], action: event.workout,
+    })
+    emit('tell', props.schedule.drafting.value ? '已加入时间表草稿，请在首页补齐用餐和休息时段' : '已加入首页的今日安排')
+  } catch (e) { emit('tell', e.message) }
 }
 </script>
 
 <template>
-  <div class="circle-details">
-    <header class="details-header">
-      <CampusBack label="校园圈" @back="emit('back')" />
-      <h1 tabindex="-1" data-campus-heading>我的圈子</h1>
-    </header>
-
-    <section class="relay" aria-labelledby="relay-title">
-      <div class="relay-heading">
-        <div>
-          <p class="circle-name">{{ name }}</p>
-          <h2 id="relay-title">班级运动接力</h2>
-          <p class="relay-total"><strong>{{ weeklyActivities }}</strong><span> / {{ weeklyTarget }} 人次</span></p>
-        </div>
-        <PetImage class="relay-mascot" pose="runinschool" species="GOOSE" alt="" width="234" height="244" />
+  <section v-if="tab === 'feed'" class="pc-content">
+    <div class="pc-row pc-daily">
+      <PetImage :pose="circle.today ? 'playing' : 'walking'" alt="" />
+      <div class="pc-grow">
+        <b>{{ circle.today ? '今天已为小屋添了一份力' : '今天，一起走 5 分钟吧' }}</b>
+        <small>{{ circle.privacy.days ? '本周打卡对伙伴可见' : '仅计入集体进度，打卡未公开' }}</small>
       </div>
-
-      <div class="relay-route">
-        <div
-          class="relay-track"
-          role="progressbar"
-          aria-label="班级运动接力进度"
-          :aria-valuenow="Math.min(weeklyActivities, weeklyTarget)"
-          :aria-valuemax="weeklyTarget"
-          :aria-valuetext="`已完成 ${weeklyActivities} / ${weeklyTarget} 人次`"
-        >
-          <div class="relay-fill" :style="{ inlineSize: progress * 100 + '%' }"></div>
-          <span class="relay-runner" :style="{ insetInlineStart: progress * 100 + '%' }" aria-hidden="true"></span>
-        </div>
-        <div class="relay-stations" aria-hidden="true">
-          <span v-for="(station, index) in milestones" :key="index" :class="{ reached: station <= weeklyActivities }">{{ station }}</span>
-        </div>
-      </div>
-
-      <div class="relay-summary">
-        <p>{{ remaining ? `本周还差 ${remaining} 人次` : '本周已到达终点' }}</p>
-        <p>我已贡献 <strong>{{ myActivities }} 次</strong></p>
-      </div>
-
-      <dl class="circle-stats">
-        <div>
-          <dt><img :src="mileageIcon" alt="" />共同里程</dt>
-          <dd><strong>{{ mileage }}</strong> 公里</dd>
-        </div>
-        <div>
-          <dt><img :src="activeIcon" alt="" />本周活跃</dt>
-          <dd><strong>{{ activeMembers }}</strong> 人</dd>
-        </div>
-      </dl>
-    </section>
-
-    <section class="members" aria-labelledby="circle-members-title">
-      <h2 id="circle-members-title">成员动态</h2>
-      <ul class="member-list" role="list">
-        <li v-for="member in members" :key="member.id" :data-state="member.state">
-          <span class="initial" aria-hidden="true">{{ (member.name ?? userName).slice(0, 1) }}</span>
-          <div class="member-copy">
-            <strong>{{ member.name ?? userName }} <small v-if="member.id === 'self'">我</small></strong>
-            <span>{{ member.detail }}</span>
-          </div>
-          <span class="member-status">{{ member.status }}</span>
-        </li>
-      </ul>
-    </section>
-
-    <section class="workouts" aria-labelledby="circle-workouts-title">
-      <h2 id="circle-workouts-title">近期运动</h2>
-      <ol class="workout-timeline" role="list">
-        <li v-for="activity in activities" :key="activity.id">
-          <span class="workout-dot" aria-hidden="true"></span>
-          <div class="workout-copy">
-            <div class="workout-name">
-              <strong>{{ membersById.get(activity.memberId).name ?? userName }}</strong>
-              <span>{{ activity.type }}</span>
-            </div>
-            <span class="workout-time">{{ activity.time }}</span>
-          </div>
-          <span class="distance"><strong>{{ activity.distance }}</strong> 公里</span>
-        </li>
-      </ol>
-    </section>
-
-    <div class="cheer-dock">
-      <section class="cheer" aria-labelledby="circle-cheer-title">
-        <PetImage pose="awake" alt="" />
-        <div>
-          <h2 id="circle-cheer-title">团团啦啦队</h2>
-          <p role="status">{{ cheered ? '团团收到你的加油啦！' : '和团团一起给班级加油' }}</p>
-        </div>
-        <button type="button" aria-label="给班级加油" :aria-pressed="cheered" @click="toggleCheer">
-          <span class="cheer-heart" aria-hidden="true">{{ cheered ? '♥' : '♡' }}</span>
-          {{ cheered ? '已加油' : '加油' }}
-        </button>
-      </section>
+      <button type="button" class="pc-link" @click="emit('open', 'settings')">分享设置</button>
     </div>
-  </div>
+    <button v-if="events[0]?.open" type="button" class="pc-row pc-next" @click="emit('tab','events')">
+      <b>{{ date(events[0].day) }} {{ events[0].start }} · {{ sport(events[0]) }} {{ events[0].minutes }} 分钟</b>
+      <span>{{ events[0].count }} 人参加 ›</span>
+    </button>
+    <div class="pc-row pc-between">
+      <h2>本周动态</h2>
+      <button type="button" class="pc-link" @click="emit('open','workout')">我也去运动 ›</button>
+    </div>
+    <div v-if="!circle.feed.length" class="pc-blank">
+      <p>还没有伙伴分享打卡</p>
+      <small>保存步行或跑步记录后，每天累计满 5 分钟算一次。开启打卡分享后，伙伴就能看见你的坚持。</small>
+      <button class="pc-link" type="button" @click="emit('open', circle.invite && circle.members.length === 1 ? 'invite' : 'event')">{{ circle.invite && circle.members.length === 1 ? '邀请伙伴一起走' : '发起一次运动' }} ›</button>
+    </div>
+    <template v-for="entry in circle.feed" :key="entry.id + entry.day">
+      <div class="pc-row pc-person">
+        <button type="button" class="pc-profile" @click="emit('open','profile',entry.id)">
+          <PetImage :outfit="members.get(entry.id).outfit" :stage="stageOf(members.get(entry.id).level)" :species="members.get(entry.id).species || 'GOOSE'" pose="awake" alt="" />
+          <span><b>{{ members.get(entry.id).name }}{{ entry.id === circle.me ? '（我）' : '' }}</b>
+          <small>{{ date(entry.day) }} · 完成运动打卡{{ entry.km ? ' ' + entry.km + ' 公里' : '' }}</small></span>
+        </button>
+        <button v-if="entry.id !== circle.me" type="button" class="pc-cheer" :aria-pressed="members.get(entry.id).cheered" :disabled="busy" @click="react(members.get(entry.id))">
+          {{ members.get(entry.id).cheered ? '♥ 已加油' : '♡ 加油' }}
+        </button>
+      </div>
+    </template>
+    <small v-if="circle.feed.length" class="pc-hint">给同一位伙伴的加油每天合并为一条消息。</small>
+  </section>
+
+  <section v-else-if="tab === 'events'" class="pc-content">
+    <div class="pc-row pc-between">
+      <h2>一起运动</h2>
+      <button type="button" class="pc-link" @click="emit('open', 'event')"><span aria-hidden="true">＋ </span>发起活动</button>
+    </div>
+    <p class="pc-hint">按北京时间约好出发，各自在身边运动。开始后至当天结束，保存对应类型的运动即可累计时长。</p>
+    <p v-if="!events.length" class="pc-blank">还没有活动，约伙伴一起散步吧。</p>
+    <article v-for="event in events" :key="event.id" class="pc-meeting">
+      <div class="pc-row pc-between"><b>{{ date(event.day) }} {{ event.start }}–{{ event.end }}</b>
+        <span>{{ sport(event) }} {{ event.minutes }} 分钟</span></div>
+      <small>{{ members.get(event.host)?.name }} 发起 · {{ event.count }} 人参加 · {{ event.done }} 人完成</small>
+      <div v-if="event.open" class="pc-row">
+        <button type="button" :disabled="busy" class="pc-btn" :class="{main: !event.joined}" @click="attend(event)">
+          {{ event.host === me.id ? '取消活动' : event.joined ? '取消报名' : '我也参加' }}
+        </button>
+        <button v-if="event.joined && event.day === state.today" type="button" class="pc-btn main" @click="arrange(event)">加入今日安排</button>
+        <small v-else-if="event.joined">已报名，当天可加入安排</small>
+      </div>
+      <button v-else-if="event.joined && event.day === state.today && !event.completed" type="button" class="pc-btn main" @click="emit('workout', event.workout)">开始{{ sport(event) }}</button>
+      <small v-else>{{ event.completed ? '我已完成' : event.day === state.today ? event.joined ? '已开始，运动后记得保存' : '报名已结束' : '活动已结束' }}</small>
+    </article>
+  </section>
+
+  <section v-else-if="tab === 'members'" class="pc-content">
+    <div class="pc-row pc-between"><h2>圈内伙伴 · {{ circle.members.length }}</h2>
+      <button v-if="circle.invite" class="pc-link" type="button" @click="emit('open','invite')">邀请伙伴</button>
+    </div>
+    <p class="pc-hint">{{ circle.settings.kind }}圈{{ circle.settings.intro ? ' · ' + circle.settings.intro : '' }}</p>
+    <div v-for="person in people" :key="person.id" class="pc-row pc-person">
+      <button class="pc-profile" type="button" @click="emit('open','profile',person.id)">
+        <PetImage :outfit="person.outfit" :stage="stageOf(person.level)" :species="person.species || 'GOOSE'" pose="awake" alt="" />
+        <span><b>{{ person.name }}{{ person.id === me.id ? '（我）' : '' }}</b>
+          <small>{{ person.owner ? '圈主 · ' : '' }}{{ person.count == null ? '打卡未公开' : '本周贡献 ' + person.count + ' 次' }}</small>
+        </span>
+      </button>
+      <button v-if="person.id !== me.id" type="button" class="pc-cheer" :aria-pressed="person.cheered" :disabled="busy" @click="react(person)">{{ person.cheered ? '♥ 已加油' : '♡ 加油' }}</button>
+    </div>
+    <small class="pc-hint">点头像拜访宠物。仅已分享的打卡参与圈内展示。</small>
+  </section>
+
+  <section v-else class="pc-content">
+    <CircleGarden :circle="circle" />
+    <div class="pc-row pc-cottage">
+      <div><h2>{{ level.current.name }}</h2></div><div>
+        <b>累计打卡 {{ circle.total }} 人次</b>
+        <small>{{ level.next ? '还差 ' + (level.next.at - circle.total) + ' 人次解锁' + level.next.name : '已完成全部共建目标' }}</small>
+      </div>
+    </div>
+    <div v-if="!goal.remaining" class="pc-row pc-badge"><img :src="gift" width="46" alt="" /><b>本周接力达标 · 并肩同行徽章</b></div>
+    <h2>小屋成长记</h2>
+    <div v-for="stage in stages" :key="stage.at" class="pc-row pc-stage" :class="{earned: stage.at <= circle.total}">
+      <span>{{ stage.at <= circle.total ? '✓' : '○' }}</span><b>{{ stage.name }}</b>
+      <small>{{ stage.at <= circle.total ? '已解锁' : stage.at + ' 人次' }}</small>
+    </div>
+    <p class="pc-hint">小屋按现有成员入圈后的打卡总人次成长，每人每天最多贡献一次。删除运动或成员退出后会重新计算，不消耗健康币。</p>
+  </section>
 </template>
-
-<style scoped>
-.circle-details {
-  --circle-tint: #e8efdf;
-  --circle-track: #d5ded0;
-  --circle-line: #dce3d6;
-  --circle-card: #fcfcfa;
-  --circle-shadow: 0 4px 12px #29352613;
-  display: flex;
-  flex-direction: column;
-  min-block-size: 100%;
-  color: var(--ink);
-}
-
-.details-header {
-  position: sticky;
-  z-index: 2;
-  inset-block-start: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-block-size: 56px;
-  padding: max(8px, env(safe-area-inset-top)) var(--page-inset) 8px;
-  background: var(--paper);
-}
-.details-header .campus-back { flex: none; -webkit-tap-highlight-color: transparent; }
-.details-header .campus-back:active :deep(.back-icon) { background: var(--circle-track); }
-.details-header h1 {
-  margin: 0;
-  color: var(--ink);
-  font: inherit;
-  font-size: clamp(26px, 8cqi, 35px);
-  font-weight: 900;
-  line-height: 1.18;
-  letter-spacing: -.035em;
-}
-.details-header h1:focus { outline: none; }
-.circle-details h2 {
-  margin: 0;
-  color: var(--ink);
-  font: inherit;
-  font-size: 21px;
-  font-weight: 850;
-  line-height: 1.25;
-}
-
-.relay {
-  margin: 4px var(--page-inset) 0;
-  padding: 13px clamp(10px, 3.6cqi, 16px) 12px;
-  border: 1px solid #fff;
-  border-radius: 18px;
-  background: linear-gradient(125deg, #edf2e7, var(--circle-tint));
-  box-shadow: var(--circle-shadow);
-}
-.relay-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(62px, 20cqi, 88px);
-  align-items: center;
-  gap: 12px;
-}
-.circle-name {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-.relay h2 {
-  margin-block-start: 2px;
-  font-size: clamp(19px, 5.4cqi, 23px);
-}
-.relay-total {
-  margin-block-start: 5px;
-  color: var(--muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-.relay-total strong {
-  color: var(--deep-leaf);
-  font-size: clamp(30px, 9cqi, 39px);
-  font-weight: 850;
-}
-.relay-mascot { display: block; inline-size: 100%; block-size: auto; object-fit: contain; }
-
-.relay-route { margin: 10px 7px 6px; }
-.relay-track {
-  position: relative;
-  block-size: 12px;
-  border-radius: 99px;
-  background: var(--circle-track);
-}
-.relay-track::before {
-  position: absolute;
-  inset: 50% 4px auto;
-  border-block-start: 1px dashed #f7f7f3;
-  pointer-events: none;
-  content: '';
-}
-.relay-fill { block-size: 100%; border-radius: inherit; background: var(--deep-leaf); }
-.relay-runner {
-  position: absolute;
-  inset-block-start: 50%;
-  inline-size: 16px;
-  block-size: 16px;
-  border: 2px solid var(--deep-leaf);
-  border-radius: 50%;
-  background: var(--paper);
-  transform: translate(-50%, -50%);
-}
-.relay-stations {
-  display: flex;
-  justify-content: space-between;
-  margin: 2px -8px 0;
-  color: var(--muted);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-.relay-stations span { display: grid; justify-items: center; inline-size: 16px; }
-.relay-stations span::before { inline-size: 1px; block-size: 4px; background: currentColor; content: ''; }
-.relay-stations .reached { color: var(--deep-leaf); font-weight: 750; }
-.relay-summary {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 3px 12px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.relay-summary strong { color: var(--deep-leaf); }
-
-.circle-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-  margin: 10px 0 0;
-}
-.circle-stats > div {
-  --stat-icon-size: clamp(26px, 8.5cqi, 35px);
-  position: relative;
-  min-inline-size: 0;
-  padding: 6px 7px 7px calc(var(--stat-icon-size) + 13px);
-  border: 1px solid #fff;
-  border-radius: 12px;
-  background: #f4f7ef;
-}
-.circle-stats dt { color: var(--muted); font-size: 12px; }
-.circle-stats dt img {
-  position: absolute;
-  inset-inline-start: 7px;
-  inset-block-start: 50%;
-  inline-size: var(--stat-icon-size);
-  aspect-ratio: 1;
-  padding: 5px;
-  border-radius: 50%;
-  background: var(--circle-card);
-  transform: translateY(-50%);
-}
-.circle-stats dd {
-  margin: 1px 0 0;
-  color: var(--deep-leaf);
-  font-size: 12px;
-  line-height: 1.12;
-  font-variant-numeric: tabular-nums;
-}
-.circle-stats strong { font-size: clamp(20px, 6.1cqi, 26px); font-weight: 850; }
-
-.members, .workouts { margin: 15px var(--page-inset) 0; }
-.members h2, .workouts h2 { margin-inline: 3px; }
-.member-list, .workout-timeline, .cheer {
-  border: 1px solid var(--circle-line);
-  border-radius: 16px;
-  background: var(--circle-card);
-}
-.member-list, .workout-timeline { margin: 7px 0 0; padding: 3px 10px; list-style: none; }
-.member-list li {
-  --status-ink: var(--muted);
-  --status-bg: #e9eee6;
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  min-block-size: 50px;
-  padding-block: 6px;
-}
-.member-list li + li { border-block-start: 1px solid var(--circle-line); }
-.member-list li[data-state='done'] { --status-ink: var(--deep-leaf); --status-bg: #e0ebda; }
-.member-list li[data-state='active'] { --status-ink: #795413; --status-bg: #f2e5c8; }
-.initial {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--status-bg);
-  color: var(--status-ink);
-  font-weight: 780;
-}
-.member-copy, .workout-copy {
-  display: grid;
-  gap: 2px;
-  min-inline-size: 0;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.member-copy strong, .workout-name strong { font-size: 15px; font-weight: 760; }
-.member-copy small {
-  margin-inline-start: 2px;
-  color: var(--deep-leaf);
-  font-size: 12px;
-  font-weight: 650;
-}
-.member-copy > span, .workout-time { color: var(--muted); font-size: 13px; }
-.member-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--status-ink);
-  font-size: 12px;
-  font-weight: 660;
-  white-space: nowrap;
-}
-.member-status::before {
-  inline-size: 6px;
-  block-size: 6px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  content: '';
-}
-.member-list li[data-state='done'] .member-status::before,
-.member-list li[data-state='active'] .member-status::before { background: currentColor; }
-
-.workouts { padding-block-end: 10px; }
-.workout-timeline li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 12px minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 10px;
-  min-block-size: 51px;
-  padding-block: 7px;
-}
-.workout-timeline li:not(:last-child)::after {
-  position: absolute;
-  inset: 19px auto -14px 5px;
-  inline-size: 2px;
-  background: var(--circle-line);
-  content: '';
-}
-.workout-dot {
-  z-index: 1;
-  justify-self: center;
-  inline-size: 8px;
-  block-size: 8px;
-  margin-block-start: 5px;
-  border: 2px solid var(--deep-leaf);
-  border-radius: 50%;
-  background: var(--circle-card);
-}
-.workout-timeline li:first-child .workout-dot { background: var(--deep-leaf); }
-.workout-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-.workout-name span { color: var(--deep-leaf); font-size: 12px; }
-.distance { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.distance strong { color: var(--deep-leaf); font-size: 17px; font-weight: 780; font-variant-numeric: tabular-nums; }
-
-.cheer-dock {
-  position: sticky;
-  z-index: 2;
-  inset-block-end: 0;
-  margin-block-start: auto;
-  padding: 5px var(--page-inset) max(10px, env(safe-area-inset-bottom));
-  background: var(--paper);
-}
-.cheer {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 9px;
-  border-color: #fff;
-  box-shadow: var(--circle-shadow);
-}
-.cheer img { inline-size: clamp(36px, 11cqi, 46px); border-radius: 50%; background: var(--circle-tint); }
-.cheer h2 { font-size: 15px; }
-.cheer p { margin-block-start: 2px; color: var(--muted); font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; }
-.cheer button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-inline-size: 88px;
-  min-block-size: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--deep-leaf);
-  border-radius: 12px;
-  color: white;
-  background: var(--deep-leaf);
-  font-size: 13px;
-  font-weight: 780;
-  white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-}
-.cheer button[aria-pressed='true'] { color: var(--deep-leaf); background: var(--circle-tint); }
-.cheer button:active { box-shadow: inset 0 0 0 2px var(--circle-track); }
-.cheer-heart { font-size: 17px; line-height: 1; }
-.cheer button[aria-pressed='true'] .cheer-heart { animation: cheer-pop 250ms ease-out; }
-
-@keyframes cheer-pop { 50% { transform: scale(1.24); } }
-@media (prefers-reduced-motion: reduce) {
-  .cheer button[aria-pressed='true'] .cheer-heart { animation: none; }
-}
-</style>

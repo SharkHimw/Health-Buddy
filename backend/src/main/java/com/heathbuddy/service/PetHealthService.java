@@ -24,8 +24,21 @@ public class PetHealthService {
         this.plans = plans;
     }
 
+    public List<StatusDay> history(String user) {
+        return repo.history(user);
+    }
+
     @Transactional
     public Report update(String user, Action action) {
+        return settle(user, action, 0);
+    }
+
+    // 只允许库存事务调用，客户端不能通过通用照料接口自报饱食度。
+    Report feedFromStock(String user, int gain) {
+        return settle(user, null, gain);
+    }
+
+    private Report settle(String user, Action action, int gain) {
         String pet = repo.lockGoose(user);
         if (pet == null) {
             if (action != null) throw new IllegalArgumentException("当前没有可照料的小鹅");
@@ -56,6 +69,7 @@ public class PetHealthService {
         var facts = repo.facts(user, today);
         if (action != null && !"schedule".equals(action.kind()))
             act(care, action, PetHealth.evaluate(day.baseline(),care,facts,minute), minute);
+        if (gain > 0) care.paidMeals.add(new PaidMeal(minute, gain));
         var report = PetHealth.evaluate(day.baseline(),care,facts,minute);
         repo.save(pet, user, day, report);
         return report;

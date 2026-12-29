@@ -1,184 +1,46 @@
 <script setup>
-import { computed, ref } from 'vue'
-import campusFood from '../../../assets/images/catandfood.png'
-import campusHome from '../../../assets/images/dogandhouse.png'
+import { computed } from 'vue'
+import artwork from '../../../assets/images/dogandhouse.png'
+import { useCircles, house } from '../../../data/campusCircle.js'
 
-const campaigns = {
-  shelter: {
-    title: '校园小窝',
-    item: '简易小窝',
-    detail: '社团统一布置',
-    image: campusHome,
-    unit: '个',
-    progress: 6,
-    target: 10,
-    coins: 40,
-  },
-  food: {
-    title: '校园助粮',
-    item: '猫粮',
-    detail: '社团统一领取',
-    image: campusFood,
-    unit: '份',
-    progress: 16,
-    target: 24,
-    coins: 20,
-  },
-}
-
-const selected = ref('shelter')
-const campaign = computed(() => campaigns[selected.value])
+const { current, error, state } = useCircles()
+const level = computed(() => house(current.value?.total ?? 0))
+const emit = defineEmits(['open'])
 </script>
 
 <template>
-  <section class="campus-campaign" aria-label="校园活动">
-    <div class="campaign-switch" role="group" aria-label="切换校园活动">
-      <button
-        v-for="(option, id) in campaigns"
-        :key="id"
-        type="button"
-        :aria-pressed="selected === id"
-        aria-controls="campus-campaign-details"
-        @click="selected = id"
-      >
-        {{ option.title }}
-      </button>
+  <section class="house-teaser" aria-label="伙伴共建">
+    <div class="copy">
+      <h2>伙伴小屋</h2>
+      <strong>{{ current?.settings.name || '一起建个小窝吧' }}</strong>
+      <p v-if="current">{{ level.next ? '再打卡 ' + (level.next.at - current.total) + ' 人次解锁' + level.next.name : '运动场已解锁' }}</p>
+      <p v-else>{{ error ? '伙伴圈暂时无法同步' : state ? '和伙伴一起运动，解锁小屋装饰' : '正在同步伙伴圈…' }}</p>
     </div>
-
-    <div id="campus-campaign-details">
-      <div class="campaign-intro">
-        <div class="campaign-copy">
-          <p class="campaign-item">{{ campaign.item }} 1 {{ campaign.unit }}</p>
-          <p class="campaign-detail">{{ campaign.detail }}</p>
-          <p class="campaign-count">本周 {{ campaign.progress }} / {{ campaign.target }} {{ campaign.unit }}</p>
-        </div>
-        <div class="campaign-art">
-          <img :src="campaign.image" alt="" />
-        </div>
-      </div>
-      <progress
-        class="campaign-progress"
-        :aria-label="campaign.title + '本周进度'"
-        :value="campaign.progress"
-        :max="campaign.target"
-      />
-      <button type="button" class="campaign-redeem">{{ campaign.coins }} 币兑换</button>
+    <img :src="artwork" alt="" />
+    <div v-if="current" class="meter">
+      <progress :value="current.total" :max="level.next?.at || 100" aria-label="共建进度" />
+      {{ current.total }} / {{ level.next?.at || 100 }} 人次
     </div>
+    <button type="button" @click="emit('open')">{{ current ? '查看共建进度' : '前往伙伴圈' }} <span aria-hidden="true">›</span></button>
   </section>
 </template>
 
 <style scoped>
-.campus-campaign {
-  padding: 12px 12px 15px;
-  border: 1px solid #f8faf4;
-  border-radius: 28px 12px 18px 18px;
-  background: linear-gradient(135deg, #edf2e6, #e3ead9 80%);
+.house-teaser {
+  display:grid; grid-template-columns:minmax(0, 1fr) 40%; align-items:center; gap:8px;
+  padding:15px; border:1px solid white; border-radius:28px 12px 18px 18px;
+  background:linear-gradient(135deg, var(--theme-wash, #f3f7ee), var(--market-tint));
+  box-shadow:var(--market-shadow);
 }
-
-.campaign-switch {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.campaign-switch button {
-  position: relative;
-  min-height: 37px;
-  padding: 3px 10px 5px;
-  border: 1px solid #cdd9c2;
-  border-radius: 999px;
-  color: #465c39;
-  background: #f6f8f1;
-  font-size: 13px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.campaign-switch button[aria-pressed='true'] {
-  padding-inline: 5px;
-  border-color: transparent;
-  color: var(--ink);
-  background: transparent;
-  font-size: clamp(20px, 5.8cqi, 25px);
-  font-weight: 900;
-  line-height: 1.2;
-}
-
-.campaign-switch button[aria-pressed='true']::after {
-  position: absolute;
-  bottom: -1px;
-  left: 5px;
-  width: 47%;
-  height: 4px;
-  border-radius: 50% 48% 32% 35%;
-  background: #779f43;
-  transform: rotate(-3deg);
-  content: '';
-}
-
-.campaign-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-  align-items: end;
-  gap: 3px;
-  padding: 1px 1px 0 5px;
-}
-
-.campaign-copy {
-  display: flex;
-  align-self: stretch;
-  flex-direction: column;
-  padding: 14px 0 4px;
-}
-.campaign-item { font-size: clamp(15px, 4.5cqi, 20px); font-weight: 850; line-height: 1.25; }
-.campaign-detail { margin-top: 3px; color: var(--muted); font-size: 13px; font-weight: 650; }
-.campaign-count { margin-top: auto; padding-top: 8px; font-size: clamp(12px, 3.6cqi, 15px); font-weight: 800; }
-
-.campaign-art {
-  position: relative;
-  aspect-ratio: 1.39;
-  overflow: hidden;
-}
-
-.campaign-art img {
-  position: absolute;
-  top: 50%;
-  width: 100%;
-  height: auto;
-  transform: translateY(-50%);
-}
-
-.campaign-progress {
-  display: block;
-  width: calc(100% - 10px);
-  height: 8px;
-  margin: 1px 5px 11px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 999px;
-  appearance: none;
-  background: #cddabf;
-}
-.campaign-progress::-webkit-progress-bar { background: #cddabf; }
-.campaign-progress::-webkit-progress-value { border-radius: 999px; background: #638c33; }
-.campaign-progress::-moz-progress-bar { border-radius: 999px; background: #638c33; }
-
-.campaign-redeem {
-  width: 100%;
-  min-height: 42px;
-  border-radius: 14px;
-  color: #fff;
-  background: linear-gradient(180deg, #5c803e, #486b2f);
-  box-shadow:
-    inset 0 1px 0 #ffffff50,
-    0 4px 0 #365326,
-    0 6px 10px #2b432c3d;
-  font-size: 18px;
-  font-weight: 850;
-}
-
-.campaign-redeem:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 1px 0 #ffffff40, 0 2px 0 #365326, 0 3px 5px #2b432c30;
-}
+.copy { padding-inline-start:4px }
+.copy h2 { font-family:inherit; font-size:21px; font-weight:850; color:var(--ink); margin:0 0 7px }
+.copy strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.copy p { font-size:13px; color:var(--muted); margin-top:4px }
+.house-teaser img { width:100%; max-height:128px; object-fit:contain }
+.meter { display:flex; gap:12px; align-items:center; grid-column:1/-1; font-size:13px; font-weight:700 }
+progress { flex:1; min-width:0; height:9px; border:none; border-radius:10px; overflow:hidden; appearance:none }
+progress::-webkit-progress-bar { background:var(--theme-track,#cedcc2) }
+progress::-webkit-progress-value { background:var(--deep-leaf); border-radius:10px }
+button { grid-column:1/-1; min-height:48px; border-radius:15px; background:var(--deep-leaf); color:white; font-size:16px; font-weight:800; box-shadow:0 3px var(--theme-edge,#395627) }
+button span { margin-left:5px }
 </style>

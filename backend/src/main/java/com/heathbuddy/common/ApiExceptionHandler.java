@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class ApiExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<Result<Void>> fileTooLarge() {
-        return ResponseEntity.status(413).body(new Result<>(413, "请选择 3MB 以内的头像图片", null));
+        return ResponseEntity.status(413).body(new Result<>(413, "请选择 3MB 以内的图片", null));
     }
 
     @ExceptionHandler(ApiException.class)

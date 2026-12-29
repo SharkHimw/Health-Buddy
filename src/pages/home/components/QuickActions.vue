@@ -52,7 +52,7 @@ const workoutGroup = useId()
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: var(--mode-inset);
-  border: 1px solid #d5ddce;
+  border: 1px solid var(--theme-track, #d5ddce);
   border-radius: 16px;
   background: var(--sage);
 }
@@ -94,7 +94,7 @@ const workoutGroup = useId()
 .exercise-modes input:checked + span { color: var(--deep-leaf); }
 .exercise-modes input:focus-visible + span { outline: 2px solid var(--deep-leaf); outline-offset: -2px; }
 .shortcuts button {
-  --button-edge: #d5ddce;
+  --button-edge: var(--theme-track, #d5ddce);
   --button-shadow: #344b2726;
   box-shadow: inset 0 1px 0 #ffffff50, 0 4px 0 var(--button-edge), 0 6px 10px var(--button-shadow);
   transition: transform 140ms ease-out, box-shadow 140ms ease-out;
@@ -105,7 +105,7 @@ const workoutGroup = useId()
   transition-duration: 65ms;
 }
 .shortcuts .exercise {
-  --button-edge: #42662d;
+  --button-edge: var(--theme-edge, #42662d);
   --button-shadow: #344b2738;
   position: relative;
   display: flex;
@@ -117,7 +117,7 @@ const workoutGroup = useId()
   min-height: 86px;
   padding: 7px 44px 8px 18px;
   border-radius: 21px;
-  background: linear-gradient(110deg, #6a9747, #58843b);
+  background: linear-gradient(110deg, var(--theme-start, #6a9747), var(--theme-end, #58843b));
   color: white;
   text-align: left;
 }

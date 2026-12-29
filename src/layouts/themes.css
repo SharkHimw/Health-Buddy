@@ -1,0 +1,80 @@
+/* 主界面和预览卡共用色板。新芽绿保留组件原有的细分色值。 */
+.buddy[data-theme]:not([data-theme="sprout"]) {
+  --theme-ink: var(--ink);
+  --theme-muted: var(--muted);
+  --theme-accent: var(--leaf);
+  --theme-active: var(--deep-leaf);
+}
+
+[data-theme="sprout"] {
+  --paper: #f7f7f3;
+  --sage: #e9eee4;
+  --ink: #282d26;
+  --muted: #5e685b;
+  --leaf: #79a653;
+  --deep-leaf: #4d7436;
+}
+
+[data-theme="lake"] {
+  --paper: #f5f8fa;
+  --sage: #e1eef5;
+  --ink: #223343;
+  --muted: #536878;
+  --leaf: #5498bc;
+  --deep-leaf: #306886;
+  --theme-surface: #f8fbfd;
+  --theme-wash: #edf5fa;
+  --theme-tint: #e0eff8;
+  --theme-soft: #c7e1f0;
+  --theme-line: #d2e2eb;
+  --theme-track: #c5dbe8;
+  --theme-outline: #99bbcf;
+  --theme-start: #417c9c;
+  --theme-end: #326987;
+  --theme-edge: #28536f;
+  --theme-text: #265571;
+}
+
+[data-theme="apricot"] {
+  --paper: #fcf8f3;
+  --sage: #f8e9dc;
+  --ink: #402f28;
+  --muted: #765d50;
+  --leaf: #da8654;
+  --deep-leaf: #9b4b2a;
+  --theme-surface: #fffaf6;
+  --theme-wash: #fdf1e6;
+  --theme-tint: #fae7d7;
+  --theme-soft: #f5d2b7;
+  --theme-line: #efdbc9;
+  --theme-track: #eacdb7;
+  --theme-outline: #d9a783;
+  --theme-start: #b65d32;
+  --theme-end: #a04f2e;
+  --theme-edge: #853e23;
+  --theme-text: #804025;
+}
+
+[data-theme="lilac"] {
+  --paper: #faf8fc;
+  --sage: #eee7f6;
+  --ink: #342d40;
+  --muted: #6c6079;
+  --leaf: #a084c2;
+  --deep-leaf: #745293;
+  --theme-surface: #fcfaff;
+  --theme-wash: #f5f0fa;
+  --theme-tint: #efe6f8;
+  --theme-soft: #dfcff0;
+  --theme-line: #e4d9ee;
+  --theme-track: #d9cbe8;
+  --theme-outline: #bea8d4;
+  --theme-start: #8768a5;
+  --theme-end: #70518e;
+  --theme-edge: #594070;
+  --theme-text: #5c4275;
+}
+
+#app:has(> .buddy[data-theme="lake"]) { background: #e3ebf1; }
+#app:has(> .buddy[data-theme="apricot"]) { background: #f3e8de; }
+#app:has(> .buddy[data-theme="lilac"]) { background: #ece7f1; }

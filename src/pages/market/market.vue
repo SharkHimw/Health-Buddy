@@ -8,15 +8,15 @@ defineProps({
   coins: { type: Number, required: true },
   shop: { type: Object, required: true },
 })
-const emit = defineEmits(['campus', 'orders', 'cart'])
+const emit = defineEmits(['inventory', 'campus', 'orders', 'cart'])
 </script>
 
 <template>
   <div class="market-page">
     <MarketHeader :coins="coins" @campus="emit('campus')" @orders="emit('orders')" />
     <div class="market-content">
-      <CampusCampaign />
-      <VirtualGoods />
+      <CampusCampaign @open="emit('campus', 'house')" />
+      <VirtualGoods :coins="coins" @inventory="emit('inventory', $event)" />
       <PhysicalGoods :shop="shop" @cart="emit('cart')" />
     </div>
   </div>
@@ -25,9 +25,9 @@ const emit = defineEmits(['campus', 'orders', 'cart'])
 <style scoped>
 .market-page {
   --market-card: #fcfcfa;
-  --market-tint: #e8efdf;
-  --market-mark: #dae7c9;
-  --market-green: #416629;
+  --market-tint: var(--theme-tint, #e8efdf);
+  --market-mark: var(--theme-soft, #dae7c9);
+  --market-green: var(--theme-text, #416629);
   --market-shadow: 0 4px 10px #29352616;
   display: flex;
   flex: 1;
@@ -47,7 +47,7 @@ const emit = defineEmits(['campus', 'orders', 'cart'])
   gap: 8px;
   margin-bottom: 6px;
   border-radius: 12px 12px 9px 6px;
-  background: linear-gradient(90deg, #e9efdd, #eff3e9 60%, #f4f6f0);
+  background: linear-gradient(90deg, var(--theme-tint, #e9efdd), var(--theme-wash, #eff3e9) 60%, var(--theme-surface, #f4f6f0));
   box-shadow: inset 0 1px 0 #fff, 0 -2px 6px #ffffffdb;
 }
 
@@ -56,7 +56,7 @@ const emit = defineEmits(['campus', 'orders', 'cart'])
   padding: 3px 13px 3px 9px;
   border-radius: 12px 9px 14px 6px;
   color: var(--ink);
-  background: linear-gradient(100deg, var(--market-mark), #e9efdd 84%, #eef2e7);
+  background: linear-gradient(100deg, var(--market-mark), var(--theme-tint, #e9efdd) 84%, var(--theme-wash, #eef2e7));
   font: inherit;
   font-size: 19px;
   font-weight: 900;

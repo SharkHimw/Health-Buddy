@@ -2,6 +2,8 @@ package com.heathbuddy.controller;
 
 import com.heathbuddy.common.Result;
 import com.heathbuddy.model.PetHealth.Report;
+import com.heathbuddy.model.PetHealth.StatusDay;
+import java.util.List;
 import com.heathbuddy.service.PetHealthService;
 import com.heathbuddy.service.UserService;
 import org.springframework.security.core.Authentication;
@@ -21,6 +23,11 @@ public class PetHealthController {
     @GetMapping
     public Result<Report> read(Authentication auth) {
         return Result.ok(health.update(users.requireUserId(auth), null));
+    }
+
+    @GetMapping("/history")
+    public Result<List<StatusDay>> history(Authentication auth) {
+        return Result.ok(health.history(users.requireUserId(auth)));
     }
 
     @PostMapping

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, watch } from 'vue'
+import HelpTip from '../shared/HelpTip.vue'
 import { formatNumber, isRunOrWalkPlan, isWorkoutPlan, planTarget, planTypes } from '../../data/healthLog.js'
 
 const props = defineProps({
@@ -32,12 +33,15 @@ function resetTarget() {
 
 <template>
   <div class="task-fields">
-    <label class="plan-field">
-      {{ typeLabel }}
-      <select v-model="task.type" :disabled="busy" @change="resetTarget">
+    <div class="plan-field">
+      <span>
+        <label :for="fieldKey + '-type'">{{ typeLabel }}</label>
+        <HelpTip v-if="locked" :label="typeLabel" topic="edit" />
+      </span>
+      <select :id="fieldKey + '-type'" v-model="task.type" :disabled="busy" @change="resetTarget">
         <option v-for="[value, type] in typeOptions" :key="value" :value="value">{{ type.label }}</option>
       </select>
-    </label>
+    </div>
     <div class="measure-field">
       <span v-if="locked">{{ measureLabel }}</span>
       <label v-else :for="fieldKey + '-total'">{{ measureLabel }}</label>
@@ -59,14 +63,14 @@ function resetTarget() {
     </div>
   </div>
 
-  <p v-if="locked" class="locked-hint">可修改名称，或在跑步和步行之间切换。</p>
   <fieldset v-if="task.type === 'meal' && mealSchedule" class="meal-windows" :disabled="busy">
-    <legend>用餐时段</legend>
-    <p>每个时段最多计入一餐。</p>
+    <legend>用餐时段<HelpTip label="用餐时段" topic="meal-time" /></legend>
     <div v-for="(window, index) in task.mealWindows" :key="index" class="meal-window-row">
       <label class="plan-field">第 {{ index + 1 }} 餐开始<input v-model="window.start" type="time" required /></label>
       <label class="plan-field">结束时间<input v-model="window.end" type="time" required /></label>
-      <button v-if="!matchMealCount && task.mealWindows.length > 1" type="button" class="health-icon-button" :aria-label="'删除时段 ' + (index + 1)" @click="task.mealWindows.splice(index, 1)">×</button>
+      <button v-if="!matchMealCount && task.mealWindows.length > 1" type="button" class="health-icon-button" :aria-label="'删除时段 ' + (index + 1)" @click="task.mealWindows.splice(index, 1)">
+        <span class="close-mark" aria-hidden="true"></span>
+      </button>
     </div>
     <button v-if="!matchMealCount" type="button" class="sheet-button add-window" @click="task.mealWindows.push({ start: '', end: '' })">增加用餐时段</button>
   </fieldset>
@@ -89,7 +93,7 @@ function resetTarget() {
 .plan-field input, .plan-field select { padding: 6px 8px; }
 .measure { display: flex; align-items: stretch; gap: 2px; padding-inline-end: 4px; }
 .locked-target { align-items: center; gap: 4px; padding-inline: 8px; background: var(--sheet-wash); }
-.locked-hint { color: var(--sheet-subtle); font-size: 12px; }
+.task-fields:has(.locked-target) .measure-field > span { display: flex; align-items: center; min-height: 34px; }
 .measure > input {
   flex: 1 1 0;
   width: 0;
@@ -135,7 +139,6 @@ function resetTarget() {
 .static-unit { align-self: center; padding-inline: 5px; color: var(--sheet-subtle); font-size: 12px; white-space: nowrap; }
 .meal-windows { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .meal-windows legend { margin: 0 0 3px; padding: 0; color: var(--sheet-subtle); font-size: 12px; font-weight: 700; }
-.meal-windows > p { color: var(--sheet-subtle); font-size: 12px; }
 .meal-window-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 6px; }
 .meal-window-row:has(button) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
 .meal-window-row input { padding-inline: 5px; font-variant-numeric: tabular-nums; }

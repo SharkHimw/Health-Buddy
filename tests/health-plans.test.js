@@ -3,6 +3,7 @@ import { beforeEach, test } from 'node:test'
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { createHealthLog } from '../src/data/healthLog.js'
+import { suggestWeek } from '../src/data/planSurvey.js'
 
 const storageKey = 'health-buddy.health-log.v1'
 const date = (day, hour = 12) => new Date(2026, 10, day, hour)
@@ -28,6 +29,81 @@ async function openLog() {
   }))
   return log
 }
+
+test('周卡仅统计运动次数，饮食仍计入连续打卡', async () => {
+  seed([], [
+    { kind: 'workout', at: date(16), distanceKm: 1.2 },
+    { kind: 'meal', at: date(16) },
+    { kind: 'meal', at: date(15) },
+  ])
+  const log = await openLog()
+  assert.deepEqual(log.statistics('week'), { count: 1, distance: 1.2, streak: 2 })
+})
+
+test('首次问卷只预览，确认后按周生效，餐次按时间排序', async () => {
+  const log = await openLog()
+  const weekStart = '2026-11-23'
+  const answers = { activity: 'mix', minutes: 20, count: 3, meals: ['晚餐', '早餐'] }
+  const result = suggestWeek(answers, weekStart, log.plans.value)
+  assert.equal(log.plans.value.length, 0)
+  assert.equal(result.total, 60)
+  assert.equal(result.draft.weekOffset, 1)
+  assert.deepEqual(result.agenda.map(day => day.label), ['步行', '', '跑步', '', '步行', '', ''])
+  assert.ok(log.savePlan({ ...result.draft, weekStart }))
+  clock(25)
+  const saved = await openLog()
+  assert.deepEqual(saved.todayPlans.value.map(task => task.type), ['run', 'meal'])
+  assert.deepEqual(saved.mealWindowsToday.value.map(w => w.start), ['07:00', '17:30'])
+})
+
+test('问卷能避开已有运动日，不选餐次时只安排运动', () => {
+  const answers = { activity: 'walk', minutes: 10, count: 3, meals: [] }
+  const monday = '2026-12-28'
+  assert.equal(suggestWeek({ ...answers, count: 0 }, monday), null)
+  const plans = [{ occurrences: ['2026-12-28', '2026-12-30', '2027-01-01', '2027-01-03'].map(periodKey =>
+    ({ periodKey, period: 'day', type: 'run' })) }]
+  const week = suggestWeek(answers, monday, plans)
+  assert.equal(week.draft.tasks.length, 1)
+  assert.deepEqual(week.draft.tasks[0].weekdays, [2, 4, 6])
+  assert.equal(week.agenda[6].date, '2027-01-03')
+  for (const count of [2, 3, 4]) {
+    const result = suggestWeek({ ...answers, count, activity: 'run' }, monday, plans)
+    assert.equal(result.agenda.filter(day => day.label === '跑步').length, count)
+    assert.equal(result.agenda.filter(day => day.busy && day.label).length, Math.max(0, count - 3))
+  }
+})
+
+test('问卷按日期偏好排期，周末已有运动时先避开冲突', () => {
+  const monday = '2026-11-23'
+  const answers = { activity: 'mix', minutes: 20, count: 3, meals: [] }
+  const chosen = (preference, plans = []) => suggestWeek({ ...answers, preference }, monday, plans)
+    .agenda.filter(day => day.label).map(day => day.day)
+  assert.deepEqual(chosen('spread'), [1, 3, 5])
+  assert.ok(chosen('weekdays').every(day => day <= 5))
+  assert.deepEqual(chosen('weekend').slice(-2), [6, 7])
+  const busy = [{ period: 'day', periodKey: '2026-11-28', type: 'exercise' }]
+  const days = chosen('weekend', busy)
+  assert.ok(!days.includes(6) && days.includes(7))
+})
+
+test('首页问卷只受未过期且待完成的运动任务影响，周计划逐日判断', async () => {
+  seed([
+    { period: 'day', type: 'meal', periodKey: '2026-11-16', total: 1 },
+    { period: 'day', type: 'exercise', periodKey: '2026-11-15', total: 30 },
+    { period: 'week', periodKey: '2026-11-16', tasks: [
+      task('早餐', [2, 3], { type: 'meal' }), task('步行', [1], { type: 'walk', total: 10 }),
+    ] },
+  ], [{ kind: 'workout', type: 'walk', at: date(16), elapsedSeconds: 600 }])
+  const log = await openLog()
+  assert.equal(log.hasWorkoutTasks.value, false)
+  const draft = suggestWeek({ activity: 'run', minutes: 10, count: 2, meals: [] }, '2026-11-23').draft
+  const id = log.savePlan({ ...draft, weekStart: '2026-11-23' })
+  assert.equal(log.hasWorkoutTasks.value, true)
+  log.deletePlan(id)
+  assert.equal(log.hasWorkoutTasks.value, false)
+  log.savePlan({ period: 'stage', type: 'exercise', title: '运动', total: 40, startDate: '2026-11-16', endDate: '2026-11-23' })
+  assert.equal(log.hasWorkoutTasks.value, true)
+})
 
 test('今日运动时长仅累计当天已保存的运动记录', async () => {
   seed([], [

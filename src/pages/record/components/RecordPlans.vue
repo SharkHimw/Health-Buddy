@@ -111,7 +111,7 @@ const additionalMealPlans = computed(() => log.currentPlans.value.filter(plan =>
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: #e8f0e3;
+  background: var(--theme-wash, #e8f0e3);
 }
 .task-icon img { display: block; width: 18px; height: 18px; opacity: .82; }
 .meal-row .task-icon { background: #f2ebdb; }
@@ -129,7 +129,7 @@ const additionalMealPlans = computed(() => log.currentPlans.value.filter(plan =>
 .task-details { grid-area: details; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 .task-goal { color: var(--record-green); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .meal-row .task-goal { color: #69542e; }
-.task-state { grid-area: state; display: grid; place-items: center; width: 15px; height: 15px; border: 1.5px solid #86957f; border-radius: 50%; }
+.task-state { grid-area: state; display: grid; place-items: center; width: 15px; height: 15px; border: 1.5px solid var(--theme-muted, #86957f); border-radius: 50%; }
 .task-state.done { border-color: var(--record-green); background: var(--record-green); color: white; font-size: 11px; font-weight: 900; line-height: 1; }
 
 .meal-times {

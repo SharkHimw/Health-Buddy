@@ -161,6 +161,8 @@ export function createSchedule(userId, log) {
       taskId: task?.id ?? slot.taskId,
       taskTitle: task?.title ?? slot.taskTitle,
       taskType: task?.type ?? slot.taskType,
+      ...((task?.type ?? slot.taskType) === 'exercise' && ['walk', 'run'].includes(slot.workout)
+        ? { workout: slot.workout } : {}),
       weekPlanId: task?.weekPlanId ?? slot.weekPlanId,
       weekTaskId: task?.weekTaskId ?? slot.weekTaskId,
     }
@@ -188,8 +190,10 @@ export function createSchedule(userId, log) {
         const mealOverlap = automatic.value.some(item => intersects(range, item.range))
         items.push({
           ...slot, key: slot.id + ':' + range.offset, range, activity,
-          title: slot.action === 'rest' && slot.sleep ? '休息 · 睡眠' : activity?.label ?? task?.title ?? slot.taskTitle ?? '任务已移除',
-          type: activity?.workout ?? task?.type ?? slot.action,
+          title: slot.action === 'rest' && slot.sleep ? '休息 · 睡眠' : activity?.label
+            ?? (task?.type === 'exercise' && slot.workout ? task.title + ' · ' + activityFor(slot.workout)?.label : task?.title)
+            ?? slot.taskTitle ?? '任务已移除',
+          type: activity?.workout ?? (task?.type === 'exercise' && slot.workout ? slot.workout : task?.type) ?? slot.action,
           done: task?.done,
           unavailable: replaced || (!activity && !task),
           note: replaced ? '已由饮食计划安排'
@@ -313,7 +317,14 @@ export function createSchedule(userId, log) {
     commit(next, true)
   }
 
+  const todaySlots = () => pendingSlots.value ?? read().filter(slot => isToday(slot) && supported(slot))
+
   function save(draft, replaceToday = false) {
+    const saved = replaceToday ? [] : todaySlots()
+    commit(withSlot(saved, draft), replaceToday)
+  }
+
+  function withSlot(saved, draft) {
     const { start, end, action, taskId } = draft
     const activity = activityFor(action)
     if (!validTime(start) || !validTime(end) || start === end) throw new Error('请填写不同的开始和结束时间。')
@@ -322,7 +333,6 @@ export function createSchedule(userId, log) {
     }
     if (!activity && end < start) throw new Error('当天任务的结束时间须晚于开始时间。')
 
-    const saved = replaceToday ? [] : pendingSlots.value ?? read().filter(slot => isToday(slot) && supported(slot))
     const previous = saved.find(slot => slot.id === draft.id)
     if (draft.id && !previous) throw new Error('这个时段已被移除，请返回后重新添加。')
     const continuesFromYesterday = activity && end < start && end !== '00:00' && previous
@@ -341,7 +351,34 @@ export function createSchedule(userId, log) {
     if (meal) throw new Error(`与用餐时间 ${meal.start}–${meal.end} 重叠。`)
     const conflict = scheduled.find(item => overlaps(slot, item, today.value))
     if (conflict) throw new Error(`与已有时段 ${conflict.start}–${conflict.end} 重叠。`)
-    commit([...otherSlots, slot], replaceToday)
+    return [...otherSlots, slot]
+  }
+
+  function planningSnapshot() {
+    const occupied = timeline.value.filter(item => !item.unavailable)
+      .map(({ range: { start, end } }) => ({ start, end }))
+    const stamp = JSON.stringify([today.value, drafting.value, editing.value, occupied,
+      log.todayPlans.value.filter(task => isWorkoutPlan(task.type))])
+    return { occupied, stamp }
+  }
+
+  // 验证整批时段后仅写入一次，复用手动添加时的日期、用餐和冲突规则。
+  function addWorkouts({ stamp, sessions, taskId, action }) {
+    const saved = todaySlots()
+    const task = tasks.value.get(taskId)
+    if (planningSnapshot().stamp !== stamp || JSON.stringify(saved) !== JSON.stringify(editing.value)
+        || (taskId ? !task || task.done || !isWorkoutPlan(task.type) : !['walk', 'run'].includes(action))) {
+      throw new Error('今天的安排或运动进度已变，请重新生成。')
+    }
+    let next = saved
+    if (!sessions?.length) throw new Error('没有可添加的时段。')
+    for (const { start, end, workout } of sessions) {
+      if (!validTime(start) || !validTime(end) || start >= end || minutes(start) <= minutesNow.value) {
+        throw new Error('推荐时间已过，请重新生成。')
+      }
+      next = withSlot(next, taskId ? { start, end, taskId, workout } : { start, end, action })
+    }
+    commit(next)
   }
 
   function remove(id) {
@@ -358,6 +395,6 @@ export function createSchedule(userId, log) {
   return {
     userId, today, minutesNow, timeline, activeTimeline, current, petAppearance, workouts, nextMealWindow, taskOptions, save, remove,
     templates, snapshot, saveTemplate, deleteTemplate, preview, applyTemplate, missingForTemplate,
-    missing, drafting, discardDraft, finishDraft,
+    missing, drafting, discardDraft, finishDraft, planningSnapshot, addWorkouts,
   }
 }

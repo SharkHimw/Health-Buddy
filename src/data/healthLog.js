@@ -51,7 +51,7 @@ export function formatDuration(seconds) {
   return hours ? `${hours} 小时 ${minutes} 分 ${remainder} 秒` : `${minutes} 分 ${remainder} 秒`
 }
 
-function periodKey(value, period) {
+export function periodKey(value, period) {
   const date = new Date(value)
   if (period === 'week') date.setDate(date.getDate() - (date.getDay() + 6) % 7)
   if (period === 'month') date.setDate(1)
@@ -149,12 +149,12 @@ export function newId() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
 
-function workoutMinutes(records) {
+export function workoutMinutes(records) {
   const seconds = records.reduce((total, record) => total + record.elapsedSeconds, 0)
   return Math.floor(seconds / 6) / 10
 }
 
-function optionalTotal(records, key) {
+export function optionalTotal(records, key) {
   const values = records.map(record => record[key]).filter(Number.isFinite)
   return values.length ? values.reduce((total, value) => total + value, 0) : null
 }
@@ -365,6 +365,9 @@ export function createHealthLog({ userId, api } = {}) {
     entry.kind === 'workout' && periodKey(entry.at, 'day') === today.value)))
   const plans = computed(() => state.value.plans.map(plan => withProgress(plan, entries.value, today.value)))
   const currentPlans = computed(() => plans.value.filter(plan => plan.status === 'active'))
+  const hasWorkoutTasks = computed(() => plans.value.some(plan =>
+    (plan.occurrences ?? [plan]).some(task =>
+      isWorkoutPlan(task.type) && task.status !== 'past' && !task.done)))
   const todayPlans = computed(() => [
     ...currentPlans.value.flatMap(plan => plan.occurrences?.filter(task => task.periodKey === today.value) ?? []),
     ...currentPlans.value.filter(plan => plan.period === 'day'),
@@ -421,8 +424,8 @@ export function createHealthLog({ userId, api } = {}) {
 
   function statistics(period) {
     const actual = entries.value.filter(entry => entry.source !== '演示识别')
-    const scoped = actual.filter(entry => periodKey(entry.at, period) === periodKey(now.value, period))
-    const distance = optionalTotal(scoped.filter(entry => entry.kind === 'workout'), 'distanceKm')
+    const scoped = actual.filter(entry => entry.kind === 'workout' && periodKey(entry.at, period) === periodKey(now.value, period))
+    const distance = optionalTotal(scoped, 'distanceKm')
     const days = new Set(actual.map(entry => periodKey(entry.at, 'day')))
     const cursor = new Date(now.value)
     if (!days.has(periodKey(cursor, 'day'))) cursor.setDate(cursor.getDate() - 1)
@@ -632,9 +635,9 @@ export function createHealthLog({ userId, api } = {}) {
   }
 
   return {
-    now, today, entries, plans, currentPlans, todayPlans, mealsToday, caloriesToday, mealWindowsToday, nextMealWindow,
+    now, today, entries, plans, currentPlans, hasWorkoutTasks, todayPlans, mealsToday, caloriesToday, mealWindowsToday, nextMealWindow,
     virtualStock, feedingToday, feedVirtualFood, weeklyGoal, workoutMinutesToday, storageAvailable, statistics,
-    saveWorkout, saveMeal, deleteEntry, savePlan, deletePlan, checkIn, refresh, loading, loadError, importNotice,
+    saveWorkout, workoutRoute: api?.workoutRoute, saveMeal, deleteEntry, savePlan, deletePlan, checkIn, refresh, loading, loadError, importNotice,
   }
 }
 

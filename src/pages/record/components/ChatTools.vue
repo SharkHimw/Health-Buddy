@@ -57,7 +57,7 @@ function submit() {
           </select>
         </label>
         <p class="tool-note">同意后，DeepSeek 将收到这段时间的运动次数、时长和已记录里程摘要。</p>
-        <button type="submit" class="sheet-button primary">同意并分析</button>
+        <button type="submit" class="sheet-button primary">同意并分析 · 8%</button>
       </template>
 
       <template v-else>
@@ -108,7 +108,7 @@ function submit() {
           type="submit"
           class="sheet-button primary"
           :disabled="period === 'week' ? !weekdays.length : !validStage"
-        >{{ shareWorkouts ? '同意并生成草稿' : '生成计划草稿' }}</button>
+        >{{ shareWorkouts ? '同意并生成草稿' : '生成计划草稿' }} · 12%</button>
       </template>
     </fieldset>
   </form>
@@ -117,23 +117,24 @@ function submit() {
 <style scoped>
 .tool-options {
   padding: 12px;
-  border: 1px solid #cddac8;
-  border-radius: 5px 16px 16px;
-  background: #edf3e7;
+  border: 1px solid white;
+  border-radius: 17px;
+  background: var(--record-card);
+  box-shadow: var(--record-shadow);
 }
 .tool-options fieldset { display: grid; min-width: 0; gap: 9px; margin: 0; padding: 0; border: 0; }
-.tool-options legend { padding: 0 0 8px; color: #315139; font-size: 14px; font-weight: 800; }
+.tool-options legend { padding: 0 0 8px; color: var(--ink); font-size: 14px; font-weight: 800; }
 .tool-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.tool-field { display: grid; min-width: 0; gap: 4px; color: #526353; font-size: 12px; font-weight: 700; }
+.tool-field { display: grid; min-width: 0; gap: 4px; color: var(--muted); font-size: 12px; font-weight: 700; }
 .tool-field :is(input, select) {
   width: 100%;
   min-width: 0;
   min-height: 40px;
   padding: 4px 6px;
-  border: 1px solid #cddac8;
+  border: 1px solid var(--record-border);
   border-radius: 8px;
   background: #fff;
-  color: #28372c;
+  color: var(--ink);
   font: inherit;
   font-size: 16px;
 }
@@ -146,17 +147,17 @@ function submit() {
   display: grid;
   min-height: 38px;
   place-items: center;
-  border: 1px solid #d6e0d1;
+  border: 1px solid var(--record-border);
   border-radius: 8px;
   background: #fff;
-  color: #405444;
+  color: var(--ink);
   font-size: 13px;
   font-weight: 750;
 }
-.tool-day-grid input:checked + span { border-color: #3b6646; background: #3b6646; color: #fff; }
-.tool-day-grid input:focus-visible + span { outline: 2px solid #315139; outline-offset: 1px; }
-.tool-share { display: flex; align-items: center; gap: 7px; color: #405444; font-size: 13px; font-weight: 750; }
-.tool-share input { width: 17px; height: 17px; margin: 0; accent-color: #3b6646; }
-.tool-note { color: #526353; font-size: 12px; line-height: 1.5; }
+.tool-day-grid input:checked + span { border-color: var(--record-green); background: var(--record-green); color: #fff; }
+.tool-day-grid input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 1px; }
+.tool-share { display: flex; align-items: center; gap: 7px; color: var(--ink); font-size: 13px; font-weight: 750; }
+.tool-share input { width: 17px; height: 17px; margin: 0; accent-color: var(--record-green); }
+.tool-note { color: var(--muted); font-size: 12px; line-height: 1.5; }
 .tool-options button { justify-self: start; }
 </style>

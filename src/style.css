@@ -1,4 +1,6 @@
 :root {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
   --text: #6b6375;
   --text-h: #08060d;
   --bg: #fff;
@@ -52,6 +54,17 @@
 
 body {
   margin: 0;
+}
+
+@media (pointer: coarse) {
+  :where(button, [role="button"], a) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :where(button:not(:disabled, .pet-stage), [role="button"], a):active {
+    opacity: .8;
+  }
 }
 
 h1,

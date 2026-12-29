@@ -19,7 +19,8 @@ const emit = defineEmits(['back'])
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 44px;
+  min-height: 48px;
+  min-width: 48px;
   padding: 0;
   border-radius: 99px;
   background: transparent;
@@ -33,7 +34,7 @@ const emit = defineEmits(['back'])
   aspect-ratio: 1;
   place-items: center;
   border-radius: 50%;
-  background: #e6eddc;
+  background: var(--theme-tint, #e6eddc);
   color: var(--ink);
 }
 

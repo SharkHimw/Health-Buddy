@@ -1,0 +1,11 @@
+.pet-scene { position: relative; isolation: isolate; }
+.pet-scene::before, .pet-scene::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  clip-path: polygon(0 0, 100% 0, 100% 82%, 96% 83%, 92% 85%, 88% 85.5%, 83% 87%, 78% 87.5%, 73% 89.5%, 69% 90%, 63% 91.4%, 58% 92%, 54% 93.3%, 49% 93.5%, 44% 95%, 39% 95.2%, 34% 96.5%, 29% 96.4%, 24% 98%, 19% 97.6%, 14% 98.7%, 8% 98.5%, 3% 99.5%, 0 100%);
+}
+
+.pet-scene::before { background: white; transform: translateY(3px); }
+.pet-scene::after { background: radial-gradient(ellipse at 26% 50%, var(--theme-wash, #f1f4ed), var(--sage) 76%); }

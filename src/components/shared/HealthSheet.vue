@@ -1,9 +1,11 @@
 <script setup>
 import { nextTick, ref } from 'vue'
+import HelpTip from './HelpTip.vue'
 
 const props = defineProps({
   dismissible: Boolean,
   title: { type: String, required: true },
+  help: { type: String, default: '' },
   subtitle: { type: String, default: '' },
   canGoBack: { type: Boolean, default: false },
   busy: { type: Boolean, default: false },
@@ -96,11 +98,14 @@ defineExpose({ show, close, focusTitle })
           <span aria-hidden="true">‹</span>
         </button>
         <div class="health-heading-copy">
-          <h2 ref="heading" tabindex="-1">{{ title }}</h2>
+          <div class="health-title">
+            <h2 ref="heading" tabindex="-1">{{ title }}</h2>
+            <HelpTip v-if="help" :label="title" :topic="help" />
+          </div>
           <p v-if="subtitle">{{ subtitle }}</p>
         </div>
         <button class="health-icon-button" type="button" aria-label="关闭弹窗" :disabled="busy" @click="close">
-          <span aria-hidden="true">×</span>
+          <span class="close-mark" aria-hidden="true"></span>
         </button>
       </header>
       <div class="health-sheet-body">

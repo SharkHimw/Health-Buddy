@@ -21,6 +21,6 @@ defineProps({ summary: { type: Object, required: true } })
 .shop-totals dt { color: var(--shop-muted); }
 .shop-totals small { margin-inline-start: 4px; }
 .shop-totals dd { margin: 0; font-variant-numeric: tabular-nums; }
-.shop-totals .total { margin-top: 6px; padding-top: 8px; border-top: 1px dashed #a9b6a5; font-size: 16px; font-weight: 800; }
+.shop-totals .total { margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--theme-outline, #a9b6a5); font-size: 16px; font-weight: 800; }
 .shop-totals .total dt, .shop-totals .total dd { color: var(--shop-green); }
 </style>

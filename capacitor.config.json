@@ -1,0 +1,8 @@
+{
+  "appId": "com.sharkhimw.healthbuddy",
+  "appName": "健康伙伴",
+  "webDir": "dist",
+  "android": {
+    "appendUserAgent": " HealthBuddy/1.0 (com.sharkhimw.healthbuddy)"
+  }
+}

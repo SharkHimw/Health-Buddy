@@ -1,7 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
 import HealthSheet from '../shared/HealthSheet.vue'
+import HelpTip from '../shared/HelpTip.vue'
 import PetImage from '../shared/PetImage.vue'
+import GrowthChallenges from './GrowthChallenges.vue'
 import { stages } from '../../data/growth.js'
 
 const props = defineProps({ pet: Object, diary: Object, failed: Boolean, previewing: Boolean })
@@ -40,12 +42,12 @@ defineExpose({ open })
 
 <template>
   <HealthSheet ref="sheet" :title="view === 'progress' ? '成长进度' : view === 'diary' ? '成长记录' : '形象图鉴'"
-    class="growth" resizable dismissible>
+    :help="view === 'progress' ? 'growth' : ''" class="growth" resizable dismissible>
     <div class="sheet-segments" role="group" aria-label="查看成长">
       <button v-for="(label, key) in views" :key="key" type="button" :aria-pressed="view === key" @click="view = key">{{ label }}</button>
     </div>
 
-    <p v-if="previewing" class="sheet-hint">正在预览临时成长点数，运动明细仍为实际记录。</p>
+    <p v-if="previewing" class="sheet-hint">正在预览临时成长点数和里程碑，加油站与运动明细仍按实际记录统计。</p>
     <p v-if="failed" class="sync-error" role="alert">成长数据暂未同步。<button type="button" @click="$emit('retry')">重新加载</button></p>
     <p v-else-if="!diary" role="status">正在读取成长记录…</p>
     <template v-if="view === 'progress'">
@@ -67,8 +69,7 @@ defineExpose({ open })
         <p>运动陪伴 <b>+{{ today?.activity ?? 0 }}</b></p>
         <p>每日陪伴奖励 <b>+{{ today?.bonus ?? 0 }}</b></p>
       </section>
-      <p class="tip">步行和跑步计入开始当天，每满 1 分钟得 1 点。当天满 5 分钟额外得 10 点，每天最多 30 点。按北京时间结算，休息不扣分。{{ goose ? '生病当天的运动不计算成长值。' : '' }}</p>
-      <p class="tip">每 50 点升一级，150 点进入青年期，600 点进入成年期。成年后圆环显示本级进度。</p>
+      <GrowthChallenges v-if="diary && !failed" :diary="diary" :total="pet.total" />
     </template>
 
     <template v-else-if="view === 'diary' && diary && !failed">
@@ -80,8 +81,7 @@ defineExpose({ open })
           <b>{{ s.label }}</b><small>{{ dates[i] || (s.start + ' 点解锁') }}</small>
         </div>
       </div>
-      <h3>每日明细</h3>
-      <p class="tip">当天所有运动合并结算，删除记录后会重新计算。</p>
+      <h3>每日明细<HelpTip label="每日明细" topic="diary" /></h3>
       <div v-for="day in days.slice(0, limit)" :key="day.date" class="entry">
         <div>{{ day.date }}<small>运动 +{{ day.activity }}　陪伴奖励 +{{ day.bonus }}</small></div>
         <strong>+{{ day.activity + day.bonus }} 点</strong>
@@ -107,7 +107,7 @@ defineExpose({ open })
 </template>
 
 <style scoped>
-.growth { --sheet-compact: min(84dvh, 574px); --sheet-expanded: 94dvh; }
+.growth { --sheet-compact: min(90dvh, 808px); --sheet-expanded: 94dvh; }
 .growth .sheet-segments { position: sticky; top: -14px; z-index: 1; box-shadow: 0 -14px var(--sheet-surface); }
 .growth .sheet-segments button, .growth .poses button { min-height: 44px; touch-action: manipulation; }
 .growth h3 { margin: 0; font-weight: 750; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
@@ -116,13 +116,19 @@ defineExpose({ open })
 .summary { display: flex; align-items: center; gap: clamp(12px, 4vw, 22px); padding-block: 6px 16px; }
 .summary strong { display: block; margin: 9px 0 2px; font-size: 15px; }
 .dial { width: clamp(95px, 29vw, 126px); aspect-ratio: 1; border-radius: 50%; position: relative; flex: none;
-  background: conic-gradient(var(--leaf) var(--angle), #dfe9d8 0); }
+  background: conic-gradient(var(--leaf) var(--angle), var(--theme-track, #dfe9d8) 0); }
 .dial::before { content: ''; position: absolute; inset: 7px; background: #fffef9; border-radius: 50%; }
 .dial img { position: absolute; top: 1%; width: 90%; left: 5%; }
 .dial b { position: absolute; bottom: 11%; width: 100%; text-align: center; font-size: 16px; color: var(--sheet-action); }
 .daily { padding: 14px 16px; background: var(--sheet-wash); border-radius: 18px; }
 .daily h3, .daily p, .entry { display: flex; justify-content: space-between; align-items: center; }
 .daily p { margin-top: 7px; }
+@media (max-height: 889px) {
+  .growth .sheet-segments { margin-bottom: 8px; }
+  .summary { padding-block: 4px 10px; }
+  .daily { padding-block: 10px; }
+  .daily p { margin-top: 4px; }
+}
 .growth .tip { margin: 10px 0 0; font-size: 13px; line-height: 1.65; }
 .journey, .ages, .poses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: center; }
 .journey { margin: 4px 0 22px; }
@@ -140,5 +146,5 @@ defineExpose({ open })
 .avatar img { height: 65%; }
 .growth :deep(.health-sheet-body) { scrollbar-width: none; }
 .poses button { padding: 0 2px; }
-.gripping::before { position: absolute; content: ''; inset: 80% 10% 0; background: #779759; border-radius: 14px; }
+.gripping::before { position: absolute; content: ''; inset: 80% 10% 0; background: var(--theme-accent, #779759); border-radius: 14px; }
 </style>

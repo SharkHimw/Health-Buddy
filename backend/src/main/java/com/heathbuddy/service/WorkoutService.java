@@ -4,6 +4,7 @@ import com.heathbuddy.common.ApiException;
 import com.heathbuddy.model.PetGrowth;
 import com.heathbuddy.model.WorkoutRecord;
 import com.heathbuddy.model.WorkoutRequest;
+import com.heathbuddy.model.WorkoutRoute;
 import com.heathbuddy.repository.WorkoutRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,8 +18,10 @@ public class WorkoutService {
     private final WorkoutRepository workoutRepository;
 
     private final PetHealthService health;
+    private final WorkoutCharge charge;
 
-    public WorkoutService(WorkoutRepository workoutRepository, PetHealthService health) {
+    public WorkoutService(WorkoutRepository workoutRepository, PetHealthService health, WorkoutCharge charge) {
+        this.charge = charge;
         this.workoutRepository = workoutRepository;
         this.health = health;
     }
@@ -27,6 +30,7 @@ public class WorkoutService {
     public WorkoutRecord save(String userId, WorkoutRequest request) {
         validateId(request.id());
         validateType(request.type());
+        if (request.route() != null) request.route().validate();
         if (request.startedAt() == null || request.at() == null) {
             throw new IllegalArgumentException("开始时间和记录时间不能为空");
         }
@@ -37,12 +41,17 @@ public class WorkoutService {
         }
         validateMetric(request.distanceKm(), "距离");
         validateMetric(request.estimatedCalories(), "热量");
+        Double steps = request.steps();
+        if (steps != null && (!Double.isFinite(steps) || steps < 0 || steps > Integer.MAX_VALUE || steps != Math.rint(steps))) {
+            throw new IllegalArgumentException("步数必须是非负整数，未测量时请传 null");
+        }
         String adopted = workoutRepository.lockPet(userId);
         health.update(userId, null);
         var before = PetGrowth.from(adopted, workoutRepository.growthDays(userId));
         var saved = workoutRepository.insert(userId, request)
                 .orElseThrow(() -> new ApiException(HttpStatus.GONE, "这条运动记录已删除"));
         var after = settle(userId, adopted);
+        charge.onSaved(userId, saved);
         String day = saved.startedAt().atOffset(PetGrowth.ZONE).toLocalDate().toString();
         return saved.withGrowth(after.changeSince(before, day, workoutRepository.growthPaused(userId, day)));
     }
@@ -75,6 +84,12 @@ public class WorkoutService {
     public List<WorkoutRecord> list(String userId, String type) {
         if (type != null) validateType(type);
         return workoutRepository.list(userId, type);
+    }
+
+    public WorkoutRoute route(String userId, String id) {
+        validateId(id);
+        return workoutRepository.route(userId, id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "未找到这条运动路线"));
     }
 
     private static void validateType(String type) {

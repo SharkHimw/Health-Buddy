@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, useId, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, useId, watch } from 'vue'
 import HealthSheet from '../../../components/shared/HealthSheet.vue'
 import ScheduleActionPicker from './ScheduleActionPicker.vue'
 import calendarIcon from '../../../assets/calendar.svg'
@@ -7,8 +7,10 @@ import { scheduleActivities } from '../../../data/schedule.js'
 import { useScheduleReminders } from '../../../data/scheduleReminders.js'
 import PetImage from '../../../components/shared/PetImage.vue'
 
+const SmartWorkoutSheet = defineAsyncComponent(() => import('./SmartWorkoutSheet.vue'))
 const props = defineProps({
   schedule: { type: Object, required: true },
+  request: { type: Function, required: true },
   repeatDaily: Boolean,
   sleepEnabled: Boolean,
 })
@@ -52,6 +54,10 @@ const title = computed(() => ({
   today: '时间表', saved: '时间表', name: '保存时间表', preview: '使用时间表',
   new: '新建时间表', slot: draft.value?.id ? '编辑时段' : '添加时段',
 })[view.value])
+const helpTopic = computed(() => {
+  if (planning.value) return planner.value?.previewing ? 'method' : 'smart'
+  return ['name', 'saved', 'preview'].includes(view.value) ? 'template' : 'slots'
+})
 const categories = { 运动: ['walk', 'run'], 饮食: ['meal'], 休息: ['rest'] }
 const actionGroups = computed(() => {
   const category = draft.value.category
@@ -90,9 +96,20 @@ function templateSummary(slots) {
   return `${slots.length} 个时段 · ${labels.join('、')}${slots.length > 3 ? '…' : ''}`
 }
 
-function open() {
-  show('today')
+const planner = ref(null)
+const planning = computed(() => view.value === 'planner')
+function open(smart = false) {
+  show(smart === true ? 'planner' : 'today')
   sheet.value.show()
+}
+
+function planned(count) {
+  show('today', drafting.value ? `已将 ${count} 次运动加入草稿。` : `已将 ${count} 次运动加入今日安排。`)
+}
+
+function back() {
+  if (planning.value && planner.value?.previewing) planner.value.back()
+  else show(planning.value ? 'today' : previousTab.value)
 }
 
 function edit(item, startNew = false) {
@@ -104,6 +121,7 @@ function edit(item, startNew = false) {
     id: item?.id,
     day: props.schedule.today.value,
     carried: item?.range.offset === 1,
+    workout: item?.workout,
     sleep: !!item?.sleep,
     start: item?.start ?? '',
     end: item?.end ?? '',
@@ -123,7 +141,7 @@ function save() {
   try {
     const starting = drafting.value || view.value === 'new'
     props.schedule.save({
-      id, start, end, carried, sleep: draft.value.sleep,
+      id, start, end, carried, sleep: draft.value.sleep, workout: draft.value.workout,
       action: isActivity.value ? choice.slice('activity:'.length) : undefined,
       taskId: choice.startsWith('task:') ? choice.slice('task:'.length) : undefined,
       repeat,
@@ -183,13 +201,18 @@ defineExpose({ open })
   <HealthSheet
     ref="sheet"
     class="schedule-sheet"
-    :class="{ 'schedule-editor': draft }"
-    :title="title"
-    :subtitle="dateLabel"
+    :class="{ 'schedule-editor': draft, 'schedule-planning': planning }"
+    :title="planning ? (planner?.previewing ? '今日运动安排' : '智能安排运动') : title"
+    :subtitle="planning ? '' : dateLabel"
+    :help="helpTopic"
+    :busy="planning && planner?.busy"
     :can-go-back="!mainView"
     resizable
-    @back="show(previousTab)"
+    @closed="planning && show('today')"
+    @back="back"
   >
+    <SmartWorkoutSheet v-if="planning" ref="planner" :schedule="schedule" :request="request"
+      :form-id="formId" @focus-title="sheet.focusTitle()" @saved="planned" />
     <div v-if="mainView" class="sheet-segments schedule-tabs" role="group" aria-label="查看时间表">
       <button type="button" :aria-pressed="view === 'today'" @click="show('today')">今日安排</button>
       <button type="button" :aria-pressed="view === 'saved'" @click="show('saved')">已保存<span v-if="templates.length">{{ templates.length }}</span></button>
@@ -249,7 +272,6 @@ defineExpose({ open })
       <div v-else class="timeline-empty">
         <img :src="calendarIcon" alt="" />
         <p><strong>今天还没有安排</strong></p>
-        <p>{{ templates.length && !drafting ? '新建时间表，或从「已保存」中选一份。' : '饮食和休息各至少安排一次，运动可选。' }}</p>
       </div>
     </template>
 
@@ -269,7 +291,6 @@ defineExpose({ open })
       <div v-else class="timeline-empty">
         <img :src="calendarIcon" alt="" />
         <strong>还没有保存的时间表</strong>
-        <p>在「今日安排」里保存时间表，以后就能直接使用。</p>
       </div>
     </template>
 
@@ -278,7 +299,6 @@ defineExpose({ open })
         <label>时间表名称
           <input v-model="name" type="text" maxlength="30" required placeholder="例如，上课日、周末" @input="error = ''" />
         </label>
-        <p class="slot-hint">只保存手动安排的时段。使用时会带入当天的饮食计划。</p>
         <p v-if="existing" class="slot-error" role="status">已有同名时间表，继续将覆盖原来的内容。</p>
       </form>
       <h3 v-else-if="selected" class="template-name">{{ selected.name }}</h3>
@@ -293,7 +313,6 @@ defineExpose({ open })
     </template>
 
     <form v-else-if="draft" :id="formId" class="slot-form" @submit.prevent="save">
-      <p class="slot-hint">饮食和休息各至少安排一次，运动可选。{{ items.some(item => item.automatic) ? '饮食计划已计入。' : '' }}</p>
       <div class="slot-times">
         <label>开始时间<input v-model="draft.start" type="time" required /></label>
         <label>结束时间<input v-model="draft.end" type="time" required /></label>
@@ -313,6 +332,13 @@ defineExpose({ open })
         @update:model-value="error = ''"
       />
 
+      <fieldset v-if="draft.workout && schedule.taskOptions.value.some(t => t.type === 'exercise' && draft.choice === 'task:' + t.id)" class="repeat-field">
+        <legend>本次运动</legend>
+        <div class="sheet-segments">
+          <label><input v-model="draft.workout" type="radio" value="walk" />步行</label>
+          <label><input v-model="draft.workout" type="radio" value="run" />跑步</label>
+        </div>
+      </fieldset>
       <fieldset v-if="sleepEnabled && draft.category === '休息'" class="repeat-field">
         <legend>休息方式</legend>
         <div class="sheet-segments">
@@ -332,7 +358,14 @@ defineExpose({ open })
     <template #footer>
       <p v-if="error" class="slot-error" role="alert">{{ error }}</p>
       <p v-if="replacing && !confirmingDelete" class="replace-note">生效后将替换今天的手动时段及其每日重复设置，保留饮食计划。</p>
-      <template v-if="confirmingDelete">
+      <template v-if="planning">
+        <p v-if="planner?.error" class="slot-error" role="alert">{{ planner.error }}</p>
+        <button v-if="planner?.previewing" type="button" class="sheet-button" :class="{ 'timeline-button': !planner.primary }"
+          :disabled="planner.busy" @click="back">重新调整</button>
+        <button v-if="planner?.primary" class="sheet-button primary timeline-button" type="submit"
+          :form="formId" :disabled="planner.busy">{{ planner.primary }}</button>
+      </template>
+      <template v-else-if="confirmingDelete">
         <p v-if="view === 'preview'" class="delete-question" role="status">删除这份已保存的时间表？今天的安排会保留。</p>
         <p v-else class="delete-question" role="status">{{ draft.wasRepeating ? '删除这个时段及其每天的安排？' : '删除这个时段？' }}</p>
         <button type="button" class="sheet-button" @click="confirmingDelete = false">取消删除</button>
@@ -351,11 +384,18 @@ defineExpose({ open })
         <button type="button" class="sheet-button" @click="show(previousTab)">取消</button>
         <button type="submit" class="sheet-button primary" :form="formId">保存时段</button>
       </template>
-      <template v-else-if="view === 'today' && (hasSlots || drafting)">
-        <button v-if="drafting && !missing.length" type="button" class="sheet-button timeline-button" @click="finishDraft">使用时间表</button>
-        <button v-else type="button" class="sheet-button timeline-button" :disabled="!!missing.length" @click="name = ''; show('name')">保存时间表</button>
-        <button type="button" class="sheet-button primary timeline-button" @click="edit()"><span aria-hidden="true">＋ </span>添加时段</button>
-      </template>
+      <div v-else-if="view === 'today'" class="today-actions" :class="{ compact: (hasSlots || drafting) && !(drafting && missing.length) }">
+        <button class="sheet-button planner-entry" type="button" @click="show('planner')">
+        智能安排运动
+        </button>
+        <button v-if="!hasSlots && !drafting" type="button" class="sheet-button primary" @click="edit(null, true)"><span aria-hidden="true">＋ </span>新建时间表</button>
+        <button v-else-if="drafting && missing.length" type="button" class="sheet-button primary" @click="edit()">继续补齐{{ missing[0] }}时段</button>
+        <template v-else>
+          <button v-if="drafting" type="button" class="sheet-button" @click="finishDraft">使用时间表</button>
+          <button v-else type="button" class="sheet-button" :disabled="!!missing.length" @click="name = ''; show('name')">保存时间表</button>
+          <button type="button" class="sheet-button primary" @click="edit()"><span aria-hidden="true">＋ </span>添加时段</button>
+        </template>
+      </div>
       <button v-else-if="mainView" type="button" class="sheet-button primary" @click="edit(null, true)"><span aria-hidden="true">＋ </span>新建时间表</button>
       <button v-else type="button" class="sheet-button" @click="show('saved')">返回已保存</button>
     </template>
@@ -373,6 +413,14 @@ defineExpose({ open })
 <style scoped>
 .schedule-sheet.health-sheet--resizable { --sheet-compact: 69dvh; text-align: start; }
 .schedule-editor.health-sheet--resizable { --sheet-compact: 82dvh; }
+.schedule-planning.health-sheet--resizable { --sheet-compact: 93dvh; --sheet-expanded: 96dvh; }
+.schedule-sheet.schedule-planning :deep(.health-sheet-grip) { min-height: 34px; }
+@media (max-width: 365px) {
+  .schedule-planning :deep(.health-sheet-heading) { padding-inline: 12px; gap: 6px; }
+  .schedule-planning :deep(.health-heading-copy h2) { font-size: 19px; }
+  .schedule-planning :deep(.health-sheet-body), .schedule-planning :deep(.health-sheet-footer) { padding-inline: 12px; }
+  .schedule-planning :deep(.sheet-button) { padding-inline: 9px; }
+}
 .schedule-sheet :deep(.health-icon-button) { width: 48px; height: 48px; }
 .schedule-sheet :deep(.health-sheet-grip),
 .schedule-sheet :deep(.sheet-button) { min-height: 48px; }
@@ -388,6 +436,15 @@ defineExpose({ open })
 .reminder-dialog p { color: var(--muted); margin: 0 0 5px; font-size: 14px; }
 .reminder-dialog h2 { overflow-wrap: anywhere; }
 .reminder-dialog button { width: 100%; min-height: 46px; margin-top: 18px; border-radius: 13px; background: var(--deep-leaf); color: white; font-weight: 750; }
+.today-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.today-actions.compact { grid-template-columns: 1.2fr 1fr 1fr; }
+.today-actions .sheet-button { padding-inline: 4px; }
+.today-actions .planner-entry { display: flex; align-items: center; justify-content: center; gap: 3px; background: var(--theme-tint, #e3efda); }
+.planner-entry img { width: 34px; height: 32px; object-fit: contain; }
+.compact .planner-entry img { display: none; }
+@media (max-width: 365px) {
+  .today-actions.compact .sheet-button { font-size: 13px; }
+}
 .timeline-button { flex: 1; }
 .schedule-notice { padding: 8px 4px; color: var(--sheet-action); font-size: 14px; overflow-wrap: anywhere; }
 .schedule-guide { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 10px; min-height: 40px; font-size: 13px; color: var(--sheet-subtle); }

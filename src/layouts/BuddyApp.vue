@@ -1,4 +1,5 @@
 <script setup>
+import { chatPlanKey, createPlanSession } from '../data/chatPlan.js'
 import { computed, defineAsyncComponent, inject, nextTick, onMounted, onUnmounted, provide, reactive, ref, watch, watchEffect } from 'vue'
 import GrowthSheet from '../components/health/GrowthSheet.vue'
 import { createPetHealth, petHealthKey } from '../data/petHealth.js'
@@ -13,17 +14,22 @@ import { createSchedule } from '../data/schedule.js'
 import { stepCounterKey, useStepCounter } from '../data/steps.js'
 import StepSheet from '../components/health/StepSheet.vue'
 import { createHealthApi } from '../api/health.js'
+import { createMealRecognizer } from '../api/mealRecognition.js'
 import { createChatApi } from '../api/chat.js'
 import { createShopApi } from '../api/shop.js'
 import { createShopState } from '../data/shop.js'
 import { authKey } from '../data/auth.js'
+import { createTheme, themeKey } from '../data/theme.js'
+import { helpKey } from '../data/helpKey.js'
 import { petAppearanceKey, petChoices } from '../data/pets.js'
 import HomePage from '../pages/home/home.vue'
 import ScheduleSheet from '../pages/home/components/ScheduleSheet.vue'
 import RecordView from '../pages/record/record.vue'
+import PetChatSheet from '../pages/record/components/PetChatSheet.vue'
 import MarketView from '../pages/market/market.vue'
-import ShopFlow from '../pages/market/ShopFlow.vue'
-import PartyView from '../pages/party/party.vue'
+import { itemArt } from '../data/itemArt.js'
+import { inventoryKey, createInventory } from '../data/inventory.js'
+import { circleKey, createCircles } from '../data/campusCircle.js'
 import MyView from '../pages/my/my.vue'
 import homeIcon from '../assets/home.svg'
 import recordIcon from '../assets/record.svg'
@@ -38,10 +44,20 @@ const props = defineProps({
 
 const emit = defineEmits(['action', 'workout-finished'])
 const auth = inject(authKey)
+const theme = createTheme(props.user.id)
+provide(themeKey, theme)
+const ShopFlow = defineAsyncComponent(() => import('../pages/market/ShopFlow.vue'))
+const InventoryView = defineAsyncComponent(() => import('../pages/inventory/InventoryView.vue'))
+const PartyView = defineAsyncComponent(() => import('../pages/party/party.vue'))
+const HelpCenter = defineAsyncComponent(() => import('../pages/my/components/HelpCenter.vue'))
+const helpTopic = ref('')
+provide(helpKey, topic => { helpTopic.value = topic })
 const accountRequest = auth.forUser(props.user.id)
+const recognizePhoto = createMealRecognizer(accountRequest)
 const log = createHealthLog({ userId: props.user.id, api: createHealthApi(accountRequest) })
 const schedule = createSchedule(props.user.id, log)
-const chatApi = createChatApi(accountRequest)
+const circles = createCircles(accountRequest)
+provide(circleKey, circles)
 const shop = createShopState(createShopApi(accountRequest))
 provide(healthLogKey, log)
 provide(stepCounterKey, useStepCounter(props.user.id, log.today))
@@ -77,6 +93,42 @@ const pet = reactive({
 watchEffect(() => Object.assign(pet, growthProgress(previewGrowth.value ?? actualGrowth.value)))
 provide(petAppearanceKey, pet)
 const care = pet.species === 'GOOSE' ? createPetHealth(accountRequest, log, schedule, pet) : null
+const bag = createInventory(accountRequest, shop, care, itemArt)
+provide(inventoryKey, bag)
+const inventoryTab = ref('')
+const inventoryFocus = ref('')
+let bagLauncher
+function refreshBag() {
+  if (!document.hidden) void bag.refresh()
+}
+onMounted(() => {
+  refreshBag()
+  document.addEventListener('visibilitychange', refreshBag)
+})
+onUnmounted(() => document.removeEventListener('visibilitychange', refreshBag))
+watch([log.today, () => log.entries.value.filter(row => row.kind === 'meal').length], refreshBag)
+function openBag(tab = 'all', code = '') {
+  bagLauncher = document.activeElement
+  notice.value = ''
+  inventoryFocus.value = code
+  inventoryTab.value = tab
+  refreshBag()
+}
+function closeBag() {
+  inventoryTab.value = ''
+  nextTick(() => bagLauncher?.focus({ preventScroll:true }))
+}
+function browseVirtual() {
+  bagLauncher = null
+  closeBag()
+  selectTab({ id:'shop' })
+  nextTick(() => {
+    const heading = document.getElementById('virtual-goods-title')
+    heading?.focus({ preventScroll:true })
+    heading?.scrollIntoView({ block:'start' })
+  })
+}
+const chatApi = createChatApi(accountRequest, () => care ? 0 : log.feedingToday.value?.fullness)
 provide(petHealthKey, care)
 const PetHealthSheet = defineAsyncComponent(() => import('../components/health/PetHealthSheet.vue'))
 const careTab = ref('')
@@ -114,6 +166,7 @@ let glanceTimer, returnTimer
 onMounted(() => {
   glanceTimer = setInterval(() => {
     if (document.hidden || activePage.value !== 'home' || pet.species !== 'GOOSE'
+      || bag.equipped.value.head || bag.equipped.value.neck
       || !['awake', 'idle'].includes(props.petAnimationState) || scheduledPose.value || showWorkout.value) return
     looking.value = true
     returnTimer = setTimeout(() => { looking.value = false }, { baby: 2550, youth: 3200, adult: 1600 }[pet.stage])
@@ -129,7 +182,8 @@ const homePet = computed(() => {
   return {
     ...pet,
     greeting: hour.value < 6 ? '夜深了' : hour.value < 12 ? '早上好' : hour.value < 18 ? '下午好' : '晚上好',
-    fullness: health.value?.fullness ?? Math.min(100, pet.fullness + (feeding?.fullness ?? 0)),
+    outfit: bag.equipped.value,
+    fullness: health.value?.fullness ?? bag.state.value?.fullness ?? Math.min(100, pet.fullness + (feeding?.fullness ?? 0)),
     health: health.value,
     message: showSymptoms.value && health.value.phrase ? health.value.phrase : message,
   }
@@ -144,12 +198,14 @@ const navigation = [
 
 const activePage = ref('home')
 const campusScreen = ref('')
+watch([activePage, campusScreen, log.entries, log.today], () => {
+  if (campusScreen.value || ['records', 'shop'].includes(activePage.value)) void circles.refresh()
+})
 const shopEntry = ref(null)
 let shopLauncher = null
 let campusLauncher = null
 const activeTabIndex = computed(() => navigation.findIndex(item => item.id === activePage.value))
 const pageViewport = ref(null)
-const campusViewport = ref(null)
 const notice = ref('')
 watch(notice, (message, _, cleanup) => {
   if (!message) return
@@ -162,10 +218,11 @@ const savingProfile = ref(false)
 const profileError = ref('')
 const loggingOut = ref(false)
 const homePage = ref(null)
-const recordPage = ref(null)
+const chatSheet = ref(null)
 const historySheet = ref(null)
 const mealSheet = ref(null)
 const planSheet = ref(null)
+provide(chatPlanKey, createPlanSession(props.user.id, log, id => homePage.value?.selectPlan(id)))
 const scheduleSheet = ref(null)
 const stepSheet = ref(null)
 const autoplayKey = `health-buddy.record-autoplay.user.${props.user.id}`
@@ -216,10 +273,10 @@ function updateWorkoutState(state) {
   if (wasShowingWorkout !== showWorkout.value) nextTick(resetPageScroll)
 }
 
-function finishWorkout(summary) {
+function finishWorkout({ route, ...summary }) {
   emit('workout-finished', summary)
   notice.value = ''
-  nextTick(() => historySheet.value.openSummary(summary))
+  nextTick(() => historySheet.value.openSummary({ ...summary, route }))
 }
 
 function editNames() {
@@ -276,6 +333,7 @@ async function logout() {
 
 function selectTab(item) {
   notice.value = ''
+  if (item.id === 'shop') refreshBag()
   if (item.id === 'shop' || item.id === 'profile') void shop.refresh()
   if (activePage.value !== item.id) {
     activePage.value = item.id
@@ -309,13 +367,14 @@ function browseShop() {
 
 function showCampusScreen(screen) {
   notice.value = ''
-  const openingCampus = !campusScreen.value
   campusScreen.value = screen
-  if (openingCampus) {
-    nextTick(() => {
-      campusViewport.value?.querySelector('[data-campus-heading]')?.focus({ preventScroll: true })
-    })
-  }
+}
+
+function startCircleWorkout(type) {
+  campusLauncher = null
+  closeCampus()
+  selectTab({ id: 'home' })
+  homePage.value.openWorkout(type)
 }
 
 function closeCampus() {
@@ -336,12 +395,12 @@ function openGrowth(view) {
   void refreshGrowth()
 }
 const healthActions = {
+  inventory: () => openBag(),
+  outfit: () => openBag('outfit'),
   'pet-health': () => { careTab.value = 'health' },
   'pet-fullness': () => { careTab.value = 'fullness' },
   'pet-preview': () => { careTab.value = 'preview' },
-  'pet-pat': async () => {
-    if (care && await care.act('pat')) showHealthNotice(pet.name + '蹭了蹭你的手～')
-  },
+  'pet-pat': () => care?.act('pat'),
   privacy: () => stepSheet.value.open('settings'),
   'step-history': () => stepSheet.value.open('history'),
   growth: () => openGrowth('progress'),
@@ -351,11 +410,17 @@ const healthActions = {
   food: () => mealSheet.value.open(),
   'review-meal': () => mealSheet.value.openReview(),
   'create-plan': () => planSheet.value.openForm('large'),
-  'review-ai-plan': draft => planSheet.value.openDraft(draft),
+  'plan-survey': anchor => planSheet.value.openSurvey(anchor),
+  'review-ai-plan': request => {
+    if (request.savedId) planSheet.value.openSaved(request.savedId)
+    else if (request.manage) planSheet.value.openManager(request.manage)
+    else if (request.bridge) planSheet.value.openDraft(request.draft, request.bridge)
+    else planSheet.value.openDraft(request)
+  },
   'manage-plans': () => planSheet.value.openManager(),
   'add-today-plan': () => planSheet.value.openForm('today'),
   'edit-plan': plan => planSheet.value.openForm('edit', plan),
-  'pet-chat': () => recordPage.value.openChat(),
+  'pet-chat': () => chatSheet.value.show(),
 }
 
 const orderFilters = {
@@ -376,9 +441,9 @@ function openAction(action, label, payload) {
     accountSheet.value.open()
     return
   }
-  if (action === 'schedule') {
+  if (action === 'schedule' || action === 'smart-schedule') {
     notice.value = ''
-    scheduleSheet.value.open()
+    scheduleSheet.value.open(action === 'smart-schedule')
     return
   }
   if (Object.hasOwn(orderFilters, action)) {
@@ -387,7 +452,7 @@ function openAction(action, label, payload) {
   }
   if (action === 'campus-circle') {
     campusLauncher = document.activeElement
-    showCampusScreen('overview')
+    showCampusScreen(payload === 'house' ? 'house' : 'overview')
     return
   }
   if (action === 'exercise') {
@@ -405,8 +470,9 @@ function openAction(action, label, payload) {
 </script>
 
 <template>
-  <main class="buddy" :class="{ 'full-page': campusScreen || showWorkout, 'campus-overview-open': campusScreen === 'overview' }" lang="zh-CN">
-    <div ref="pageViewport" class="page-viewport" role="region" aria-label="页面内容" tabindex="0" :inert="Boolean(campusScreen || shopEntry)">
+  <main class="buddy" :data-page="activePage" :data-theme="theme.current.value.id"
+    :class="{ 'full-page': campusScreen || showWorkout, 'campus-overview-open': campusScreen === 'overview' }" lang="zh-CN">
+    <div ref="pageViewport" class="page-viewport" role="region" aria-label="页面内容" tabindex="0" :inert="Boolean(campusScreen || shopEntry || inventoryTab)">
       <HomePage
         v-show="activePage === 'home'"
         ref="homePage"
@@ -432,10 +498,11 @@ function openAction(action, label, payload) {
 
       <RecordView
         v-show="activePage === 'records'"
-        ref="recordPage"
         :autoplay="recordAutoplay"
+        :diary="diary"
+        :growth-error="growthError"
+        @retry-growth="refreshGrowth()"
         :pet-name="pet.name"
-        :chat-api="chatApi"
         @action="openAction"
       >
         <template v-if="$slots['record-pet-avatar']" #pet-avatar>
@@ -447,7 +514,8 @@ function openAction(action, label, payload) {
         v-show="activePage === 'shop'"
         :coins="wallet.available"
         :shop="shop"
-        @campus="openAction('campus-circle', '校园圈')"
+        @inventory="openBag('all', $event)"
+        @campus="target => openAction('campus-circle', '伙伴圈', target)"
         @orders="openAction('orders', '我的订单')"
         @cart="openShop('cart')"
       />
@@ -469,7 +537,7 @@ function openAction(action, label, payload) {
     <nav
       v-if="!showWorkout"
       class="bottom-nav"
-      :inert="Boolean(campusScreen || shopEntry)"
+      :inert="Boolean(campusScreen || shopEntry || inventoryTab)"
       aria-label="主导航"
       :style="{ '--nav-index': activeTabIndex, '--nav-count': navigation.length }"
     >
@@ -486,28 +554,35 @@ function openAction(action, label, payload) {
     </nav>
 
     <Transition name="campus-overlay" @before-leave="element => { element.inert = true }">
-      <div v-if="campusScreen" ref="campusViewport" class="campus-overlay">
-        <PartyView
-          :show-details="campusScreen === 'my-circle'"
-          :user-name="userName"
-          @details="showCampusScreen('my-circle')"
-          @back="campusScreen === 'my-circle' ? showCampusScreen('overview') : closeCampus()"
-          @action="openAction"
-        />
+      <div v-if="campusScreen" class="campus-overlay">
+        <PartyView :schedule="schedule" :initial="campusScreen" @back="closeCampus" @workout="startCircleWorkout" />
       </div>
     </Transition>
 
+    <Transition name="campus-overlay" @before-leave="element => { element.inert = true }">
+      <div v-if="inventoryTab" class="campus-overlay">
+        <InventoryView :focus-code="inventoryFocus" :initial="inventoryTab" :pet="pet" @back="closeBag" @market="browseVirtual" />
+      </div>
+    </Transition>
     <ShopFlow v-if="shopEntry" :entry="shopEntry" :shop="shop" @exit="closeShop" @browse="browseShop" />
     <NameEditor ref="nameEditor" :busy="savingProfile" :error="profileError" @save="saveNames" />
     <AccountSheet ref="accountSheet" :user="user" :busy="loggingOut" @edit="editNames" @logout="logout" />
     <GrowthSheet ref="growthSheet" :pet="pet" :diary="diary" :failed="growthError" :previewing="previewGrowth !== null" @retry="refreshGrowth()" />
     <RecordHistorySheet ref="historySheet" @settled="refreshGrowth" @notice="showHealthNotice" />
-    <MealReviewSheet ref="mealSheet" :pet-name="pet.name" :recognize-meal="props.recognizeMeal" @notice="showHealthNotice" />
+    <PetChatSheet
+      ref="chatSheet"
+      :pet-name="pet.name"
+      :chat-api="chatApi"
+      :back-label="activePage === 'home' ? '返回首页' : '返回记录页'"
+      @review-plan="draft => openAction('review-ai-plan', '查看计划草稿', draft)"
+    />
+    <MealReviewSheet ref="mealSheet" @inventory="openBag('food')" :pet-name="pet.name" :recognize-meal="props.recognizeMeal ?? recognizePhoto" @notice="showHealthNotice" />
     <PlanSheet ref="planSheet" @saved="id => homePage.selectPlan(id)" @notice="showHealthNotice" />
     <PetHealthSheet v-if="care && careTab" :initial="careTab" :pet="pet" :schedule="schedule"
       @closed="careTab = ''" @meal="mode => mealSheet.open(mode)" />
-    <ScheduleSheet ref="scheduleSheet" :schedule="schedule" :repeat-daily="pet.repeatDaily" :sleep-enabled="!!care" />
+    <ScheduleSheet ref="scheduleSheet" :request="accountRequest" :schedule="schedule" :repeat-daily="pet.repeatDaily" :sleep-enabled="!!care" />
     <StepSheet ref="stepSheet" :autoplay="recordAutoplay" :set-autoplay="setRecordAutoplay" />
+    <HelpCenter v-if="helpTopic" :topic="helpTopic" @closed="helpTopic = ''" />
 
     <div class="notice-area" role="status">
       <Transition name="toast"><button v-if="notice" type="button" class="notice" @click="notice = ''">{{ notice }} <span aria-label="关闭">×</span></button></Transition>
@@ -515,6 +590,7 @@ function openAction(action, label, payload) {
   </main>
 </template>
 
+<style src="./themes.css"></style>
 <style scoped>
 :global(:root) {
   color-scheme: light;
@@ -530,12 +606,6 @@ function openAction(action, label, payload) {
 
 .buddy {
   --page-inset: 15px;
-  --paper: #f7f7f3;
-  --sage: #e9eee4;
-  --ink: #282d26;
-  --muted: #5e685b;
-  --leaf: #79a653;
-  --deep-leaf: #4d7436;
   position: relative;
   isolation: isolate;
   display: flex;
@@ -553,13 +623,42 @@ function openAction(action, label, payload) {
   box-shadow: 0 0 44px #26392216;
 }
 
+.record-page, .pet-chat {
+  --record-card: #fcfcfa;
+  --record-tint: var(--theme-tint, #e8efdf);
+  --record-green: var(--deep-leaf);
+  --record-border: var(--theme-line, #dce3d6);
+  --record-shadow: 0 4px 12px #29352613;
+}
+
+.buddy[data-page="home"]::before,
+.buddy[data-page="shop"]::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: var(--sage);
+  pointer-events: none;
+  content: '';
+}
+
 .page-viewport {
+  isolation: isolate;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
-  overflow: auto;
+  /* Reserve the status bar outside the scrolling content, even at the end of a page. */
+  margin: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: none;
+  scroll-padding-block: 60px 20px;
   scrollbar-width: none;
+}
+
+.buddy[data-page="shop"] .page-viewport {
+  /* Keep the destination of “去逛逛” below the illustrated market header. */
+  scroll-padding-top: calc(100cqi * 266 / 914 + 8px);
 }
 
 .campus-overlay {
@@ -587,6 +686,31 @@ function openAction(action, label, payload) {
   min-width: 0;
 }
 
+.buddy:not([data-page="home"]) .page-viewport {
+  padding-bottom: 22px;
+}
+
+.page-viewport :deep(.page-title-bar) {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex: none;
+}
+
+.page-viewport :deep(.plain-title) {
+  padding: max(8px, calc(22px - env(safe-area-inset-top))) calc(var(--page-inset) + 4px) 8px;
+  background: var(--paper);
+}
+
+.page-viewport :deep(.page-title-bar::after) {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8px;
+  pointer-events: none;
+  background: linear-gradient(var(--bar-edge, var(--paper)), transparent);
+}
+
 .page-viewport:focus-visible {
   outline: 2px solid var(--deep-leaf);
   outline-offset: -2px;
@@ -609,12 +733,21 @@ function openAction(action, label, payload) {
   flex: none;
   grid-template-columns: repeat(var(--nav-count), minmax(0, 1fr));
   gap: var(--nav-gap);
-  margin: 12px var(--page-inset) max(12px, env(safe-area-inset-bottom));
+  margin: 0 var(--page-inset) max(12px, env(safe-area-inset-bottom));
   padding: var(--nav-padding);
   border: 1px solid white;
   border-radius: 26px;
   background: #fcfcfa;
   box-shadow: 0 5px 14px #242d201a;
+}
+.bottom-nav::after {
+  position: absolute;
+  inset-inline: calc(-1 * var(--page-inset) - 1px);
+  bottom: calc(100% + 1px);
+  height: 24px;
+  background: linear-gradient(to bottom, transparent, var(--paper) 88%);
+  pointer-events: none;
+  content: '';
 }
 .bottom-nav::before {
   position: absolute;
@@ -623,7 +756,7 @@ function openAction(action, label, payload) {
   inset-inline-start: var(--nav-padding);
   width: calc((100% - 2 * var(--nav-padding) + var(--nav-gap)) / var(--nav-count) - var(--nav-gap));
   border-radius: 17px;
-  background: #e6efdc;
+  background: var(--theme-tint, #e6efdc);
   pointer-events: none;
   transform: translateX(calc(var(--nav-index) * (100% + var(--nav-gap))));
   transition: transform 280ms cubic-bezier(.22, .8, .25, 1);
@@ -631,7 +764,7 @@ function openAction(action, label, payload) {
 }
 .bottom-nav button { display: grid; place-items: center; gap: 2px; min-height: 48px; padding: 3px; border-radius: 17px; background: transparent; font-size: 12px; }
 .bottom-nav img { display: block; width: 21px; height: 21px; object-fit: contain; }
-.bottom-nav button[aria-current] { color: #4b7335; font-weight: 800; }
+.bottom-nav button[aria-current] { color: var(--theme-active, #4b7335); font-weight: 800; }
 
 @media (prefers-reduced-motion: reduce) {
   .bottom-nav::before,
@@ -644,10 +777,10 @@ function openAction(action, label, payload) {
 .toast-enter-active, .toast-leave-active { transition: opacity .18s, transform .18s; }
 .toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(6px); }
 @media (prefers-reduced-motion: reduce) { .toast-enter-active, .toast-leave-active { transition: none; } }
-.notice-area .notice { min-height: 44px; overflow-wrap: anywhere; padding: 8px 14px; border-radius: 999px; color: white; background: #354632; box-shadow: 0 4px 12px #26392230; font-size: 13px; }
+.notice-area .notice { min-height: 44px; overflow-wrap: anywhere; padding: 8px 14px; border-radius: 999px; color: white; background: var(--theme-ink, #354632); box-shadow: 0 4px 12px #26392230; font-size: 13px; }
 .notice span { margin-left: 6px; }
 
-.buddy :deep(.editor) { width: min(340px, calc(100vw - 32px)); max-height: calc(100svh - 32px); padding: 20px; border: 1px solid #dbe4d6; border-radius: 20px; color: var(--ink); background: var(--paper); box-shadow: 0 12px 40px #22391e2b; }
+.buddy :deep(.editor) { width: min(340px, calc(100vw - 32px)); max-height: calc(100svh - 32px); padding: 20px; border: 1px solid var(--theme-line, #dbe4d6); border-radius: 20px; color: var(--ink); background: var(--paper); box-shadow: 0 12px 40px #22391e2b; }
 .buddy :deep(.editor::backdrop) { background: #202b1d61; }
 .buddy :deep(.editor h2) { margin: 0; color: var(--ink); font: inherit; font-size: 19px; font-weight: 800; }
 

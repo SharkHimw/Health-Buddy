@@ -172,7 +172,9 @@ defineExpose({ selectPlan })
         </div>
       </article>
       <article class="plan-card summary-card" aria-label="今日运动，第 2 张，共 2 张">
-        <h2><img :src="sportIcon" alt="" draggable="false" />今日运动</h2>
+        <h2><img :src="sportIcon" alt="" draggable="false" />今日运动
+          
+        </h2>
         <div class="diet-summary">
           <dl class="diet-item">
             <dt>已记录时长</dt>
@@ -200,8 +202,8 @@ defineExpose({ selectPlan })
 
 <style scoped>
 .plans {
-  --folder-surface: #f2f5ed;
-  --folder-border: #dbe4d6;
+  --folder-surface: var(--theme-wash, #f2f5ed);
+  --folder-border: var(--theme-line, #dbe4d6);
   --tab-overlap: 18px;
   --tab-seam: 3px;
   padding: 4px var(--page-inset) 0;
@@ -229,14 +231,14 @@ defineExpose({ selectPlan })
 .plan-toolbar button {
   min-height: 34px;
   padding: 5px 9px;
-  color: #45583e;
+  color: var(--theme-text, #45583e);
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .plan-tabs button {
-  --tab-surface: #e1e9dd;
+  --tab-surface: var(--theme-tint, #e1e9dd);
   --tab-shoulder: 18px;
   position: relative;
   isolation: isolate;
@@ -311,12 +313,12 @@ defineExpose({ selectPlan })
   margin-bottom: calc(var(--tab-seam) + 6px);
   border: 1px solid var(--folder-border);
   border-radius: 999px;
-  background: #eaf1e4;
+  background: var(--theme-wash, #eaf1e4);
 }
-.plan-card { padding: 8px 16px 11px; border: 1px solid var(--folder-border); border-radius: 15px; background: linear-gradient(110deg, var(--folder-surface), #eaf0e5); box-shadow: 0 5px 12px #27382412; }
+.plan-card { padding: 8px 16px 11px; border: 1px solid var(--folder-border); border-radius: 15px; background: linear-gradient(110deg, var(--folder-surface), var(--theme-tint, #eaf0e5)); box-shadow: 0 5px 12px #27382412; }
 .folder-card {
   border-start-start-radius: 0;
-  background: linear-gradient(180deg, var(--folder-surface) 3px, #eaf0e5);
+  background: linear-gradient(180deg, var(--folder-surface) 3px, var(--theme-tint, #eaf0e5));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -329,8 +331,8 @@ defineExpose({ selectPlan })
 .plan-heading .edit-plan { width: 36px; height: 36px; color: var(--muted); }
 .edit-plan img { display: block; width: 15px; height: 15px; }
 .plan-heading strong { flex: none; margin-left: auto; color: var(--deep-leaf); font-variant-numeric: tabular-nums; }
-.plan-card progress { display: block; appearance: none; width: 100%; height: 7px; margin: 0 0 6px; overflow: hidden; border: 0; border-radius: 99px; background: #d7e0d2; }
-.plan-card progress::-webkit-progress-bar { background: #d7e0d2; }
+.plan-card progress { display: block; appearance: none; width: 100%; height: 7px; margin: 0 0 6px; overflow: hidden; border: 0; border-radius: 99px; background: var(--theme-track, #d7e0d2); }
+.plan-card progress::-webkit-progress-bar { background: var(--theme-track, #d7e0d2); }
 .plan-card progress::-webkit-progress-value { border-radius: 99px; background: var(--leaf); }
 .plan-card progress::-moz-progress-bar { border-radius: 99px; background: var(--leaf); }
 .plan-card p { color: var(--muted); font-size: 12px; }
@@ -338,7 +340,7 @@ defineExpose({ selectPlan })
   flex: none;
   padding: 3px 7px;
   border-radius: 8px;
-  background: #e1ebd9;
+  background: var(--theme-soft, #e1ebd9);
   color: var(--deep-leaf);
   font-size: 11px;
   white-space: nowrap;
@@ -373,7 +375,7 @@ defineExpose({ selectPlan })
   gap: 6px;
   margin: 0;
   padding-bottom: 8px;
-  border-bottom: 1px solid #d5e0ce;
+  border-bottom: 1px solid var(--theme-line, #d5e0ce);
   color: var(--ink);
   font: inherit;
   font-size: 16px;
@@ -387,9 +389,10 @@ defineExpose({ selectPlan })
   margin: 0 13px 0 auto;
   border-radius: 50%;
   background: var(--deep-leaf);
-  box-shadow: 13px 0 #b6c8ae;
+  box-shadow: 13px 0 var(--theme-outline, #b6c8ae);
 }
-.summary-card:last-child h2::after { margin-right: 0; box-shadow: -13px 0 #b6c8ae; }
+.summary-card:last-child h2::after { margin-right: 0; box-shadow: -13px 0 var(--theme-outline, #b6c8ae); }
+.smart-link { background: transparent; color: var(--deep-leaf); font-size: 13px; font-weight: 750; margin: -10px 0; min-height: 40px; padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; }
 .workout-window { display: grid; align-content: start; gap: 3px; padding: 0; text-align: start; background: transparent; color: var(--muted); font-size: 12px; }
 .workout-window strong { color: var(--deep-leaf); font-size: clamp(14px, 4.5cqi, 19px); line-height: 1.15; font-variant-numeric: tabular-nums; }
 .diet-summary .active-workout { grid-column: 1 / -1; margin-top: 7px; color: var(--deep-leaf); font-weight: 700; overflow-wrap: anywhere; }
@@ -401,7 +404,7 @@ defineExpose({ selectPlan })
 
 .diet-item { margin: 0; }
 .next-meal {
-  border-inline-start: 1px solid #cddbc5;
+  border-inline-start: 1px solid var(--theme-line, #cddbc5);
   padding-inline-start: 12px;
 }
 .plan-load-error { margin: 10px 0; color: var(--muted); font-size: 12px; }
@@ -427,7 +430,7 @@ defineExpose({ selectPlan })
   padding: 4px 11px;
   border-radius: 10px;
   color: var(--deep-leaf);
-  background: #dce8d5;
+  background: var(--theme-soft, #dce8d5);
   font-size: 12px;
   font-weight: 750;
 }

@@ -4,7 +4,7 @@ Spring Boot 4.0.9 / Java 22 / Maven Wrapper 3.9.6。端口 `8081`。用户账号
 
 ## 运行
 
-在此目录执行：
+首次运行请先按[数据库迁移指南](../docs/database.md)准备空库或恢复备份。Spring Boot 启动时执行 [Flyway 脚本](src/main/resources/db/migration)。在此目录执行以下命令。
 
 ```powershell
 .\mvnw.cmd spring-boot:run
@@ -16,15 +16,24 @@ IDEA 打开此目录中的 `pom.xml`，SDK 设置为 JDK 22，重新加载 Maven
 
 如果端口 8081 被之前的 springboot_vue 示例占用，请先停止那个示例。
 
+## 伙伴手机电量
+
+V6 新增 `chat_battery_days`。每个账号按北京时间自然日独立计费，零点自动使用新的一行，不依赖客户端时钟或定时任务。
+
+- 登录后 `GET /api/chat/battery` 读取主电量、备用电量、今日已获奖励、本周达标天数和距下次重置的秒数。`POST /api/chat/battery/recharge` 只转入能装下的备用电量，沿用登录和 CSRF 校验。
+- 每日基础电量 100%。聊天、追问 4%，AI 修改草稿 5%，分析运动 8%，生成或重新生成计划 12%。聊天入口按后端校验后的结果结算。普通统计预览、空记录分析、手动编辑和保存不计费。模型失败不扣电。每账号每天同一时刻只允许一个 AI 请求，90 秒后可回收失效请求。
+- 在当天保存运动时，按记录结束日匹配单日和周计划的步行、跑步、运动任务，只统计计划创建后开始的记录。至少一项且全部达标时发 5%，周一至周日的第 5 个达标日另发 15%。奖励按天只结算一次，不因删除、重新提交或打开聊天重复发放。历史补录、累计阶段目标、普通打卡不参与。未充入的电量也会在零点清空。
+- 额度仅适用于宠物聊天及其 AI 工具，饮食拍照识别保持原逻辑。
+
 ## 数据库与登录
 
-在领养和运动饮食表就绪后执行 `database/upgrade_pet_health.sql`。小鹅健康按宠物、账号和北京时间日期记录在 `pet_health_days`，换日后首次读取时结算。当天的照料和计划快照与当天起始状态分开存放。过去的生病日期会保留，成长汇总按运动开始日排除此类记录。更改当天记录会重新计算当天分数，历史健康结算不回滚。
+V4 创建宠物健康表。小鹅健康按宠物、账号和北京时间日期记录在 `pet_health_days`，换日后首次读取时结算。当天的照料和计划快照与当天起始状态分开存放。过去的生病日期会保留，成长汇总按运动开始日排除此类记录。更改当天记录会重新计算当天分数，历史健康结算不回滚。
 
 登录后 `GET /api/pet-health` 读取状态。通过 `POST /api/pet-health` 提交睡眠反馈、已生效的手动餐次和睡眠时段、跳过或撤销、摸头和喂食。客户端不能直接设置真实健康值。可在测试环境设置 `HB_HEALTH_DB_TEST=true` 运行 MySQL 集成测试，每项测试使用独立事务并回滚。
 
-使用已有的 `health_buddy.users` 表，不在启动时重建表。JDBC 连接默认指向 `127.0.0.1:3306/health_buddy`，用户 `root`。本机密码在 `config/application-local.properties` 中，文件不提交。其他机器可复制 `config/application-local.properties.example` 并修改，或设置环境变量 `DB_URL`、`DB_USERNAME`、`DB_PASSWORD`。
+JDBC 连接默认指向 `127.0.0.1:3306/health_buddy`，用户 `root`。本机密码在 `config/application-local.properties` 中，文件不提交。其他机器可复制 `config/application-local.properties.example` 并修改，或设置环境变量 `DB_URL`、`DB_USERNAME`、`DB_PASSWORD`。
 
-四页引导升级使用 `database/upgrade_onboarding.sql`，本机已执行：username 扩为 254，新增数据字典中的 pet_species/user_pets，初始化三种首批可领养宠物。不覆盖现有用户和宠物配置。新环境先建 users，再执行升级。
+V1 创建用户表，V2 支持 254 字符的用户名并创建 `pet_species`、`user_pets`，初始化三种可领养宠物。
 
 | 方法 | 地址 | 用途 |
 | --- | --- | --- |
@@ -53,14 +62,19 @@ IDEA 打开此目录中的 `pom.xml`，SDK 设置为 JDK 22，重新加载 Maven
 
 ## 健康记录与任务计划
 
-已有 users 表后执行 `database/upgrade_health_records.sql`，建立 `exercise_records`、`diet_records` 和 `task_plans`。表关联用户账号，读写均从服务端会话确定 `user_id`。删除后保留记录编号，重复提交旧请求不会把已删数据写回来。
+V3 建立 `exercise_records`、`diet_records` 和 `task_plans`。表关联用户账号，读写均从服务端会话确定 `user_id`。删除后保留记录编号，重复提交旧请求不会把已删数据写回来。
 
 | 方法 | 地址 | 用途 |
 | --- | --- | --- |
 | GET / POST | `/api/workouts` | 读取或保存已结束的跑步、步行 |
 | GET / POST | `/api/meals` | 读取或保存已确认的饮食及食物、热量估算、识别来源 |
+| POST | `/api/meals/recognize` | 登录后上传单张餐食照片获取预览，不写入数据库 |
 | GET / POST / PUT | `/api/plans` | 列出、新增或更新单日任务、周计划、阶段目标 |
 | DELETE | `/api/workouts?id=…`、`/api/meals?id=…`、`/api/plans?id=…` | 删除相应记录或计划 |
+
+识别接口使用会话和 CSRF 凭证，以 `multipart/form-data` 提交 `file` 和 `sharePhoto=true`。前端将照片缩放到长边不超过 1440 像素，后端接受不超过 3 MB、每边不超过 2048 像素的 JPEG 或 PNG，重新编码后通过 DeepSeek 图像接口发送。使用聊天共用的后端 `DEEPSEEK_API_KEY`，视觉模型固定为 `deepseek-flash`，无需额外建表。请勿将密钥放在前端或提交到 Git。
+
+返回的 `status` 为 `food`、`not_food` 或 `uncertain`。只有 `food` 返回食物明细 `items[{name, portion, calories}]`。总千卡 `estimatedCalories` 仅在所有项都有估算时求和。用户确认后仍使用原有的 `POST /api/meals` 保存名称、份量、总千卡及用餐信息。
 
 周计划由所选周的周一起算，保存一个计划内各项安排的顺序、星期、目标与用餐时段。前端按本机日期筛出当天任务。更新计划携带已有的 `revision`，与服务器版本冲突时请重新打开计划。浏览器的旧计划使用 `POST /api/plans?importing=true` 导入，标记用于兼容旧版没有用餐时段的计划格式。
 
@@ -93,6 +107,8 @@ IDEA 打开此目录中的 `pom.xml`，SDK 设置为 JDK 22，重新加载 Maven
 
 ### GET /api/workouts
 
+V3 补充可空的 `route_json` 列。保存运动时可选传 `route`，包含 `online` 和 `points`。每个点有 `lat`、`lng` 和 `newSegment`，首点和恢复后的首点标记为新段。列表只返回 `hasRoute` 标识。登录后可用 `GET /api/workouts/route?id=…` 单独读取当前账号的路线。没有路线、记录已删除或不属于该账号均返回 404。删除记录时同时清空坐标。
+
 需要登录。只返回当前用户的运动记录，按开始时间倒序排列，没有记录时 `data` 为 `[]`。可通过 `@RequestParam` 筛选类型：
 
 ```text
@@ -102,7 +118,7 @@ GET /api/workouts?type=walk
 
 ## 集市与模拟订单
 
-已有用户表后执行 `database/upgrade_shop.sql`，创建商品、购物车、订单、订单明细与健康币账户共五张表。脚本初始化运动水壶，每个账号首次读取集市时获得 128 枚演示健康币。
+V5 创建商品、购物车、订单、订单明细与健康币账户共五张表。脚本初始化运动水壶，每个账号首次读取集市时获得 128 枚演示健康币。
 
 | 请求 | 用途 |
 | --- | --- |
@@ -119,10 +135,21 @@ GET /api/workouts?type=walk
 
 在启动后端的环境中设置 `DEEPSEEK_API_KEY`，或在本机的 `config/application-local.properties` 中填写 `app.ai.deepseek.api-key`，重启后端即可从记录页的「聊一聊」发送消息。默认模型为 `deepseek-flash`，可以通过 `DEEPSEEK_MODEL` 指定其他 DeepSeek 模型。 [DeepSeek API 文档](https://api-docs.deepseek.com/api/create-chat-completion/)
 
-`POST /api/chat` 需要登录和 CSRF 凭证，请求体是按时间顺序排列的消息数组，例如 `[{"role":"user","content":"帮我想一个课间活动"}]`。后端接受最近六轮对话及本次提问，返回统一结构中的 `data` 字符串。DeepSeek 按健康话题规则简短回复，对话历史留在页面内存中。
+聊天接口均需登录和 CSRF 凭证。聊天页面通过 `POST /api/chat/turn` 提交最近六轮及本次消息 `messages`、本地日期 `today`、可选的当前草稿 `draft`、需求摘要 `brief`、宠物喂食加成 `feedingBonus` 和本轮运动摘要授权 `shareWorkouts`。只有明确勾选时才附上近 14 天运动统计。使用统计摘要的对话轮次不进入后续聊天历史。手动编辑带回的草稿也将随下一轮发送给 DeepSeek。
 
-- `POST /api/chat/analysis` 在用户同意后，汇总当前账号最近 7、14 或 30 天的运动次数、时长和已测里程，再将摘要交给 DeepSeek。
-- `POST /api/chat/plan` 根据用户选定的周期和可用时间生成周计划或阶段目标草稿。勾选参考运动记录时才使用最近 14 天的运动摘要。草稿填入原有的「创建大计划」表单，由用户编辑并保存。
+返回的 `data.topic` 可以是 `health`、`unrelated`、`ask`、`draft`、`edit` 或 `review`。后端把局部改动合并进当前草稿，计算实际日期，校验目标、星期和用餐时段，返回完整的无主键草稿。此接口不写入正式计划。每个账号在当前浏览器保留一份未完成的计划、需求摘要、待回答的问题及最近八次修改。取消或成功保存后清理本地草稿。
+
+用户核对最新卡片后，点击「确认创建」、在完整表单中提交或紧接卡片明确要求保存，页面才通过现有 `POST /api/plans` 创建。失败后可以使用同一编号重试。跨日需重新核对原日期，已过期的草稿需调整后再提交。已保存的计划仍通过「管理计划」修改。
+
+旧版 `POST /api/chat` 仍可使用，请求体是按时间顺序排列的消息数组，例如 `[{"role":"user","content":"还想吃点东西吗？"}]`。页面在内存中保留最近六轮普通对话，发送时连同本次提问交给后端，响应的 `data` 是字符串。问候、身份和状态问题都会调用 DeepSeek。
+
+每轮普通对话都会把上述消息和宠物当前的游戏状态发给 DeepSeek。后端读取当前账号的宠物档案，提供物种、心情、饱食度、成长点、等级、阶段、进度及升级所需点数。小鹅还会按宠物面板的逻辑更新健康值、今日变化、健康状态和成长暂停状态。猫和兔没有小鹅的健康值，前端通过可选查询参数 `feedingBonus` 传入当天本机的饱食度加成（整数 0–100），只用于生成本轮回复。开发预览不会改变实际数值。
+
+宠物状态不包含账号资料、运动明细、睡眠、用餐记录或日程。模型用 `{{petName}}` 指代宠物名，后端在展示前替换。用户主动写在消息中的内容会随对话发送。
+
+- 在聊天框询问“你能帮我分析我的运动数据吗？”时，前端调用 `POST /api/chat/summary`，只提交 `{"days":14}`。支持最近 7、14 或 30 天，默认 14 天。后端按当前账号统计步行和跑步，计算单次平均时长，并与此前等长时段比较。该轮提问和统计结果不进入普通聊天历史。
+- `POST /api/chat/analysis` 需要 `shareWorkouts: true`。后端重新统计所选时段的运动次数、时长和已测里程。用户从统计卡片确认时，将本次问题 `question` 和摘要交给 DeepSeek。手动点击“分析运动”只分享摘要。没有记录时直接提示，不调用模型。
+- `POST /api/chat/plan` 根据用户选定的周期和可用时间生成周计划或阶段目标草稿。勾选参考运动记录时才使用最近 14 天的运动摘要。草稿进入同一张聊天卡片，也可在「创建大计划」表单里手动编辑。
 
 ## 代码
 

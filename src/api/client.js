@@ -1,3 +1,5 @@
+import { apiUrl } from './endpoint.js'
+
 export class ApiError extends Error {
   constructor(message, status = 0, code = status) {
     super(message)
@@ -14,11 +16,14 @@ export function createApiClient({ fetchImpl = globalThis.fetch, timeoutMs = 8000
   }
 
   async function send(path, options = {}) {
-    const { timeoutMs: requestTimeout = timeoutMs, ...fetchOptions } = options
+    const { timeoutMs: requestTimeout = timeoutMs, signal, ...fetchOptions } = options
     const controller = new AbortController()
+    const cancel = () => controller.abort()
+    if (signal?.aborted) cancel()
+    else signal?.addEventListener('abort', cancel, { once: true })
     const timer = setTimeout(() => controller.abort(), requestTimeout)
     try {
-      const response = await fetchImpl(path, { ...fetchOptions, credentials: 'include', signal: controller.signal })
+      const response = await fetchImpl(apiUrl(path), { ...fetchOptions, credentials: 'include', signal: controller.signal })
       let body
       try {
         body = await response.json()
@@ -30,11 +35,13 @@ export function createApiClient({ fetchImpl = globalThis.fetch, timeoutMs = 8000
       }
       return body.data
     } catch (error) {
+      if (signal?.aborted) throw new ApiError('本次请求已取消')
       if (controller.signal.aborted) throw new ApiError('连接后端超时，请稍后重试')
       if (error instanceof TypeError) throw new ApiError('无法连接后端，请确认后端已启动后重试')
       throw error
     } finally {
       clearTimeout(timer)
+      signal?.removeEventListener('abort', cancel)
     }
   }
 

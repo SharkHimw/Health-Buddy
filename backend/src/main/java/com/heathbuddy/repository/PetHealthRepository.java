@@ -7,6 +7,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.time.*;
 import java.util.Optional;
+import java.util.List;
 import static com.heathbuddy.model.PetGrowth.ZONE;
 
 @Repository
@@ -25,6 +26,16 @@ public class PetHealthRepository {
                 SELECT p.id FROM user_pets p JOIN pet_species s ON s.id=p.species_id
                 WHERE p.user_id=? AND p.state IN ('ACTIVE','AWAY') AND s.code='GOOSE' FOR UPDATE OF p
                 """, (rs, i) -> rs.getString(1), user).stream().findFirst().orElse(null);
+    }
+
+    public List<StatusDay> history(String user) {
+        return jdbc.query("""
+                SELECT h.care_day, h.status FROM pet_health_days h
+                JOIN user_pets p ON p.id=h.pet_id AND p.user_id=h.user_id
+                JOIN pet_species s ON s.id=p.species_id
+                WHERE h.user_id=? AND p.state IN ('ACTIVE','AWAY') AND s.code='GOOSE'
+                ORDER BY h.care_day
+                """, (rs, row) -> new StatusDay(rs.getString(1), rs.getString(2)), user);
     }
 
     public Optional<Day> latest(String pet) {

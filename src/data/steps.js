@@ -1,5 +1,6 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { shiftDay } from './healthLog.js'
+import { requestMotionAccess, watchMotion } from './phoneSensors.js'
 
 export const stepCounterKey = Symbol('stepCounter')
 
@@ -45,6 +46,7 @@ export function useStepCounter(userId, today) {
   const history = computed(() => dates.value.map(day => ({ day, count: counts.value[day] })))
   const enabled = computed(() => state.value === 'listening' || state.value === 'waiting')
   let detector = createStepDetector()
+  let stopMotion
   let timeout
   let disposed = false
 
@@ -70,12 +72,8 @@ export function useStepCounter(userId, today) {
     }
   }
 
-  function handleMotion(event) {
-    if (document.hidden) return
-    const vector = [event.accelerationIncludingGravity, event.acceleration].find(sample =>
-      sample && [sample.x, sample.y, sample.z].every(Number.isFinite))
-    if (!vector) return
-    const steps = detector(Math.hypot(vector.x, vector.y, vector.z), event.timeStamp)
+  function handleMotion(magnitude, time) {
+    const steps = detector(magnitude, time)
     if (state.value !== 'listening' || steps) {
       clearTimeout(timeout)
       state.value = 'listening'
@@ -86,7 +84,8 @@ export function useStepCounter(userId, today) {
 
   function detach() {
     clearTimeout(timeout)
-    window.removeEventListener('devicemotion', handleMotion)
+    stopMotion?.()
+    stopMotion = null
     detector = createStepDetector()
   }
 
@@ -94,7 +93,7 @@ export function useStepCounter(userId, today) {
     detach()
     state.value = 'waiting'
     if (document.hidden) return
-    window.addEventListener('devicemotion', handleMotion)
+    stopMotion = watchMotion(handleMotion)
     timeout = setTimeout(() => {
       stop()
       issue.value = '未收到运动数据，请在支持运动传感器的手机上允许访问后重试。'
@@ -103,18 +102,13 @@ export function useStepCounter(userId, today) {
 
   async function start() {
     issue.value = ''
-    if (!window.isSecureContext || !window.DeviceMotionEvent) {
-      issue.value = '请用支持运动传感器的手机浏览器，通过 HTTPS 打开。'
-      return
-    }
     state.value = 'requesting'
     try {
-      const motion = window.DeviceMotionEvent
-      if (motion.requestPermission && await motion.requestPermission() !== 'granted') throw new Error()
+      if (!await requestMotionAccess()) throw new Error()
       if (!disposed) listen()
     } catch {
       state.value = 'off'
-      issue.value = '未获得运动权限，请允许浏览器访问运动传感器后重试。'
+      issue.value = '无法读取运动数据，请检查手机的运动权限或使用支持运动传感器的安全页面。'
     }
   }
 

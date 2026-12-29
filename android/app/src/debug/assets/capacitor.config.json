@@ -1,0 +1,9 @@
+{
+  "appId": "com.sharkhimw.healthbuddy",
+  "appName": "健康伙伴",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "hostname": "localhost:4173"
+  }
+}

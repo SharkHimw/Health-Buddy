@@ -28,7 +28,7 @@ function forwardAction(action, label) {
 
 <template>
   <div class="my-page">
-    <header class="my-header">
+    <header class="my-header page-title-bar plain-title">
       <h1>我的</h1>
     </header>
 
@@ -47,16 +47,14 @@ function forwardAction(action, label) {
 </template>
 
 <style scoped>
-.health-preview { min-height: 48px; border-radius: 14px; font-weight: 700; color: var(--deep-leaf); background: #e8efe3; }
+.health-preview { min-height: 48px; border-radius: 14px; font-weight: 700; color: var(--deep-leaf); background: var(--theme-tint, #e8efe3); }
 .my-page {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding-top: 22px;
 }
 
-.my-header { margin: 0 calc(var(--page-inset) + 4px) 6px; }
 .my-header h1 {
   margin: 0;
   color: var(--ink);

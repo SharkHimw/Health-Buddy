@@ -3,6 +3,7 @@ package com.heathbuddy.service;
 import com.heathbuddy.model.PetGrowth;
 import com.heathbuddy.model.PetHealth;
 import com.heathbuddy.model.WorkoutRequest;
+import com.heathbuddy.model.WorkoutRoute;
 import com.heathbuddy.model.MealRecord;
 import com.heathbuddy.model.TaskPlan;
 import com.heathbuddy.repository.*;
@@ -28,6 +29,26 @@ class PetHealthDatabaseTests {
     @Autowired PlanRepository plans;
     @Autowired MealRepository meals;
 
+    @Test void routesBelongToOneAccountAndAreClearedOnRemoval() {
+        String user = users.insert(UUID.randomUUID().toString(), "test-only", "测试").id();
+        String other = users.insert(UUID.randomUUID().toString(), "test-only", "测试").id();
+        assertTrue(pets.adopt(user, "GOOSE", "团团"));
+        var now = Instant.now();
+        var route = new WorkoutRoute(false, List.of(new WorkoutRoute.Point(30d, 110d, true),
+                new WorkoutRoute.Point(30.001, 110d, false), new WorkoutRoute.Point(30.003, 110d, true)));
+        for (String type : List.of("walk", "run")) {
+            var request = new WorkoutRequest(type, type, now, now, 120d, .11, null, 130d, route);
+            assertTrue(workouts.save(user, request).hasRoute());
+            assertTrue(workouts.save(user, request).hasRoute());
+            assertEquals(1, workouts.list(user, type).size());
+            assertTrue(workouts.list(user, type).getFirst().hasRoute());
+            assertEquals(route, workouts.route(user, type));
+            assertThrows(com.heathbuddy.common.ApiException.class, () -> workouts.route(other, type));
+            workouts.remove(user, type);
+            assertThrows(com.heathbuddy.common.ApiException.class, () -> workouts.route(user, type));
+        }
+    }
+
     @Test void sickActivityRemainsInHistoryAndCannotEarnGrowthAfterRecalculation() {
         String user = users.insert(UUID.randomUUID().toString(), "test-only", "测试").id();
         assertTrue(pets.adopt(user,"GOOSE","团团"));
@@ -42,6 +63,13 @@ class PetHealthDatabaseTests {
         var report = health.update(user,new PetHealthService.Action("sleep","good",null,null,null));
         assertEquals("sick", report.status());
         assertEquals("good",health.update(user,null).sleep());
+        var history = health.history(user);
+        assertEquals(2, history.size());
+        assertEquals(yesterday.toString(), history.getFirst().date());
+        assertEquals(new PetHealth.StatusDay(date.toString(), "sick"), history.getLast());
+        String other = users.insert(UUID.randomUUID().toString(), "test-only", "测试").id();
+        assertTrue(pets.adopt(other, "GOOSE", "团团"));
+        assertTrue(health.history(other).isEmpty());
         Instant now = date.atStartOfDay().toInstant(PetGrowth.ZONE);
         var earlier = now.minusSeconds(86400);
         var before = workouts.save(user,new WorkoutRequest("earlier","walk",earlier,earlier,300d,null,null));

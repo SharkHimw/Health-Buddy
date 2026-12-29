@@ -22,7 +22,7 @@ defineProps({ name: { type: String, required: true } })
   aspect-ratio: 1;
   flex: none;
   border-radius: 13px;
-  background: #e9efe0;
+  background: var(--theme-tint, #e9efe0);
 }
 .product-thumb img { width: 46%; height: auto; opacity: .7; }
 .bottle {

@@ -4,6 +4,7 @@ import WelcomeArt from './components/WelcomeArt.vue'
 import GuideProgress from './components/GuideProgress.vue'
 import PetAdoption from './components/PetAdoption.vue'
 import { authKey } from '../../data/auth.js'
+import { androidDebug } from '../../api/endpoint.js'
 import { normalizeAccount, validRegistrationAccount } from '../../data/pets.js'
 
 const auth = inject(authKey)
@@ -16,7 +17,7 @@ const mode = ref(returning ? 'login' : 'register')
 const registering = computed(() => mode.value === 'register')
 const fields = reactive({ username: '', nickname: '', password: '' })
 const busy = ref(false)
-const developmentEntry = import.meta.env.DEV
+const developmentEntry = import.meta.env.DEV || androidDebug
 const developmentBusy = ref(false)
 const error = ref('')
 const errorBox = ref(null)
@@ -148,7 +149,25 @@ async function developmentLogin() {
 <style src="./onboarding.css"></style>
 <style scoped>
 .guide-step-0 { background: #f1f4eb; }.guide-step-1 { background: #f0f4f0; }
-.guide-header { display: flex; align-items: center; gap: 8px; min-height: 35px; }
+.guide-header {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 35px;
+  margin-inline: -30px;
+  padding: 4px 30px;
+  background: #f7f7f3;
+}
+.guide-header::before {
+  position: absolute;
+  inset: auto 0 100%;
+  height: env(safe-area-inset-top);
+  background: inherit;
+  content: '';
+}
 .guide-brand { color: #526348; font-size: 15px; font-weight: 700; letter-spacing: -.3px; }
 .brand-leaf, .guide-back { display: grid; place-items: center; width: 26px; height: 32px; flex: none; }
 .brand-leaf svg { width: 26px; height: 26px; fill: #d5e2c7; stroke: #69834f; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }

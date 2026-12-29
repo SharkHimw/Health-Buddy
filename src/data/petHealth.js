@@ -86,5 +86,6 @@ export function createPetHealth(request, log, schedule, pet) {
     try { return await sync({ kind, value, id }) }
     finally { busy.value = false }
   }
-  return { state, error, busy, preview, report, act, refresh }
+  const history = () => request('/api/pet-health/history')
+  return { state, error, busy, preview, report, act, refresh, history }
 }

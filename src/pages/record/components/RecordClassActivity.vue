@@ -1,9 +1,9 @@
 <script setup>
 import partyIcon from '../../../assets/party.svg'
-import { campusCircle } from '../../../data/campusCircle.js'
+import { useCircles } from '../../../data/campusCircle.js'
 
 const emit = defineEmits(['enter'])
-const { name: className, weeklyActivities, weeklyTarget, myActivities } = campusCircle
+const { current, goal, unread, error, state } = useCircles()
 </script>
 
 <template>
@@ -13,21 +13,24 @@ const { name: className, weeklyActivities, weeklyTarget, myActivities } = campus
         <img :src="partyIcon" alt="" />
       </span>
       <div class="class-identity">
-        <h3 id="class-activity-title">班级运动</h3>
-        <p>{{ className }}</p>
+        <h3 id="class-activity-title">伙伴运动</h3>
+        <p>{{ current?.settings.name || (error ? '点此重新连接' : state ? '还没有加入圈子' : '正在同步…') }}</p>
       </div>
       <button type="button" class="campus-link" @click="emit('enter')">
-        进入校园圈
+        {{ unread ? '圈内有新消息' : '进入伙伴圈' }}
         <span aria-hidden="true"></span>
       </button>
     </header>
 
-    <div class="class-progress-label">
-      <span id="class-goal-label">本周有效运动</span>
-      <span><strong>{{ weeklyActivities }}</strong> / {{ weeklyTarget }} 人次</span>
-    </div>
-    <progress :value="weeklyActivities" :max="weeklyTarget" aria-labelledby="class-goal-label" />
-    <p class="class-contribution">我已贡献 <strong>{{ myActivities }}</strong> 次</p>
+    <template v-if="goal">
+      <div class="class-progress-label">
+        <span id="class-goal-label">本周运动接力</span>
+        <span><strong>{{ goal.value }}</strong> / {{ goal.goal }} {{ goal.unit }}</span>
+      </div>
+      <progress :value="Math.min(goal.value, goal.goal)" :max="goal.goal" aria-labelledby="class-goal-label" />
+      <p class="class-contribution">我已贡献 {{ goal.mine }} {{ goal.unit === '人次' ? '次' : '公里' }} · {{ current.today ? '今天已打卡' : '每天满 5 分钟记 1 次' }}</p>
+    </template>
+    <p v-else-if="state && !error" class="class-contribution">和家人、同学或好友一起完成每周挑战</p>
   </section>
 </template>
 
@@ -46,20 +49,20 @@ const { name: className, weeklyActivities, weeklyTarget, myActivities } = campus
   aspect-ratio: 1;
   place-items: center;
   border-radius: 50%;
-  background: #dbe7d3;
+  background: var(--theme-soft, #dbe7d3);
 }
 
 .class-avatar img { width: 61%; height: auto; }
 .class-identity { min-width: 0; }
 .class-identity h3 { margin: 0; color: var(--ink); font-size: 17px; font-weight: 850; line-height: 1.25; }
-.class-identity p { margin-top: 2px; color: var(--muted); font-size: 13px; }
+.class-identity p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top: 2px; color: var(--muted); font-size: 13px; }
 
 .campus-link {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 48px;
   margin-inline-start: auto;
   padding: 4px 3px;
   border-radius: 5px;
@@ -102,10 +105,10 @@ progress {
   overflow: hidden;
   border: 0;
   border-radius: 99px;
-  background: #d5ded0;
+  background: var(--theme-track, #d5ded0);
 }
 
-progress::-webkit-progress-bar { background: #d5ded0; }
+progress::-webkit-progress-bar { background: var(--theme-track, #d5ded0); }
 progress::-webkit-progress-value { border-radius: 99px; background: var(--record-green); }
 progress::-moz-progress-bar { border-radius: 99px; background: var(--record-green); }
 

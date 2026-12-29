@@ -1,5 +1,4 @@
 <script setup>
-import { ref } from 'vue'
 import calendarIcon from '../../assets/calendar.svg'
 import foodIcon from '../../assets/food.svg'
 import sportIcon from '../../assets/sport.svg'
@@ -7,16 +6,14 @@ import AnchorMenu from '../../components/shared/AnchorMenu.vue'
 import RecordStats from './components/RecordStats.vue'
 import RecordPlans from './components/RecordPlans.vue'
 import RecordActions from './components/RecordActions.vue'
-import PetChatSheet from './components/PetChatSheet.vue'
 
 defineProps({
   autoplay: Boolean,
+  diary: Object,
+  growthError: Boolean,
   petName: { type: String, required: true },
-  chatApi: { type: Object, required: true },
 })
-const emit = defineEmits(['action'])
-const chatSheet = ref(null)
-defineExpose({ openChat: () => chatSheet.value.show() })
+const emit = defineEmits(['action', 'retry-growth'])
 
 const historyOptions = [
   { value: 'all', label: '全部记录', icon: calendarIcon },
@@ -27,7 +24,7 @@ const historyOptions = [
 
 <template>
   <div class="record-page">
-    <header class="record-header">
+    <header class="record-header page-title-bar plain-title">
       <h1>记录</h1>
       <AnchorMenu label="历史记录" :icon="calendarIcon" :items="historyOptions" @select="filter => emit('action', 'history', '历史记录', filter)" />
     </header>
@@ -35,7 +32,10 @@ const historyOptions = [
     <div class="stats-paper">
       <RecordStats
         :autoplay="autoplay"
-        @campus="emit('action', 'campus-circle', '校园圈')"
+        :diary="diary"
+        :growth-error="growthError"
+        @retry-growth="emit('retry-growth')"
+        @campus="emit('action', 'campus-circle', '伙伴圈')"
         @steps="emit('action', 'step-history', '步数记录')"
         @meals="emit('action', 'history', '饮食记录', 'meal')"
         @growth="emit('action', 'growth', '成长进度')"
@@ -47,27 +47,17 @@ const historyOptions = [
         <slot name="pet-avatar" />
       </template>
     </RecordActions>
-    <PetChatSheet
-      ref="chatSheet"
-      :chat-api="chatApi"
-      @review-plan="draft => emit('action', 'review-ai-plan', '查看计划草稿', draft)"
-    />
   </div>
 </template>
 
 <style scoped>
 .record-page {
-  --record-card: #fcfcfa;
-  --record-tint: #e8efdf;
-  --record-green: #4d7436;
-  --record-border: #dce3d6;
-  --record-shadow: 0 4px 12px #29352613;
   display: flex;
   flex: 1;
   flex-direction: column;
   justify-content: space-between;
   gap: 21px;
-  padding: 22px var(--page-inset) 4px;
+  padding: 0 var(--page-inset) 4px;
 }
 
 .stats-paper {
@@ -100,7 +90,7 @@ const historyOptions = [
 .stats-paper::before { background: white; }
 .stats-paper::after {
   inset-block: 3px;
-  background: radial-gradient(ellipse at 26% 50%, #f1f4ed, var(--sage) 76%);
+  background: radial-gradient(ellipse at 26% 50%, var(--theme-wash, #f1f4ed), var(--sage) 76%);
 }
 
 .record-header {
@@ -108,7 +98,7 @@ const historyOptions = [
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: 0 4px 3px;
+  margin: 0 calc(-1 * var(--page-inset)) -5px;
 }
 
 .record-header h1 {

@@ -5,6 +5,23 @@ export const petChoices = [
   { code: 'RABBIT', label: '兔子', name: '糯糯', description: '小小一步，也值得开心', color: '#fffdf9' },
 ]
 
+export function createGoosePatReply() {
+  const replies = [
+    '嘎！接住我！', '鹅也会飞！', '嘎嘎，挠这儿！', '翅膀借你抱！',
+    '再摸一下嘛！', '嘿，痒痒！', '差点碰到云！', '这跳给几分？',
+    '啪叽，落地！', '摸摸满电啦！', '击个翅？', '鹅要抱抱！',
+  ]
+  let remaining = []
+  let last
+  return () => {
+    if (!remaining.length) remaining = replies
+    const choices = remaining.filter(line => line !== last)
+    last = choices[Math.floor(Math.random() * choices.length)]
+    remaining = remaining.filter(line => line !== last)
+    return last
+  }
+}
+
 export function normalizeAccount(value) {
   const account = value.trim().toLowerCase()
   return /^\+861[3-9]\d{9}$/.test(account) ? account.slice(3) : account

@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS exercise_records (
   started_at DATETIME(3) NOT NULL,
   recorded_at DATETIME(3) NOT NULL,
   duration_seconds INT UNSIGNED NOT NULL,
+  steps INT UNSIGNED NULL COMMENT '本次运动步数，未测量时为空',
+  route_json JSON NULL,
   distance_km DOUBLE NULL,
   estimated_calories DOUBLE NULL,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -19,6 +21,28 @@ CREATE TABLE IF NOT EXISTS exercise_records (
   CONSTRAINT fk_exercise_user FOREIGN KEY (user_id) REFERENCES users (id),
   CONSTRAINT ck_exercise_duration CHECK (duration_seconds > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='运动记录';
+
+-- 兼容已经建表的项目，保留以前没有步数的运动记录。
+SET @upgrade_steps = IF(
+  EXISTS(SELECT 1 FROM information_schema.columns
+         WHERE table_schema = DATABASE() AND table_name = 'exercise_records' AND column_name = 'steps'),
+  'SELECT 1',
+  'ALTER TABLE exercise_records ADD COLUMN steps INT UNSIGNED NULL COMMENT ''本次运动步数，未测量时为空'''
+);
+PREPARE add_steps FROM @upgrade_steps;
+EXECUTE add_steps;
+DEALLOCATE PREPARE add_steps;
+
+-- 未记录路线的旧数据保持 NULL，重复升级不会改动已保存的路线。
+SET @upgrade_route = IF(
+  EXISTS(SELECT 1 FROM information_schema.columns
+         WHERE table_schema = DATABASE() AND table_name = 'exercise_records' AND column_name = 'route_json'),
+  'SELECT 1',
+  'ALTER TABLE exercise_records ADD COLUMN route_json JSON NULL'
+);
+PREPARE add_route FROM @upgrade_route;
+EXECUTE add_route;
+DEALLOCATE PREPARE add_route;
 
 CREATE TABLE IF NOT EXISTS diet_records (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

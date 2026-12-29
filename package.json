@@ -8,12 +8,20 @@
     "test": "node --test",
     "backend": "node scripts/backend.mjs",
     "build": "vite build",
+    "android:sync": "npm run build && cap sync android",
+    "android:debug": "npm run android:sync && cd android && gradlew.bat :app:assembleDebug",
+    "android:run": "node scripts/android-run.mjs",
+    "android:phone": "node scripts/android-run.mjs --phone",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "leaflet": "^1.9.4",
     "vue": "^3.5.44"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@vitejs/plugin-vue": "^6.0.10",
     "vite": "^8.3.5"
   }

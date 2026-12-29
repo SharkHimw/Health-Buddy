@@ -65,7 +65,7 @@ const statuses = [
   list-style: none;
 }
 
-.statuses li + li { border-left: 1px solid #dce3d6; }
+.statuses li + li { border-left: 1px solid var(--theme-line, #dce3d6); }
 .statuses button {
   display: grid;
   place-items: center;

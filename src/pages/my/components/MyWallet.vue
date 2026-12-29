@@ -38,7 +38,7 @@ const emit = defineEmits(['action'])
   padding: 10px clamp(14px, 5cqi, 21px);
   border: 1px solid #fff;
   border-radius: 14px;
-  background: #e8efdf;
+  background: var(--theme-tint, #e8efdf);
   mask:
     radial-gradient(circle at left center, transparent 8px, #000 8.5px),
     radial-gradient(circle at right center, transparent 8px, #000 8.5px);
@@ -65,7 +65,7 @@ const emit = defineEmits(['action'])
   gap: 7px;
   min-height: 44px;
   padding: 3px 3px 3px clamp(8px, 3cqi, 15px);
-  border-left: 1px dashed #aebbab;
+  border-left: 1px dashed var(--theme-outline, #aebbab);
   background: transparent;
   font-size: 13px;
   font-weight: 800;

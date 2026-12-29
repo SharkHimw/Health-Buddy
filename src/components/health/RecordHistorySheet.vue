@@ -1,5 +1,5 @@
 <script setup>
-import { computed, inject, ref } from 'vue'
+import { computed, defineAsyncComponent, inject, ref, shallowRef, watch } from 'vue'
 import PetImage from '../shared/PetImage.vue'
 import { petAppearanceKey } from '../../data/pets.js'
 import { growthProgress } from '../../data/growth.js'
@@ -18,7 +18,13 @@ const sheet = ref(null)
 const mode = ref('history')
 const filter = ref('all')
 const selection = ref(null)
-const pending = ref(null)
+const pending = shallowRef(null)
+const WorkoutMap = defineAsyncComponent(() => import('../../pages/home/components/WorkoutMap.vue'))
+const route = shallowRef(null)
+const saveRoute = ref(true)
+const expanded = ref(false)
+const routeError = ref(false)
+const retry = ref(0)
 const deleting = ref(false)
 const busy = ref(false)
 const error = ref('')
@@ -29,6 +35,23 @@ const selected = computed(() => log.entries.value.find(entry =>
 const workout = computed(() => mode.value === 'summary'
   ? pending.value
   : selected.value?.kind === 'workout' ? selected.value : null)
+// 关闭详情或切换记录后，迟到的响应不能覆盖另一条路线。
+watch([() => workout.value?.id, () => workout.value?.route, () => workout.value?.hasRoute, retry],
+  async (_, __, onCleanup) => {
+    const entry = workout.value
+    expanded.value = false
+    routeError.value = false
+    route.value = entry?.route ?? null
+    if (!entry?.hasRoute || route.value) return
+    let active = true
+    onCleanup(() => { active = false })
+    try {
+      const data = await log.workoutRoute(entry.id)
+      if (active) route.value = data
+    } catch {
+      if (active) routeError.value = true
+    }
+  })
 const title = computed(() => {
   if (award.value) return evolved.value ? '成长纪念' : '运动已保存'
   if (mode.value === 'summary') return '运动结算'
@@ -48,6 +71,7 @@ function openHistory(initialFilter = 'all') {
 
 function openSummary(summary) {
   error.value = ''
+  saveRoute.value = Boolean(summary.route)
   mode.value = 'summary'
   selection.value = null
   deleting.value = false
@@ -74,7 +98,8 @@ async function saveWorkout() {
   busy.value = true
   error.value = ''
   try {
-    const saved = await log.saveWorkout(pending.value)
+    const { route: recordedRoute, ...summary } = pending.value
+    const saved = await log.saveWorkout(saveRoute.value && recordedRoute ? pending.value : summary)
     award.value = saved?.growth ?? null
     emit('settled', award.value)
     if (award.value) sheet.value.focusTitle()
@@ -113,11 +138,11 @@ defineExpose({ openHistory, openSummary })
     ref="sheet"
     :title="title"
     :dismissible="Boolean(award)"
-    :subtitle="!award && mode === 'summary' ? '确认本次运动后保存到历史记录' : ''"
+    :help="!award && mode === 'summary' ? 'finish' : ''"
     :can-go-back="Boolean(selected)"
     :busy="busy"
     @back="backToHistory"
-    @closed="award = null; pending = null; error = ''"
+    @closed="award = null; pending = null; selection = null; error = ''"
   >
     <section v-if="award && workout" class="receipt" role="status">
       <div v-if="evolved" class="evolution">
@@ -133,7 +158,6 @@ defineExpose({ openHistory, openSummary })
         <strong>+{{ award.activity + award.bonus }} 成长值</strong>
         <p>运动陪伴 +{{ award.activity }}　每日奖励 +{{ award.bonus }}</p>
         <p v-if="award.dayPoints >= 30">当天成长值已满，运动记录照常保存。</p>
-        <p v-else-if="!award.activity && !award.bonus">按当天累计时长结算，不足一分钟的部分会保留。</p>
       </template>
       <p>Lv.{{ award.level }} · {{ progress.stageLabel }} · 累计 {{ award.total }} 点</p>
     </section>
@@ -145,6 +169,25 @@ defineExpose({ openHistory, openSummary })
         </div>
         <img :src="sportIcon" alt="" />
       </section>
+      <section v-if="route" class="route-review" aria-label="运动路线">
+        <div class="route-heading">
+          <strong>{{ workout.label }}路线</strong>
+          <label v-if="mode === 'summary'">
+            <input v-model="saveRoute" type="checkbox" :disabled="busy" />保存路线到账号
+          </label>
+          <span v-else>{{ route.points.length === 1 ? '仅记录到一个位置' : '起点 → 终点' }}</span>
+        </div>
+        <div class="route-preview" :class="{ expanded }">
+          <WorkoutMap :key="workout.id ?? workout.startedAt" review :online="route.online" :route="route.points"
+            :expanded="expanded" @expand="expanded = !expanded" />
+        </div>
+        <p v-if="mode === 'summary' && !saveRoute" class="sheet-hint">只保存运动数据，本次路线不会上传。</p>
+      </section>
+      <p v-else-if="routeError" class="sheet-hint" role="alert">路线读取失败
+        <button type="button" class="sheet-button" @click="retry++">重试</button>
+      </p>
+      <p v-else-if="workout.hasRoute" class="sheet-hint" role="status">正在读取路线…</p>
+      <p v-else class="sheet-hint">{{ mode === 'summary' ? '本次运动未记录路线。' : '这条记录没有保存路线。' }}</p>
       <dl class="record-facts">
         <div>
           <dt>开始时间</dt>
@@ -152,7 +195,11 @@ defineExpose({ openHistory, openSummary })
         </div>
         <div>
           <dt>来源</dt>
-          <dd>浏览器计时</dd>
+          <dd>{{ workout.distanceKm == null ? '运动计时' : '运动计时与定位' }}</dd>
+        </div>
+        <div v-if="workout.steps != null">
+          <dt>本次步数</dt>
+          <dd>{{ formatNumber(workout.steps) }} 步</dd>
         </div>
         <div>
           <dt>运动里程</dt>
@@ -183,7 +230,9 @@ defineExpose({ openHistory, openSummary })
           <button type="button" class="sheet-row history-row" @click="selectEntry(entry)">
             <span class="sheet-row-icon"><img :src="entry.kind === 'workout' ? sportIcon : foodIcon" alt="" /></span>
             <span class="sheet-row-copy">
-              <strong>{{ entry.kind === 'workout' ? entry.label : entry.source === '演示识别' ? '旧演示餐' : '饮食确认' }}</strong>
+              <strong>{{ entry.kind === 'workout' ? entry.label : entry.source === '演示识别' ? '旧演示餐' : '饮食确认' }}
+                <span v-if="entry.kind === 'workout' && (entry.hasRoute || entry.route)" class="route-tag">有路线</span>
+              </strong>
               <small>{{ formatDateTime(new Date(entry.at)) }}</small>
             </span>
             <span class="sheet-row-end">{{ entry.kind === 'workout' ? formatDuration(entry.elapsedSeconds) : entry.items.length + ' 种食物' }}</span>
@@ -198,7 +247,7 @@ defineExpose({ openHistory, openSummary })
       </div>
     </template>
 
-    <p v-if="deleting" class="delete-note" role="status">删除后，相关统计和计划进度会更新。{{ selected?.kind === 'workout' ? '成长值和阶段也将重新计算。' : '' }}</p>
+    <p v-if="deleting" class="delete-note" role="status">{{ selected?.hasRoute || selected?.route ? '路线将一并删除。' : '' }}删除后，相关统计和计划进度会更新。{{ selected?.kind === 'workout' ? '成长值和阶段也将重新计算。' : '' }}</p>
     <p v-if="error" class="delete-note" role="alert">{{ error }}</p>
 
     <template v-if="mode === 'summary' || selected" #footer>
@@ -219,6 +268,20 @@ defineExpose({ openHistory, openSummary })
 </template>
 
 <style scoped>
+.route-tag { margin-left: 5px; color: var(--sheet-action); font-size: 11px; font-weight: 600; }
+.route-heading, .route-heading label { display: flex; align-items: center; gap: 5px; }
+.route-heading { margin: 9px 0 5px; justify-content: space-between; min-height: 32px; color: var(--sheet-subtle); font-size: 12px; }
+.route-heading strong { color: var(--sheet-ink); font-size: 15px; }
+.route-heading input { accent-color: var(--sheet-action); width: 17px; height: 17px; }
+.route-preview {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  height: clamp(207px, 31dvh, 310px);
+  background: var(--sheet-wash);
+}
+.route-preview.expanded { height: 60dvh; }
 .receipt { text-align: center; line-height: 1.65; }
 .receipt p { margin: 6px 0; font-size: 14px; color: var(--sheet-subtle); }
 .receipt h3 { font-size: 20px; overflow-wrap: anywhere; }
@@ -243,13 +306,13 @@ defineExpose({ openHistory, openSummary })
   align-items: center;
   gap: 10px;
   padding: 14px 16px;
-  border: 1px solid #d9e5d6;
+  border: 1px solid var(--theme-line, #d9e5d6);
   border-radius: 16px 16px 16px 5px;
-  background: #e5eedf;
+  background: var(--theme-tint, #e5eedf);
 }
 .workout-ticket p { color: var(--sheet-action); font-size: 13px; font-weight: 700; }
 .workout-ticket strong { display: block; margin-top: 4px; color: var(--sheet-ink); font-size: clamp(23px, 7vw, 30px); letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
-.workout-ticket img { width: 40px; padding: 6px; border-radius: 12px; background: #f8faf5; }
+.workout-ticket img { width: 40px; padding: 6px; border-radius: 12px; background: var(--theme-surface, #f8faf5); }
 .record-facts { margin: 8px 0 0; }
 .record-facts > div, .meal-history-items > li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 8px; padding: 9px 1px; font-size: 13px; }
 .record-facts > div + div { border-top: 1px solid var(--sheet-line); }
@@ -257,4 +320,11 @@ defineExpose({ openHistory, openSummary })
 .record-facts dd { margin: 0; font-weight: 700; }
 .meal-history-items { margin-top: 9px; border-top: 1px solid var(--sheet-line); }
 .delete-note { margin-top: 11px; padding: 8px 10px; border-radius: 10px; color: #87382e; background: #fae9e5; font-size: 12px; }
+@media (max-height: 700px) {
+  .workout-ticket { display: flex; justify-content: space-between; padding: 8px 12px; }
+  .workout-ticket-copy { display: flex; align-items: center; gap: 12px; }
+  .workout-ticket strong { margin: 0; font-size: 20px; }
+  .workout-ticket img { width: 32px; }
+  .record-facts > div { padding-block: 6px; }
+}
 </style>

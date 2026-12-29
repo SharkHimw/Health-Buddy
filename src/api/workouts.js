@@ -11,6 +11,13 @@ export function createWorkoutApi({ fetchImpl = globalThis.fetch, timeoutMs = 800
       if (!Array.isArray(data)) throw new Error('后端返回的运动列表格式不正确')
       return data
     },
+    async route(id) {
+      const data = await request(`/api/workouts/route?${new URLSearchParams({ id })}`)
+      if (!Array.isArray(data?.points) || !data.points.length || !data.points[0]?.newSegment ||
+          data.points.some(p => !Number.isFinite(p?.lat) || !Number.isFinite(p?.lng) ||
+            Math.abs(p.lat) > 90 || Math.abs(p.lng) > 180)) throw new Error('路线数据无效')
+      return data
+    },
     async save(record) {
       const payload = {
         id: record.id,
@@ -20,6 +27,8 @@ export function createWorkoutApi({ fetchImpl = globalThis.fetch, timeoutMs = 800
         elapsedSeconds: record.elapsedSeconds,
         distanceKm: record.distanceKm ?? null,
         estimatedCalories: record.estimatedCalories ?? null,
+        ...(record.steps != null ? { steps: record.steps } : {}),
+        ...(record.route ? { route: record.route } : {}),
       }
       const data = await request('/api/workouts', {
         method: 'POST',

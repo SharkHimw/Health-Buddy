@@ -36,6 +36,16 @@ public class PlanRepository {
         return jdbc.query(SELECT + " ORDER BY id", row, userId);
     }
 
+    public record Scheduled(TaskPlan plan, java.time.Instant createdAt) {}
+
+    public List<Scheduled> scheduled(String user, LocalDate day) {
+        return jdbc.query(SELECT + """
+                 AND period_type IN ('day','week') AND period_start<=? AND period_end>=?
+                """, (rs, index) -> new Scheduled(row.mapRow(rs, index),
+                rs.getObject("created_at", java.time.LocalDateTime.class).toInstant(java.time.ZoneOffset.UTC)),
+                user, day, day);
+    }
+
     public Optional<TaskPlan> findById(String userId, String id) {
         return jdbc.query(SELECT + " AND client_plan_key = ?", row, userId, id).stream().findFirst();
     }

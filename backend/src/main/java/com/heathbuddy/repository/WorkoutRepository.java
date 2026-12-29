@@ -3,6 +3,8 @@ package com.heathbuddy.repository;
 import com.heathbuddy.model.PetGrowth;
 import com.heathbuddy.model.WorkoutRecord;
 import com.heathbuddy.model.WorkoutRequest;
+import com.heathbuddy.model.WorkoutRoute;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -17,7 +19,11 @@ import java.util.Optional;
 /** 读写 MySQL 中的运动记录，按所属用户筛选。 */
 @Repository
 public class WorkoutRepository {
-    private static final String SELECT = "SELECT * FROM exercise_records WHERE user_id = ? AND deleted_at IS NULL";
+    private static final String SELECT = """
+            SELECT client_record_key, exercise_type, started_at, recorded_at, duration_seconds,
+                   distance_km, estimated_calories, created_at, steps, route_json IS NOT NULL AS has_route
+            FROM exercise_records WHERE user_id = ? AND deleted_at IS NULL
+            """;
     private static final RowMapper<WorkoutRecord> ROW = (rs, row) -> {
         var type = rs.getString("exercise_type").toLowerCase(Locale.ROOT);
         return new WorkoutRecord(rs.getString("client_record_key"), type, "run".equals(type) ? "跑步" : "步行",
@@ -25,24 +31,28 @@ public class WorkoutRepository {
                 rs.getObject("recorded_at", LocalDateTime.class).toInstant(ZoneOffset.UTC),
                 rs.getInt("duration_seconds"), rs.getObject("distance_km", Double.class),
                 rs.getObject("estimated_calories", Double.class),
-                rs.getObject("created_at", LocalDateTime.class).toInstant(ZoneOffset.UTC));
+                rs.getObject("created_at", LocalDateTime.class).toInstant(ZoneOffset.UTC),
+                null, rs.getObject("steps", Integer.class), rs.getBoolean("has_route"));
     };
 
     private final JdbcTemplate jdbc;
+    private final ObjectMapper json;
 
-    public WorkoutRepository(JdbcTemplate jdbc) {
+    public WorkoutRepository(JdbcTemplate jdbc, ObjectMapper json) {
         this.jdbc = jdbc;
+        this.json = json;
     }
 
     public Optional<WorkoutRecord> insert(String userId, WorkoutRequest request) {
         jdbc.update("""
                 INSERT INTO exercise_records (user_id, client_record_key, exercise_type, started_at, recorded_at,
-                    duration_seconds, distance_km, estimated_calories)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id
+                    duration_seconds, distance_km, estimated_calories, steps, route_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id
                 """, userId, request.id(), request.type().toUpperCase(Locale.ROOT),
                 LocalDateTime.ofInstant(request.startedAt(), ZoneOffset.UTC),
                 LocalDateTime.ofInstant(request.at(), ZoneOffset.UTC), request.elapsedSeconds().intValue(),
-                request.distanceKm(), request.estimatedCalories());
+                request.distanceKm(), request.estimatedCalories(), request.steps() == null ? null : request.steps().intValue(),
+                request.route() == null ? null : json.writeValueAsString(request.route()));
         return jdbc.query(SELECT + " AND client_record_key = ?", ROW, userId, request.id()).stream().findFirst();
     }
 
@@ -88,6 +98,17 @@ public class WorkoutRepository {
                 """, growth.total(), growth.level(), userId, growth.total(), growth.level());
     }
 
+    public record Completed(java.time.Instant started, String type, int seconds, double km) {}
+
+    public List<Completed> recordedBetween(String user, Instant from, Instant through) {
+        return jdbc.query("""
+                SELECT started_at, exercise_type, duration_seconds, distance_km FROM exercise_records
+                WHERE user_id=? AND deleted_at IS NULL AND recorded_at>=? AND recorded_at<=? AND started_at<=recorded_at
+                """, (rs, index) -> new Completed(rs.getObject(1, LocalDateTime.class).toInstant(ZoneOffset.UTC),
+                rs.getString(2).toLowerCase(Locale.ROOT), rs.getInt(3), rs.getDouble(4)), user,
+                LocalDateTime.ofInstant(from, ZoneOffset.UTC), LocalDateTime.ofInstant(through, ZoneOffset.UTC));
+    }
+
     public record WorkoutSample(String type, long elapsedSeconds, Double distanceKm) {}
 
     public List<WorkoutSample> recentSamples(String userId, Instant from, Instant through) {
@@ -100,8 +121,16 @@ public class WorkoutRepository {
                 LocalDateTime.ofInstant(from, ZoneOffset.UTC), LocalDateTime.ofInstant(through, ZoneOffset.UTC));
     }
 
+    public Optional<WorkoutRoute> route(String userId, String id) {
+        return jdbc.query("""
+                SELECT route_json FROM exercise_records
+                WHERE user_id = ? AND client_record_key = ? AND deleted_at IS NULL AND route_json IS NOT NULL
+                """, (rs, row) -> json.readValue(rs.getString(1), WorkoutRoute.class), userId, id)
+                .stream().findFirst();
+    }
+
     public void remove(String userId, String id) {
-        jdbc.update("UPDATE exercise_records SET deleted_at = UTC_TIMESTAMP(3) " +
+        jdbc.update("UPDATE exercise_records SET deleted_at = UTC_TIMESTAMP(3), route_json = NULL " +
                 "WHERE user_id = ? AND client_record_key = ? AND deleted_at IS NULL", userId, id);
     }
 }

@@ -120,11 +120,11 @@ const emit = defineEmits(['edit', 'action'])
 
 .user-card::before {
   inset: 0 -3px -28px 0;
-  border: 1px solid #f8fbf3;
+  border: 1px solid var(--theme-surface, #f8fbf3);
   border-radius: 24px;
-  background: linear-gradient(143deg, #e6edda, #d8e4ca 72%, #d1ddc2);
+  background: linear-gradient(143deg, var(--theme-tint, #e6edda), var(--theme-soft, #d8e4ca) 72%, var(--theme-soft, #d1ddc2));
   box-shadow:
-    4px 4px 0 #b9c9aa,
+    4px 4px 0 var(--theme-outline, #b9c9aa),
     10px 10px 17px #3141272e,
     -5px 4px 12px #31412730,
     inset 0 1px 0 #ffffff85;
@@ -140,7 +140,7 @@ const emit = defineEmits(['edit', 'action'])
   aspect-ratio: 1;
   border: 3px solid white;
   border-radius: 50%;
-  background: #d6ded0;
+  background: var(--theme-track, #d6ded0);
 }
 
 .avatar img { width: 54%; height: 54%; opacity: .65; }
@@ -181,11 +181,11 @@ const emit = defineEmits(['edit', 'action'])
 
 .pet-card-surface {
   inset: -5px -1px -30px -5px;
-  border: 1px solid #f5f8ef;
+  border: 1px solid var(--theme-surface, #f5f8ef);
   border-radius: 27px;
-  background: linear-gradient(142deg, #628a43, #537b38 65%, #4d7434);
+  background: linear-gradient(142deg, var(--theme-start, #628a43), var(--theme-end, #537b38) 65%, var(--theme-end, #4d7434));
   box-shadow:
-    4px 5px 0 #3f602d,
+    4px 5px 0 var(--theme-edge, #3f602d),
     8px 9px 16px #283b2338,
     -5px 5px 10px #283b233f,
     inset 0 2px 0 #ffffff30;
@@ -202,7 +202,7 @@ const emit = defineEmits(['edit', 'action'])
 }
 
 .pet-portrait { display: block; width: 100%; }
-.pet-rays { top: 3%; left: 15%; width: 21%; height: auto; color: #7d9f52; }
+.pet-rays { top: 3%; left: 15%; width: 21%; height: auto; color: var(--theme-accent, #7d9f52); }
 .pet-art.full-body { width: min(61%, 128px); transform: translate(-50%, -85%); }
 .full-body .pet-rays { top: 12%; left: 0; }
 
@@ -218,7 +218,7 @@ const emit = defineEmits(['edit', 'action'])
   padding: 2px 8px;
   border-radius: 999px;
   color: var(--ink);
-  background: #dce9cf;
+  background: var(--theme-soft, #dce9cf);
   font-size: 12px;
   font-weight: 800;
 }

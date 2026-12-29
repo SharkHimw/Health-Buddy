@@ -3,17 +3,18 @@ import { formatDuration, formatNumber, planTypes } from '../../../data/healthLog
 
 defineProps({
   result: { type: Object, required: true },
+  local: Boolean,
   busy: Boolean,
 })
-const emit = defineEmits(['review'])
+const emit = defineEmits(['review', 'analyze'])
 const weekdayNames = ['一', '二', '三', '四', '五', '六', '日']
 </script>
 
 <template>
   <article class="chat-result">
     <template v-if="result.summary">
-      <h3>最近 {{ result.summary.days }} 天运动</h3>
-      <dl class="workout-summary">
+      <h3>近 {{ result.summary.days }} 天的运动{{ local || !result.summary.sessions ? '记录' : '解读' }}</h3>
+      <dl v-if="result.summary.sessions" class="workout-summary">
         <div><dt>次数</dt><dd>{{ result.summary.sessions }} 次</dd></div>
         <div><dt>总时长</dt><dd>{{ formatDuration(result.summary.elapsedSeconds) }}</dd></div>
         <div>
@@ -43,7 +44,13 @@ const weekdayNames = ['一', '二', '三', '四', '五', '六', '日']
     </template>
 
     <p class="result-reply">{{ result.reply }}</p>
-    <button v-if="result.draft" type="button" class="sheet-button primary review-draft" :disabled="busy" @click="emit('review', result.draft)">
+    <template v-if="local && result.summary.sessions">
+      <p class="result-note">同意后，会将{{ result.fromInvitation ? '' : '这条提问和' }}该时段最新的运动统计摘要发送给 DeepSeek。</p>
+      <button type="button" class="sheet-button primary" :disabled="busy" @click="emit('analyze')">
+        同意并让 AI 解读 · 8%
+      </button>
+    </template>
+    <button v-if="result.draft" type="button" class="sheet-button primary" :disabled="busy" @click="emit('review', result.draft)">
       到大计划里编辑
     </button>
   </article>
@@ -52,29 +59,30 @@ const weekdayNames = ['一', '二', '三', '四', '五', '六', '日']
 <style scoped>
 .chat-result {
   padding: 12px;
-  border: 1px solid #d2e1ca;
-  border-left: 3px solid #63885a;
-  border-radius: 5px 16px 16px 5px;
-  background: #f3f7ed;
-  color: #28372c;
+  border-radius: 5px 18px 18px;
+  background: var(--record-card);
+  border: 1px solid white;
+  box-shadow: var(--record-shadow);
+  color: var(--ink);
 }
-.chat-result h3 { margin: 0; color: #315139; font-size: 16px; font-weight: 850; overflow-wrap: anywhere; }
+.chat-result h3 { margin: 0; color: var(--ink); font-size: 16px; font-weight: 850; overflow-wrap: anywhere; }
 .workout-summary {
   display: grid;
   grid-template-columns: .65fr 1.15fr 1fr;
   gap: 5px;
   margin: 8px 0;
   padding-block: 6px;
-  border-block: 1px solid #d2e1ca;
+  border-block: 1px solid var(--record-border);
 }
-.workout-summary dt, .result-note, .result-period { color: #526353; font-size: 12px; }
+.workout-summary dt, .result-note, .result-period { color: var(--muted); font-size: 12px; }
 .workout-summary dd { margin: 2px 0 0; font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
 .result-period { margin: 0 0 2px; font-weight: 750; }
 .draft-tasks { margin: 8px 0; padding: 0; list-style: none; }
-.draft-tasks li { display: grid; gap: 2px; padding: 5px 0; border-top: 1px solid #d2e1ca; }
-.draft-tasks span, .stage-preview { color: #526353; font-size: 12px; }
-.draft-tasks strong, .stage-preview strong { color: #315139; font-size: 13px; overflow-wrap: anywhere; }
+.draft-tasks li { display: grid; gap: 2px; padding: 5px 0; border-top: 1px solid var(--record-border); }
+.draft-tasks span, .stage-preview { color: var(--muted); font-size: 12px; }
+.draft-tasks strong, .stage-preview strong { color: var(--ink); font-size: 13px; overflow-wrap: anywhere; }
 .stage-preview { margin-block: 6px; }
-.result-reply { margin-top: 6px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-.chat-result .review-draft { min-height: 38px; margin-top: 9px; padding-inline: 11px; }
+.result-reply { margin-top: 6px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.result-reply + .result-note { margin-top: 9px; }
+.chat-result .sheet-button { min-height: 40px; margin-top: 9px; padding-inline: 11px; }
 </style>

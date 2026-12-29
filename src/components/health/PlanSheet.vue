@@ -1,6 +1,7 @@
 <script setup>
-import { computed, nextTick, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, reactive, ref, shallowRef } from 'vue'
 import HealthSheet from '../shared/HealthSheet.vue'
+import HelpTip from '../shared/HelpTip.vue'
 import PlanTaskFields from './PlanTaskFields.vue'
 import sportIcon from '../../assets/sport.svg'
 import foodIcon from '../../assets/food.svg'
@@ -10,6 +11,12 @@ import { formatNumber, isRunOrWalkPlan, newId, planDates, planPeriods, planTarge
 const emit = defineEmits(['saved', 'notice'])
 const log = useHealthLog()
 const sheet = ref(null)
+const PlanSurvey = defineAsyncComponent(() => import('../../pages/home/components/PlanSurvey.vue'))
+const survey = shallowRef(null)
+
+function openSurvey(anchor = null) {
+  survey.value = { anchor }
+}
 const mode = ref('list')
 const tab = ref('day')
 const selectedId = ref(null)
@@ -23,13 +30,14 @@ const form = ref(null)
 const weekOptions = ref([])
 const weekdayLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
 const periodOptions = [
-  { value: 'week', label: '周计划', description: '按星期安排任务' },
-  { value: 'stage', label: '阶段目标', description: '累计一段时间的进度' },
+  { value: 'week', label: '周计划' },
+  { value: 'stage', label: '阶段目标' },
 ]
 const creationLabels = { day: '增加今日任务', week: '创建周计划', stage: '创建阶段目标' }
 const statusLabels = { upcoming: '未开始', active: '进行中', past: '已结束' }
 let fieldNumber = 0
 let createId
+const chatEditor = shallowRef(null)
 
 function taskDraft(task, unlocked = false) {
   return {
@@ -61,7 +69,6 @@ const scheduleForm = computed(() => kind.value === 'week' && (mode.value === 'la
 const stageForm = computed(() => kind.value === 'stage')
 const singleHasWindows = computed(() => !stageForm.value || !!editing.value?.mealWindows?.length)
 const titles = { list: '管理计划', detail: '计划详情', today: '增加今日任务', large: '创建大计划', edit: '编辑计划' }
-const subtitles = { large: '在这里创建你的周计划和目标。' }
 const weekAgenda = computed(() => {
   const days = new Map()
   for (const task of selected.value?.occurrences ?? []) {
@@ -82,9 +89,18 @@ function rangeText({ startDate, endDate }) {
   return startDate === endDate ? display(startDate) : display(startDate) + '—' + display(endDate)
 }
 
-function openManager() {
+function openSaved(id) {
+  const plan = log.plans.value.find(item => item.id === id)
+  if (!plan) return openManager()
+  tab.value = plan.period
+  sheet.value.show()
+  selectPlan(plan)
+}
+
+function openManager(period = 'day') {
+  chatEditor.value = null
   mode.value = 'list'
-  tab.value = 'day'
+  tab.value = period
   sheet.value.show()
   log.refresh()
 }
@@ -92,6 +108,7 @@ function openManager() {
 function openForm(nextMode, plan = null, fromList = false, draft = null) {
   if (plan?.weekPlanId) plan = log.plans.value.find(item => item.id === plan.weekPlanId)
   if (nextMode === 'edit' && !plan) return
+  chatEditor.value = null
   mode.value = nextMode
   editing.value = plan
   cameFromList.value = fromList
@@ -104,9 +121,12 @@ function openForm(nextMode, plan = null, fromList = false, draft = null) {
     const start = planWeekStart(index, now)
     return { label, start, dates: planDates({ period: 'week', periodKey: start }) }
   })
+  if (draft?.weekStart && !weekOptions.value.some(option => option.start === draft.weekStart)) {
+    weekOptions.value.push({ label: '原计划', start: draft.weekStart, dates: planDates({ period: 'week', periodKey: draft.weekStart }) })
+  }
   Object.assign(week, {
     title: initial?.title ?? '',
-    weekStart: plan?.periodKey ?? weekOptions.value[draft?.weekOffset === 0 ? 0 : 1].start,
+    weekStart: plan?.periodKey ?? draft?.weekStart ?? weekOptions.value[draft?.weekOffset === 0 ? 0 : 1].start,
     tasks: initial?.tasks?.map(task => taskDraft(task, Boolean(draft))) ?? [taskDraft()],
   })
   single.value = taskDraft(initial, Boolean(draft))
@@ -115,8 +135,30 @@ function openForm(nextMode, plan = null, fromList = false, draft = null) {
   nextTick(() => { if (form.value) form.value.parentElement.scrollTop = 0 })
 }
 
-function openDraft(draft) {
+function openDraft(draft, bridge = null) {
   openForm('large', null, false, draft)
+  chatEditor.value = bridge
+}
+
+function editorPayload() {
+  return scheduleForm.value ? { ...week, period: 'week' } : { ...single.value, ...stage, period: 'stage' }
+}
+
+function returnToChat() {
+  try {
+    chatEditor.value.apply(editorPayload())
+    chatEditor.value = null
+    sheet.value.close()
+  } catch (failure) { formError.value = failure.message }
+}
+
+function finishEditor() {
+  const bridge = chatEditor.value
+  chatEditor.value = null
+  if (bridge) {
+    try { bridge.apply(editorPayload()) }
+    catch (failure) { bridge.failed(failure.message) }
+  }
 }
 
 function localDay(date) {
@@ -164,6 +206,12 @@ async function submitPlan() {
   saving.value = true
   formError.value = ''
   try {
+    if (chatEditor.value) {
+      await chatEditor.value.save(editorPayload())
+      chatEditor.value = null
+      sheet.value.close()
+      return
+    }
     const id = await log.savePlan({ ...payload, id: editing.value?.id, revision: editing.value?.revision, period }, createId)
     if (!id) {
       formError.value = '请检查名称、日期和目标。用餐时段须按时间先后填写，且不能重叠。'
@@ -221,18 +269,18 @@ function planLabel(plan) {
   return rangeText(planDates(plan))
 }
 
-defineExpose({ openManager, openForm, openDraft })
+defineExpose({ openSaved, openManager, openForm, openDraft, openSurvey })
 </script>
 
 <template>
   <HealthSheet
     ref="sheet"
     :title="mode === 'large' && cameFromList ? creationLabels[kind] : titles[mode]"
-    :subtitle="mode === 'large' && cameFromList ? '' : subtitles[mode]"
     :can-go-back="mode === 'detail' || (formOpen && cameFromList)"
     :busy="saving"
     :resizable="mode === 'large' || (mode === 'edit' && kind !== 'day')"
     @back="backToList"
+    @closed="finishEditor"
   >
     <template v-if="mode === 'list'">
       <div class="sheet-segments" role="group" aria-label="计划分类">
@@ -293,12 +341,17 @@ defineExpose({ openManager, openForm, openDraft })
     </template>
 
     <form v-else id="health-plan-form" ref="form" class="health-plan-form" @input="formError = ''" @submit.prevent="submitPlan">
+      <button v-if="mode === 'large' && !cameFromList && !chatEditor && log.hasWorkoutTasks.value" type="button"
+        class="survey-link" aria-haspopup="dialog" :disabled="saving" @click="openSurvey()">
+        <img :src="recordIcon" alt="" />
+        <strong>计划问卷</strong><span>帮我安排一周</span><b aria-hidden="true">›</b>
+      </button>
       <fieldset v-if="mode === 'large' && !cameFromList" class="plan-group">
-        <legend>计划类型</legend>
+        <legend>计划类型<HelpTip label="计划类型" topic="kind" /></legend>
         <div class="choice-grid">
           <label v-for="option in periodOptions" :key="option.value" class="plan-choice">
             <input v-model="kind" name="plan-kind" type="radio" :value="option.value" :disabled="saving" />
-            <span class="choice-copy"><strong>{{ option.label }}</strong><small>{{ option.description }}</small></span>
+            <span class="choice-copy"><strong>{{ option.label }}</strong></span>
           </label>
         </div>
       </fieldset>
@@ -349,12 +402,11 @@ defineExpose({ openManager, openForm, openDraft })
         </label>
         <p v-if="stageForm && single.locked" class="period-note">计划周期：{{ rangeText(planDates(editing)) }}</p>
         <fieldset v-else-if="stageForm" class="plan-group" :disabled="saving">
-          <legend>计划周期</legend>
+          <legend>计划周期<HelpTip label="计划周期" topic="dates" /></legend>
           <div class="choice-grid date-fields">
             <label class="plan-field">开始日期<input v-model="stage.startDate" type="date" required /></label>
             <label class="plan-field">结束日期<input v-model="stage.endDate" type="date" :min="stage.startDate" required /></label>
           </div>
-          <p class="period-note">起止日期当天都计入，范围内已有的记录会自动累计。</p>
         </fieldset>
         <PlanTaskFields :task="single" :field-key="single.key" :measure-label="stageForm ? '累计目标' : '目标'" :meal-schedule="singleHasWindows" :match-meal-count="!stageForm" :locked="single.locked" :busy="saving" :draft="mode !== 'edit'" />
       </template>
@@ -375,10 +427,12 @@ defineExpose({ openManager, openForm, openDraft })
         </template>
       </template>
       <template v-else>
+        <button v-if="chatEditor" type="button" class="sheet-button" :disabled="saving" @click="returnToChat">带回聊天</button>
         <button type="submit" form="health-plan-form" class="sheet-button primary" :disabled="saving">{{ saving ? '正在保存…' : mode === 'edit' ? '保存计划' : mode === 'today' ? '增加任务' : stageForm ? '创建阶段目标' : '创建周计划' }}</button>
       </template>
     </template>
   </HealthSheet>
+  <PlanSurvey v-if="survey" :anchor="survey.anchor" @closed="survey = null" @review="openDraft" />
 </template>
 
 <style scoped>
@@ -387,7 +441,7 @@ defineExpose({ openManager, openForm, openDraft })
 .task-source {
   padding: 1px 5px;
   border-radius: 5px;
-  background: #eeeee7;
+  background: var(--theme-wash, #eeeee7);
   color: var(--sheet-subtle);
   font-size: 10px;
   line-height: 1.5;
@@ -395,6 +449,10 @@ defineExpose({ openManager, openForm, openDraft })
 }
 .task-source.from-week { background: var(--sheet-wash); color: var(--sheet-action); }
 .health-plan-form { display: grid; gap: 15px; }
+.survey-link { display: flex; align-items: center; gap: 8px; min-height: 48px; background: var(--sheet-wash); border-radius: 13px; padding: 8px 13px; color: var(--sheet-action); }
+.survey-link img { width: 19px; height: 19px; }
+.survey-link span { margin-left: auto; color: var(--sheet-subtle); font-size: 13px; }
+.survey-link b { font-size: 21px; line-height: 1; }
 .plan-group { min-width: 0; margin: 0; padding: 0; border: 0; }
 .plan-group legend { margin-bottom: 6px; padding: 0; color: var(--sheet-subtle); font-size: 12px; font-weight: 750; }
 .plan-group legend small { margin-inline-start: 5px; font: inherit; font-weight: 500; }
@@ -404,6 +462,7 @@ defineExpose({ openManager, openForm, openDraft })
   align-items: flex-start;
   gap: 8px;
   min-width: 0;
+  min-height: 44px;
   padding: 9px;
   border: 1px solid var(--sheet-line);
   border-radius: 10px;
@@ -421,7 +480,7 @@ defineExpose({ openManager, openForm, openDraft })
 .plan-field input { width: 100%; min-width: 0; min-height: 44px; padding: 6px 8px; border: 1px solid var(--sheet-line); border-radius: 10px; background: #fff; color: var(--sheet-ink); font: inherit; font-size: 14px; }
 .plan-field input[type='date'] { font-variant-numeric: tabular-nums; }
 .plan-choice:has(input:focus-visible), .plan-field input:focus-visible { outline: 2px solid var(--sheet-action); outline-offset: 2px; }
-.schedule-task { display: grid; gap: 10px; min-width: 0; padding: 11px 9px; border: 1px solid var(--sheet-line); border-radius: 13px; background: #f0f5ed; }
+.schedule-task { display: grid; gap: 10px; min-width: 0; padding: 11px 9px; border: 1px solid var(--sheet-line); border-radius: 13px; background: var(--theme-wash, #f0f5ed); }
 .schedule-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .schedule-heading h3 { margin: 0; color: var(--sheet-action); font-size: 14px; }
 .remove-task { min-height: 30px; padding: 0 7px; border-radius: 6px; background: transparent; color: var(--sheet-subtle); font-size: 12px; }

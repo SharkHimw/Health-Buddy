@@ -4,6 +4,7 @@ import com.heathbuddy.common.Result;
 import com.heathbuddy.model.PetGrowth;
 import com.heathbuddy.model.WorkoutRecord;
 import com.heathbuddy.model.WorkoutRequest;
+import com.heathbuddy.model.WorkoutRoute;
 import com.heathbuddy.service.UserService;
 import com.heathbuddy.service.WorkoutService;
 import org.springframework.security.core.Authentication;
@@ -37,6 +38,11 @@ public class WorkoutController {
     public Result<List<WorkoutRecord>> list(@RequestParam(name = "type", required = false) String type,
                                            Authentication authentication) {
         return Result.ok(workoutService.list(userService.requireUserId(authentication), type));
+    }
+
+    @GetMapping("/route")
+    public Result<WorkoutRoute> route(@RequestParam String id, Authentication authentication) {
+        return Result.ok(workoutService.route(userService.requireUserId(authentication), id));
     }
 
     @DeleteMapping

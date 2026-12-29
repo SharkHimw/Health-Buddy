@@ -11,15 +11,14 @@ const emit = defineEmits(['campus', 'orders'])
 </script>
 
 <template>
-  <header class="market-header" :style="{ '--market-stalls': `url(${background})` }">
-    <div class="masthead">
-      <h1>集市</h1>
-      <button type="button" class="market-outline" @click="emit('orders')">
-        <img :src="orderIcon" alt="" />
-        我的订单
-      </button>
-    </div>
-
+  <header class="masthead page-title-bar" :style="{ '--market-stalls': `url(${background})` }">
+    <h1>集市</h1>
+    <button type="button" class="market-outline" @click="emit('orders')">
+      <img :src="orderIcon" alt="" />
+      我的订单
+    </button>
+  </header>
+  <div class="market-header">
     <div class="ticket-shadow">
       <div class="coin-ticket">
         <div class="balance">
@@ -29,12 +28,12 @@ const emit = defineEmits(['campus', 'orders'])
         </div>
         <button type="button" class="campus-link" @click="emit('campus')">
           <img :src="partyIcon" alt="" />
-          校园圈
+          伙伴圈
           <span class="chevron" aria-hidden="true"></span>
         </button>
       </div>
     </div>
-  </header>
+  </div>
 </template>
 
 <style scoped>
@@ -68,12 +67,12 @@ const emit = defineEmits(['campus', 'orders'])
 }
 
 .market-header::after {
-  background:
-    var(--market-stalls) center top / 100% auto no-repeat,
-    radial-gradient(ellipse at 26% 50%, #f1f4ed, var(--sage) 76%);
+  background: var(--sage);
 }
 
 .masthead {
+  --bar-edge: var(--sage);
+  background: var(--market-stalls) center top / 100% auto no-repeat, var(--sage);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -123,9 +122,9 @@ const emit = defineEmits(['campus', 'orders'])
 .balance img { width: clamp(21px, 7cqi, 30px); height: auto; }
 .balance strong { color: var(--market-green); font-size: clamp(23px, 7cqi, 32px); line-height: 1; }
 .campus-link {
-  min-height: 38px;
+  min-height: 48px;
   padding: 0 3px 0 6px;
-  border-left: 1px solid #c4d1b7;
+  border-left: 1px solid var(--theme-outline, #c4d1b7);
   background: transparent;
 }
 .campus-link img {
