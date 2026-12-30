@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="1024" height="1024" role="img" aria-labelledby="title desc">
+  <title id="title">健康伙伴 · 青叶鹅</title>
+  <desc id="desc">墨绿色底上，一只朝右的白鹅有金杏色的喙，弯颈和翅膀之间留出一片叶子。</desc>
+  <defs>
+    <radialGradient id="jade" gradientUnits="userSpaceOnUse" cx="112" cy="-30" r="1400">
+      <stop stop-color="#2B8847"/>
+      <stop offset=".37" stop-color="#07512F"/>
+      <stop offset=".72" stop-color="#023724"/>
+      <stop offset="1" stop-color="#01271C"/>
+    </radialGradient>
+    <linearGradient id="ivory" x1="665" y1="247" x2="893" y2="987" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF9EF"/>
+      <stop offset=".64" stop-color="#FBF4E7"/>
+      <stop offset="1" stop-color="#EAE5CC"/>
+    </linearGradient>
+    <radialGradient id="fold" cx="793" cy="686" r="531" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9EA662"/>
+      <stop offset=".27" stop-color="#DCDBB8"/>
+      <stop offset=".64" stop-color="#F6EEDD"/>
+      <stop offset="1" stop-color="#FFF9EF"/>
+    </radialGradient>
+    <linearGradient id="wing" x1="337" y1="588" x2="795" y2="697" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF9F0"/>
+      <stop offset=".69" stop-color="#F9F3E4"/>
+      <stop offset="1" stop-color="#D9D8AC"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="935" y1="419" x2="1038" y2="481" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ECA241"/>
+      <stop offset="1" stop-color="#F9BE50"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#jade)" d="M0 0H1254V1254H0Z"/>
+  <g id="goose">
+    <path fill="url(#amber)" d="M960 393Q995 425 1050 442C1079 452 1006 497 910 476Z"/>
+    <path fill="url(#ivory)" fill-rule="evenodd" d="M602 211C656 261 722 247 777 247C873 247 947 307 963 395L914 476C885 486 864 483 847 489C808 502 817 536 850 565C907 616 934 662 934 736C934 884 773 1010 612 1010C398 1010 177 802 214 528C277 628 367 576 421 555C562 498 727 566 795 696C770 593 619 546 625 421C628 365 669 311 724 291C661 288 620 256 602 211Z M296 692C422 742 482 618 616 618C694 618 775 660 795 696C794 729 678 837 568 837C476 837 389 789 296 692Z"/>
+    <path fill="url(#fold)" d="M214 528C207 588 241 660 296 692C389 789 476 837 568 837C678 837 794 729 795 696C837 802 745 965 517 987C368 945 184 786 214 528Z"/>
+    <path fill="url(#wing)" d="M214 528C277 628 367 576 421 555C562 498 727 566 795 696C775 660 694 618 616 618C482 618 422 742 296 692C241 660 207 588 214 528Z"/>
+    <circle cx="866" cy="388" r="23" fill="#00442A"/>
+  </g>
+</svg>

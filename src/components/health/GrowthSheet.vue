@@ -42,7 +42,7 @@ defineExpose({ open })
 
 <template>
   <HealthSheet ref="sheet" :title="view === 'progress' ? '成长进度' : view === 'diary' ? '成长记录' : '形象图鉴'"
-    :help="view === 'progress' ? 'growth' : ''" class="growth" resizable dismissible>
+    :help="view === 'progress' ? 'growth' : ''" class="growth" dismissible>
     <div class="sheet-segments" role="group" aria-label="查看成长">
       <button v-for="(label, key) in views" :key="key" type="button" :aria-pressed="view === key" @click="view = key">{{ label }}</button>
     </div>
@@ -107,7 +107,8 @@ defineExpose({ open })
 </template>
 
 <style scoped>
-.growth { --sheet-compact: min(90dvh, 808px); --sheet-expanded: 94dvh; }
+.growth { height: min(90dvh, 808px); }
+.growth :deep(.health-sheet-frame) { height: 100%; }
 .growth .sheet-segments { position: sticky; top: -14px; z-index: 1; box-shadow: 0 -14px var(--sheet-surface); }
 .growth .sheet-segments button, .growth .poses button { min-height: 44px; touch-action: manipulation; }
 .growth h3 { margin: 0; font-weight: 750; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }

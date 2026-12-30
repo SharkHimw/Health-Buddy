@@ -19,6 +19,9 @@ const draft = reactive({
   userName: '', petName: '', featherColor: '#fffdf9', avatarUrl: null, species: 'GOOSE',
   followSchedule: false, repeatDaily: false,
 })
+const baseline = ref('')
+const confirmExit = computed(() => avatarFile.value || JSON.stringify(draft) !== baseline.value
+  ? { title: '放弃设置修改？', message: '修改还未保存，返回后将保留原来的设置。' } : null)
 let generation = 0
 
 function clearPreview() {
@@ -32,6 +35,7 @@ async function open(settings) {
   avatarFile.value = null
   imageError.value = ''
   Object.assign(draft, settings)
+  baseline.value = JSON.stringify(draft)
   await nextTick()
   if (fileInput.value) fileInput.value.value = ''
   editor.value.show()
@@ -74,7 +78,7 @@ defineExpose({ open, close: () => editor.value.close() })
 </script>
 
 <template>
-  <HealthSheet ref="editor" title="个人与宠物设置" :busy="locked" @closed="clearPreview">
+  <HealthSheet ref="editor" title="个人与宠物设置" :busy="locked" :confirm-exit="confirmExit" @closed="clearPreview">
     <form :id="formId" class="profile-editor" :aria-busy="locked" @submit.prevent="save">
       <div class="avatar-editor">
         <UserAvatar class="avatar-preview" :src="preview || draft.avatarUrl" :name="draft.userName" />
@@ -101,7 +105,7 @@ defineExpose({ open, close: () => editor.value.close() })
       <p v-if="error" class="profile-error" role="alert">{{ error }}</p>
     </form>
     <template #footer>
-      <button type="button" class="sheet-button" :disabled="locked" @click="editor.close()">取消</button>
+      <button type="button" class="sheet-button" :disabled="locked" @click="editor.requestBack()">取消</button>
       <button type="submit" class="sheet-button primary" :form="formId" :disabled="locked">{{ busy ? '保存中…' : '保存' }}</button>
     </template>
   </HealthSheet>

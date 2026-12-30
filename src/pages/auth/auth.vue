@@ -3,6 +3,7 @@ import { computed, inject, nextTick, reactive, ref, watch } from 'vue'
 import WelcomeArt from './components/WelcomeArt.vue'
 import GuideProgress from './components/GuideProgress.vue'
 import PetAdoption from './components/PetAdoption.vue'
+import { useSystemBack } from '../../components/shared/useSystemBack.js'
 import { authKey } from '../../data/auth.js'
 import { androidDebug } from '../../api/endpoint.js'
 import { normalizeAccount, validRegistrationAccount } from '../../data/pets.js'
@@ -23,6 +24,15 @@ const error = ref('')
 const errorBox = ref(null)
 const heading = ref(null)
 const visiblePassword = ref(false)
+
+function previousStep() {
+  if (busy.value) return true
+  if (step.value !== 1 && step.value !== 2) return false
+  step.value--
+  return true
+}
+useSystemBack(previousStep)
+
 function rememberIntroduction() {
   try { localStorage.setItem('health-buddy.introduction-seen', 'yes') } catch { /* 引导仍可继续。 */ }
 }
@@ -106,7 +116,7 @@ async function developmentLogin() {
 <template>
   <main class="onboarding" :class="`guide-step-${step}`" lang="zh-CN">
     <header class="guide-header">
-      <button v-if="step > 0 && step < 3" type="button" class="guide-back" :disabled="busy" aria-label="返回上一步" @click="step--"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7" /></svg></button>
+      <button v-if="step > 0 && step < 3" type="button" class="guide-back" :disabled="busy" aria-label="返回上一步" @click="previousStep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7" /></svg></button>
       <span v-else class="brand-leaf" aria-hidden="true"><svg viewBox="0 0 30 30"><path d="M24 5C11 4 4 11 8 19c8 7 17-1 16-14Z" /><path d="M6 26c0-9 7-12 13-17" /></svg></span>
       <span class="guide-brand">Heath-Buddy</span>
       <button v-if="step < 2" class="guide-skip" type="button" :disabled="busy" @click="showAccount()">跳过介绍</button>

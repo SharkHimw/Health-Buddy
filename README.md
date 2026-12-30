@@ -1,4 +1,18 @@
-# Heath-Buddy (尚未完成)
+# 健康伙伴 · Health Buddy
+
+用每天的运动和饮食记录陪伴小鹅成长。你可以制定运动计划、记录跑步路线、拍照估算餐食热量，也可以在伙伴圈展示小鹅的新装扮。
+
+## Android 1.0 首个体验版
+
+**[下载 Android APK](releases/v1.0.0-preview.1/Health-Buddy-1.0-debug.apk)** · Android 8.0 及以上 · 约 10 MB · 调试签名
+
+这是需要连接电脑后端的体验版。APK 已包含前端，登录和数据同步仍需 Spring Boot、MySQL 和 ADB 端口转发。没有配置公网服务，单独安装无法完整体验。
+
+1. 在文件页点击 **Download raw file**，将 APK 安装到 Android 手机。
+2. 按下方「首次启动与换电脑」配置数据库，在电脑运行 `npm run backend`。使用脚本前先执行一次 `npm install`，无需启动 Vite。
+3. 手机开启 USB 调试，连接并授权电脑。另开终端运行 `npm run android:phone -- --connect-only`。无线连接方式见下方 Android 调试说明。
+
+版本标签为 `v1.0.0-preview.1`，包名为 `com.sharkhimw.healthbuddy`。APK 的 SHA-256 为 `bb60aa421e4a8739ca345729c600123bf24ca386057f566f867c22c081a48f8d`。
 
 Vue 3 健康记录应用，配套 Spring Boot 后端。用户、领养信息、任务计划和实际运动、饮食记录按账号存入 MySQL。
 
@@ -68,21 +82,34 @@ IDEA 可以单独打开 `backend/pom.xml`，设置项目 SDK 为 JDK 22，等待
    npm run android:debug
    ```
 
-3. 选择目标设备运行。真机请开启 USB 调试，用数据线连接一台手机并在手机上确认授权。
+3. 选择目标设备运行。USB 调试时用数据线连接一台手机并在手机上确认授权。无线调试按下方说明配对。
 
    | 操作 | 命令 |
    | --- | --- |
    | 在 USB 真机安装或更新 APK 并启动 | `npm run android:phone` |
    | 重新插线后恢复端口转发并打开已安装的应用，跳过安装 | `npm run android:phone -- --connect-only` |
+   | 无线连接电脑后端并打开已安装的应用 | `npm run android:wifi` |
+   | 通过无线连接安装或更新已有的调试 APK | `npm run android:wifi -- --install` |
    | 在模拟器安装并启动 | `npm run android:run` |
 
-真机命令只选择 USB 设备。没有手机、未授权或连接多台 USB 设备时，请检查连接和授权状态。手机弹出安装提示时需手动确认。
+`android:phone` 只选择 USB 设备，`android:wifi` 只选择一个在线的无线目标。安装时请留意手机确认提示。
+
+**无线调试和户外 GPS 测试**
+
+1. 电脑和手机连接同一可信 Wi-Fi。在 Android Studio 的设备菜单选择 **Pair Devices Using Wi-Fi**。手机打开“开发者选项 → 无线调试 → 使用二维码配对设备”，扫描电脑上的二维码。
+2. 拔掉 USB 线，确认 Android Studio 显示手机在线，运行 `npm run android:wifi`。脚本将手机的 8081 端口转发到电脑，打开已安装的健康伙伴。日常重连不用重新打包。
+3. 配对后若无法自动连接，可用 PowerShell 执行 `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" connect 手机IP:连接端口`。替换为手机“无线调试”主页显示的 IP 地址和端口，配对弹窗里的端口仅用于配对。连接成功后再次运行 `npm run android:wifi`。
+4. 测试步行时允许精确定位，保持运动页在前台。离开 Wi-Fi 后无线调试和电脑后端可能断开。保留当前运动页面，回到网络覆盖范围、恢复连接后再保存，期间不要重装应用。测试结束后可关闭无线调试。
 
 `android:debug` 构建 Vue、同步 Capacitor 并生成 `android/app/build/outputs/apk/debug/app-debug.apk`。仅需同步到 Android Studio 时可运行 `npm run android:sync`。
 
 `android:run` 优先启动或复用本机 `work/android-avd.local` 下的 `HealthBuddy_API_37`。该目录保存在项目所在盘，由 Git 忽略。其他电脑可先在 Android Studio 的 Device Manager 启动一个模拟器。脚本会设置 `adb reverse tcp:8081 tcp:8081`，覆盖安装调试包并打开应用。若只想恢复端口转发，可在仅有一个运行中模拟器时执行 `adb -e reverse tcp:8081 tcp:8081`。
 
-调试版从 APK 加载网页，无需启动 Vite。仅 debug 配置使用 `http://localhost:4173` 作为 WebView 来源，沿用后端已有的预览来源许可。真机和模拟器均通过 ADB 将设备的 `http://localhost:8081` 转发至电脑后端，供接口和头像使用。后端开启本地体验账号时，可点“临时一键登录”。覆盖安装或会话失效后可能需要重新登录。
+调试版从 APK 加载网页，无需启动 Vite。仅 debug 配置使用 `http://localhost:4173` 作为 WebView 来源，沿用后端已有的预览来源许可。真机和模拟器均通过 ADB 将设备的 `http://localhost:8081` 转发至电脑后端，供接口和头像使用。
+
+Android 调试版首次点击“临时一键登录”成功后，会在本机记住体验账号编号。重新打开应用或从后台返回时优先沿用有效会话。会话失效且后端仍开放体验入口时，应用会自动恢复体验账号。主动退出、登录普通账号或清除应用数据后，自动恢复停止。普通账号仍按后端会话规则登录。
+
+系统返回手势和返回键优先处理最上层弹窗，再逐级返回上层页面。记录、集市和我的主页面会先返回首页。在首页再次返回可回到桌面。
 
 该调试包依赖电脑后端和 ADB 连接。正式发布前需另行配置可访问的 HTTPS 后端、会话策略和发布签名。
 

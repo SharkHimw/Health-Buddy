@@ -18,6 +18,8 @@ const sheet = ref(null)
 const mode = ref('history')
 const filter = ref('all')
 const selection = ref(null)
+const lastEntry = ref(null)
+let listOffset = 0
 const pending = shallowRef(null)
 const WorkoutMap = defineAsyncComponent(() => import('../../pages/home/components/WorkoutMap.vue'))
 const route = shallowRef(null)
@@ -62,6 +64,7 @@ const title = computed(() => {
 function openHistory(initialFilter = 'all') {
   error.value = ''
   mode.value = 'history'
+  lastEntry.value = null
   filter.value = initialFilter
   selection.value = null
   deleting.value = false
@@ -81,16 +84,24 @@ function openSummary(summary) {
 
 function selectEntry(entry) {
   error.value = ''
+  listOffset = sheet.value.scrollTop()
   selection.value = { id: entry.id, kind: entry.kind }
+  lastEntry.value = selection.value
   deleting.value = false
   sheet.value.focusTitle()
+}
+
+function back() {
+  if (!deleting.value) return backToHistory()
+  deleting.value = false
+  error.value = ''
 }
 
 function backToHistory() {
   error.value = ''
   selection.value = null
   deleting.value = false
-  sheet.value.focusTitle()
+  sheet.value.focusTitle(listOffset, '.last-entry')
 }
 
 async function saveWorkout() {
@@ -137,11 +148,19 @@ defineExpose({ openHistory, openSummary })
   <HealthSheet
     ref="sheet"
     :title="title"
+    :fullscreen="mode === 'history'"
+    :detail="Boolean(selected)"
+    :confirm-exit="mode === 'summary' && pending && !award ? {
+      title: '要放弃这次运动吗？',
+      summary: '本次' + pending.label + (error ? '保存未确认' : '还没保存'),
+      message: '已' + pending.label + ' ' + formatDuration(pending.elapsedSeconds) + '。放弃后将无法恢复本次结算。',
+      discard: '确认放弃', resume: '继续结算',
+    } : null"
     :dismissible="Boolean(award)"
     :help="!award && mode === 'summary' ? 'finish' : ''"
     :can-go-back="Boolean(selected)"
     :busy="busy"
-    @back="backToHistory"
+    @back="back"
     @closed="award = null; pending = null; selection = null; error = ''"
   >
     <section v-if="award && workout" class="receipt" role="status">
@@ -223,11 +242,11 @@ defineExpose({ openHistory, openSummary })
 
     <template v-else>
       <div class="sheet-segments" role="group" aria-label="记录类型">
-        <button v-for="(label, value) in filters" :key="value" type="button" :aria-pressed="filter === value" @click="filter = value">{{ label }}</button>
+        <button v-for="(label, value) in filters" :key="value" type="button" :aria-pressed="filter === value" @click="filter = value; sheet.focusTitle()">{{ label }}</button>
       </div>
       <ul v-if="filtered.length" class="sheet-list">
         <li v-for="entry in filtered" :key="`${entry.kind}:${entry.id}`">
-          <button type="button" class="sheet-row history-row" @click="selectEntry(entry)">
+          <button type="button" class="sheet-row history-row" :class="{ 'last-entry': lastEntry?.kind === entry.kind && lastEntry.id === entry.id }" @click="selectEntry(entry)">
             <span class="sheet-row-icon"><img :src="entry.kind === 'workout' ? sportIcon : foodIcon" alt="" /></span>
             <span class="sheet-row-copy">
               <strong>{{ entry.kind === 'workout' ? entry.label : entry.source === '演示识别' ? '旧演示餐' : '饮食确认' }}
@@ -253,11 +272,11 @@ defineExpose({ openHistory, openSummary })
     <template v-if="mode === 'summary' || selected" #footer>
       <button v-if="award" type="button" class="sheet-button primary finish" @click="sheet.close()">完成</button>
       <template v-else-if="mode === 'summary'">
-        <button type="button" class="sheet-button" :disabled="busy" @click="sheet.close()">放弃本次</button>
+        <button type="button" class="sheet-button" :disabled="busy" @click="sheet.requestBack()">放弃本次</button>
         <button type="button" class="sheet-button primary" :disabled="busy || !pending?.elapsedSeconds" @click="saveWorkout">{{ busy ? '正在保存…' : '保存记录' }}</button>
       </template>
       <template v-else-if="deleting">
-        <button type="button" class="sheet-button" :disabled="busy" @click="deleting = false; error = ''">取消</button>
+        <button type="button" class="sheet-button" :disabled="busy" @click="back">取消</button>
         <button type="button" class="sheet-button danger" :disabled="busy" @click="removeEntry">{{ busy ? '正在删除…' : '确认删除' }}</button>
       </template>
       <template v-else>
@@ -268,6 +287,9 @@ defineExpose({ openHistory, openSummary })
 </template>
 
 <style scoped>
+.sheet-segments { position: sticky; z-index: 1; top: -14px; box-shadow: 0 -14px 0 6px var(--sheet-surface); }
+.history-row { scroll-margin-top: 60px; }
+.history-row.last-entry { background: var(--sheet-wash); box-shadow: inset 0 0 0 1px var(--sheet-line); }
 .route-tag { margin-left: 5px; color: var(--sheet-action); font-size: 11px; font-weight: 600; }
 .route-heading, .route-heading label { display: flex; align-items: center; gap: 5px; }
 .route-heading { margin: 9px 0 5px; justify-content: space-between; min-height: 32px; color: var(--sheet-subtle); font-size: 12px; }

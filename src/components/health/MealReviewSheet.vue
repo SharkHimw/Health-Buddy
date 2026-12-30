@@ -1,14 +1,14 @@
 <script setup>
-import { computed, inject, onUnmounted, ref, useId } from 'vue'
+import { computed, defineAsyncComponent, inject, onUnmounted, ref, useId } from 'vue'
 import { petHealthKey } from '../../data/petHealth.js'
 import HealthSheet from '../shared/HealthSheet.vue'
 import HelpTip from '../shared/HelpTip.vue'
-import MealCamera from './MealCamera.vue'
 import PetImage from '../shared/PetImage.vue'
 import foodIcon from '../../assets/food.svg'
 import { useInventory } from '../../data/inventory.js'
 import { formatNumber, useHealthLog, newId } from '../../data/healthLog.js'
 
+const MealCamera = defineAsyncComponent(() => import('./MealCamera.vue'))
 const props = defineProps({
   petName: { type: String, required: true },
   recognizeMeal: { type: Function, default: null },
@@ -41,6 +41,15 @@ let recognition = null
 let draftId = null
 let eatenAt = null
 const editing = ref(false)
+const hasMealInput = computed(() => {
+  const meal = result.value
+  return mealTime.value || !shareWithPet.value || meal?.estimatedCalories != null ||
+    meal?.items.length > 1 || meal?.items.some(item => item.name || item.portion)
+})
+const confirmExit = computed(() => {
+  if (cameraOpen.value || mode.value !== 'review') return null
+  return photoUrl.value || hasMealInput.value ? { title: '放弃这一餐？', message: '返回后将清除本次餐食照片和未保存的内容。', discard: '确认放弃' } : null
+})
 const manual = computed(() => result.value?.source === '手动记录')
 const itemized = computed(() => Boolean(result.value?.items.some(item => 'calories' in item)))
 const total = computed(() => {
@@ -109,7 +118,12 @@ function reviewPhoto(file) {
   if (saving.value || eatenAt) return
   // 每换一张照片都重新预览，不沿用上一张的同意或识别结果。
   const backToMenu = mode.value === 'menu' || returnToMenu.value
-  startReview(file, backToMenu)
+  if (hasMealInput.value) {
+    cameraOpen.value = false
+    sheet.value.ask({
+      title: '换一张餐食照片？', message: '换照片会清除刚才填写的餐食信息。', discard: '确认更换',
+    }, () => startReview(file, backToMenu))
+  } else startReview(file, backToMenu)
 }
 
 function startReview(image, backToMenu) {
@@ -121,6 +135,13 @@ function startReview(image, backToMenu) {
   draftId = 'meal:' + newId()
   if (!photo || !props.recognizeMeal) fillManually()
   sheet.value.show()
+}
+
+function identifyAgain() {
+  if (!editing.value) return identify()
+  sheet.value.ask({
+    title: '重新识别这一餐？', message: '重新识别会替换刚才编辑的食物信息。', discard: '重新识别',
+  }, identify)
 }
 
 async function identify() {
@@ -248,6 +269,9 @@ defineExpose({ open, openReview })
     :title="title"
     :help="mode === 'virtual' ? 'snack' : mode === 'review' && result ? 'calories' : 'meals'"
     :can-go-back="cameraOpen || mode === 'virtual' || (mode === 'review' && returnToMenu)"
+    :fullscreen="cameraOpen || mode === 'review'"
+    :dismissible="mode === 'menu'"
+    :confirm-exit="confirmExit"
     :busy="saving"
     @back="goBack"
     @closed="resetReview"
@@ -361,7 +385,7 @@ defineExpose({ open, openReview })
         {{ pending ? '正在识别…' : error ? '同意并重试' : '同意并识别' }}
       </button>
       <template v-else>
-        <button v-if="!manual && !eatenAt" type="button" class="sheet-button" :disabled="saving" @click="identify">重新识别</button>
+        <button v-if="!manual && !eatenAt" type="button" class="sheet-button" :disabled="saving" @click="identifyAgain">重新识别</button>
         <button v-if="editing" type="submit" form="meal-fields" class="sheet-button primary" :disabled="saving">{{ saving ? '正在保存…' : '确认记录' }}</button>
         <button v-else type="button" class="sheet-button primary" :disabled="saving" @click="confirm">{{ saving ? '正在保存…' : '确认记录' }}</button>
       </template>

@@ -4,6 +4,9 @@ import HelpTip from './HelpTip.vue'
 
 const props = defineProps({
   dismissible: Boolean,
+  fullscreen: Boolean,
+  confirmExit: Object,
+  detail: Boolean,
   title: { type: String, required: true },
   help: { type: String, default: '' },
   subtitle: { type: String, default: '' },
@@ -12,9 +15,13 @@ const props = defineProps({
   resizable: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['back', 'closed'])
+const emit = defineEmits(['back', 'closed', 'keep'])
 const dialog = ref(null)
 const heading = ref(null)
+const body = ref(null)
+const confirmation = ref(null)
+const promptTitle = ref(null)
+let returnFocus
 const expanded = ref(false)
 const dragHeight = ref(null)
 let dragStart = null
@@ -27,18 +34,62 @@ function show() {
 }
 
 function close() {
+  confirmation.value = null
+  returnFocus = null
   dialog.value.close()
 }
 
-function focusTitle() {
+function scrollTop() {
+  return body.value?.scrollTop ?? 0
+}
+
+function focusTitle(offset = 0, selector = '') {
   nextTick(() => {
-    dialog.value?.querySelector('.health-sheet-body')?.scrollTo(0, 0)
-    heading.value?.focus({ preventScroll: true })
+    body.value?.scrollTo(0, offset)
+    const target = (selector && body.value?.querySelector(selector)) || heading.value
+    target?.focus({ preventScroll: true })
   })
 }
 
+function resume() {
+  confirmation.value = null
+  nextTick(() => (returnFocus?.isConnected ? returnFocus : heading.value)?.focus({ preventScroll: true }))
+}
+
+function leave(keep = false) {
+  if (props.busy) return
+  if (keep) emit('keep')
+  confirmation.value = null
+  returnFocus = null
+  if (props.canGoBack) emit('back')
+  else close()
+}
+
+function requestBack() {
+  if (props.busy) return
+  if (confirmation.value) return resume()
+  if (!props.confirmExit) return leave()
+  ask(props.confirmExit, leave)
+}
+
+function ask(options, accept) {
+  returnFocus = document.activeElement
+  confirmation.value = { ...options, accept }
+  nextTick(() => promptTitle.value?.focus())
+}
+
+function confirmAction() {
+  const { accept } = confirmation.value
+  confirmation.value = null
+  accept()
+}
+
+function dismiss() {
+  if (props.dismissible && !props.fullscreen && !props.confirmExit && !confirmation.value) requestBack()
+}
+
 function startDrag(event) {
-  if (!event.isPrimary || event.button !== 0) return
+  if (props.busy || !event.isPrimary || event.button !== 0) return
   dragged = false
   dragStart = { y: event.clientY, height: dialog.value.getBoundingClientRect().height }
   event.currentTarget.setPointerCapture(event.pointerId)
@@ -54,7 +105,7 @@ function moveDrag(event) {
 function endDrag(event) {
   if (!event.isPrimary || !dragStart) return
   const delta = dragStart.y - event.clientY
-  if (props.dismissible && !props.busy && !expanded.value && delta < -56 && event.type === 'pointerup') close()
+  if (!expanded.value && delta < -56 && event.type === 'pointerup') dismiss()
   else if (event.type === 'pointerup' && Math.abs(delta) >= 34) expanded.value = delta > 0
   dragStart = null
   dragHeight.value = null
@@ -64,24 +115,34 @@ function toggleHeight(event) {
   if (event.detail === 0 || !dragged) expanded.value = !expanded.value
 }
 
-defineExpose({ show, close, focusTitle })
+defineExpose({ show, close, ask, requestBack, focusTitle, scrollTop })
 </script>
 
 <template>
   <dialog
     ref="dialog"
     class="health-sheet"
-    :class="{ 'health-sheet--resizable': resizable, 'is-expanded': expanded, 'is-dragging': dragHeight !== null }"
+    :class="{ 'health-sheet--full': fullscreen, 'health-sheet--resizable': resizable && !fullscreen, 'is-expanded': expanded, 'is-dragging': dragHeight !== null }"
     :style="dragHeight === null ? null : { '--sheet-drag-height': `${dragHeight}px` }"
-    :aria-label="title"
+    :aria-label="confirmation?.title || title"
     :aria-busy="busy"
-    @click.self="dismissible && !busy && close()"
-    @cancel="busy && $event.preventDefault()"
+    @click.self="dismiss"
+    @cancel.prevent="requestBack"
     @close="emit('closed')"
   >
-    <div class="health-sheet-frame">
+    <section v-if="confirmation" class="sheet-confirm" role="alertdialog" :aria-label="confirmation.title">
+      <h2 ref="promptTitle" tabindex="-1">{{ confirmation.title }}</h2>
+      <p><strong v-if="confirmation.summary">{{ confirmation.summary }}</strong>{{ confirmation.message }}</p>
+      <div>
+        <button type="button" class="sheet-button danger" @click="confirmAction">{{ confirmation.discard || '放弃修改' }}</button>
+        <button v-if="confirmation.keep" type="button" class="sheet-button" @click="leave(true)">{{ confirmation.keep }}</button>
+        <button type="button" class="sheet-button primary" @click="resume">{{ confirmation.resume || '继续编辑' }}</button>
+      </div>
+    </section>
+    <slot name="page" />
+    <div v-show="!confirmation && !$slots.page" class="health-sheet-frame">
       <button
-        v-if="resizable"
+        v-if="resizable && !fullscreen"
         type="button"
         class="health-sheet-grip"
         :aria-label="expanded ? '收起面板' : '展开面板'"
@@ -94,8 +155,8 @@ defineExpose({ show, close, focusTitle })
         @lostpointercapture="endDrag"
       ><span aria-hidden="true"></span></button>
       <header class="health-sheet-heading">
-        <button v-if="canGoBack" type="button" class="health-icon-button" aria-label="返回" :disabled="busy" @click="emit('back')">
-          <span aria-hidden="true">‹</span>
+        <button v-if="canGoBack || fullscreen" type="button" class="health-icon-button" aria-label="返回" :disabled="busy" @click="requestBack">
+          <span class="back-mark" aria-hidden="true"></span>
         </button>
         <div class="health-heading-copy">
           <div class="health-title">
@@ -104,11 +165,12 @@ defineExpose({ show, close, focusTitle })
           </div>
           <p v-if="subtitle">{{ subtitle }}</p>
         </div>
-        <button class="health-icon-button" type="button" aria-label="关闭弹窗" :disabled="busy" @click="close">
+        <slot name="header-action" />
+        <button v-if="!canGoBack && !fullscreen" class="health-icon-button" type="button" aria-label="关闭弹窗" :disabled="busy" @click="requestBack">
           <span class="close-mark" aria-hidden="true"></span>
         </button>
       </header>
-      <div class="health-sheet-body">
+      <div ref="body" class="health-sheet-body" :class="{ 'sheet-detail': detail }">
         <slot />
       </div>
       <footer v-if="$slots.footer" class="health-sheet-footer">

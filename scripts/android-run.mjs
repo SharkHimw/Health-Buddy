@@ -2,6 +2,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
+import { findWirelessDevice } from './android-wifi.mjs'
 import config from '../capacitor.config.json' with { type: 'json' }
 
 const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || join(process.env.LOCALAPPDATA, 'Android', 'Sdk')
@@ -10,8 +11,9 @@ const apk = resolve('android/app/build/outputs/apk/debug/app-debug.apk')
 const avdHome = resolve('work/android-avd.local')
 const avdName = 'HealthBuddy_API_37'
 const localAvd = existsSync(join(avdHome, avdName + '.ini'))
-const phone = process.argv.includes('--phone')
-const connectOnly = process.argv.includes('--connect-only')
+const wifi = process.argv.includes('--wifi')
+const phone = wifi || process.argv.includes('--phone')
+const connectOnly = process.argv.includes('--connect-only') || (wifi && !process.argv.includes('--install'))
 const run = (...args) => execFileSync(adb, args, { encoding: 'utf8', timeout: 120000 }).trim()
 
 function findEmulator() {
@@ -43,10 +45,19 @@ async function startEmulator() {
 async function start() {
   if (!existsSync(adb)) throw new Error('找不到 adb.exe，请设置 ANDROID_HOME。')
   if (!connectOnly && !existsSync(apk)) throw new Error('请先运行 npm run android:debug。')
-  // Resolve a single USB device once. Never fall back to an emulator on disconnect.
-  const device = phone ? run('-d', 'get-serialno') : await startEmulator()
+  // Pin the selected transport so that disconnecting never targets another device.
+  let device
+  if (wifi) device = findWirelessDevice(run('devices'))
+  else if (phone) device = run('-d', 'get-serialno')
+  else device = await startEmulator()
   const target = (...args) => run('-s', device, ...args)
+  if (wifi && target('shell', 'getprop', 'ro.kernel.qemu') === '1') {
+    throw new Error('无线目标是模拟器，请连接真机。')
+  }
   console.log('调试设备', phone ? target('shell', 'getprop', 'ro.product.model') : device)
+  if (wifi && connectOnly && !target('shell', 'pm', 'path', config.appId).startsWith('package:')) {
+    throw new Error('手机尚未安装健康伙伴，请先运行 npm run android:wifi -- --install。')
+  }
   const binding = target('reverse', '--list').split(/\r?\n/).find(line => line.split(/\s+/)[1] === 'tcp:8081')
   if (binding && !binding.endsWith(' tcp:8081')) throw new Error('设备 8081 端口已转发至其他服务。')
   if (!connectOnly) {

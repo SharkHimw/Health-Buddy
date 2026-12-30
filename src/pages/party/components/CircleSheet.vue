@@ -9,6 +9,8 @@ const { current: circle, state, busy, change, discover, error } = useCircles()
 const emit = defineEmits(['tell', 'tab', 'workout'])
 const sheet = ref(null)
 const page = ref('')
+const parents = ref([])
+const baseline = ref('')
 const issue = ref('')
 const value = ref(null)
 const code = ref('')
@@ -61,7 +63,37 @@ async function find() {
   }
 }
 
+function snapshot() {
+  const fields = { join: code.value, edit, create: edit, event: meeting, settings: privacy }
+  return JSON.stringify(fields[page.value])
+}
+
+const confirmExit = computed(() => snapshot() !== baseline.value
+  ? { title: '放弃未保存的修改？', message: '离开后，刚才填写的内容不会保存。' } : null)
+
 function open(kind, data) {
+  parents.value = []
+  show(kind, data)
+}
+
+function navigate(kind, data) {
+  parents.value.push({ page: page.value, value: value.value, baseline: baseline.value, offset: sheet.value.scrollTop() })
+  show(kind, data)
+}
+
+function back() {
+  const parent = parents.value.pop()
+  if (!parent) return sheet.value.close()
+  ++queryVersion
+  page.value = parent.page
+  value.value = parent.value
+  baseline.value = parent.baseline
+  issue.value = ''
+  if (page.value === 'discover' && searching.value) void find()
+  sheet.value.focusTitle(parent.offset)
+}
+
+function show(kind, data) {
   ++queryVersion
   page.value = kind
   issue.value = ''
@@ -87,6 +119,7 @@ function open(kind, data) {
       start: (hour >= 24 ? '08' : String(hour).padStart(2, '0')) + ':00', workout: 'walk', minutes: 20,
     })
   }
+  baseline.value = snapshot()
   nextTick(() => sheet.value?.show())
 }
 defineExpose({ open })
@@ -123,7 +156,11 @@ function submit() {
     case 'edit': {
       const creating = page.value === 'create'
       return send(creating ? '' : base, creating ? 'POST' : 'PUT',
-        { ...edit, listed: listedAllowed.value && edit.listed }, () => creating ? open('invite') : finish('圈子已更新'))
+        { ...edit, listed: listedAllowed.value && edit.listed }, () => {
+          if (creating) open('invite')
+          else if (parents.value.length) back()
+          else finish('圈子已更新')
+        })
     }
     case 'join': return send('/join', 'POST', { code: code.value.trim().toUpperCase() }, () => finish('已加入圈子'))
     case 'settings': return send(base + '/privacy', 'PUT', privacy, () => finish('分享设置已保存'))
@@ -133,7 +170,7 @@ function submit() {
     case 'transfer': return send(base + '/owner/' + value.value, 'PUT', undefined, () => finish('已转让圈主'))
     case 'leave': return send(member + circle.value.me, 'DELETE', undefined, () => finish('已退出圈子'))
     case 'dissolve': return send(base, 'DELETE', undefined, () => finish('圈子已解散'))
-    case 'rotate': return send(base + '/invite', 'POST', undefined, () => open('invite'))
+    case 'rotate': return send(base + '/invite', 'POST', undefined, () => { copied.value = false; back() })
   }
 }
 function startWorkout(type) {
@@ -155,7 +192,8 @@ async function copyInvite() {
 </script>
 
 <template>
-  <HealthSheet ref="sheet" class="pc-sheet" :title="titles[page] || '伙伴圈'" :busy="busy" dismissible
+  <HealthSheet ref="sheet" class="pc-sheet" :title="titles[page] || '伙伴圈'" :busy="busy" :dismissible="!confirmation"
+    :can-go-back="!!parents.length" :confirm-exit="confirmExit" @back="back"
     @closed="page = ''; ++queryVersion">
     <form id="pc-form" class="pc-form" :inert="busy" @submit.prevent="submit">
       <template v-if="page === 'create' || page === 'edit'">
@@ -179,7 +217,7 @@ async function copyInvite() {
       <template v-else-if="page === 'join'">
         <label>圈子邀请码<input v-model.trim="code" autocapitalize="characters" autocomplete="off" maxlength="10" required placeholder="输入 10 位邀请码" /></label>
         <small>加入后，圈内可见你的昵称和宠物。入圈后的运动会计入集体人次，个人打卡和里程默认不分享。</small>
-        <button type="button" class="pc-link" @click="open('discover')">没有邀请码？发现公开招募的圈子 ›</button>
+        <button type="button" class="pc-link" @click="navigate('discover')">没有邀请码？发现公开招募的圈子 ›</button>
       </template>
       <template v-else-if="page === 'discover'">
         <div class="pc-row">
@@ -193,7 +231,7 @@ async function copyInvite() {
           <div class="pc-grow"><b>{{ group.name }}</b><small>{{ group.kind }}圈 · {{ group.count }} 人 {{ group.intro }}</small></div>
           <button type="button" class="pc-link" :disabled="busy" @click="send('/' + group.id + '/application','PUT',{on: !group.pending},find)">{{ group.pending ? '撤回申请' : '申请加入' }}</button>
         </div>
-        <button class="pc-btn" type="button" @click="open('create')">创建自己的圈子</button>
+        <button class="pc-btn" type="button" @click="navigate('create')">创建自己的圈子</button>
       </template>
       <template v-else-if="page === 'switch'">
         <small>选中的常用圈子会同步展示在记录页和集市。</small>
@@ -203,32 +241,32 @@ async function copyInvite() {
           <span>{{ group.id === circle.id ? '当前' : group.kind + '圈' }}</span>
         </button>
         <div class="pc-row">
-          <button type="button" class="pc-btn" @click="open('join')">邀请码加入</button>
-          <button type="button" class="pc-btn main" @click="open('create')">创建圈子</button>
+          <button type="button" class="pc-btn" @click="navigate('join')">邀请码加入</button>
+          <button type="button" class="pc-btn main" @click="navigate('create')">创建圈子</button>
         </div>
-        <button type="button" class="pc-link" @click="open('discover')">发现圈子 ›</button>
+        <button type="button" class="pc-link" @click="navigate('discover')">发现圈子 ›</button>
       </template>
       <template v-else-if="page === 'invite' && circle?.invite">
         <b>{{ circle.settings.name }}</b>
         <div class="pc-code">{{ circle.invite }}</div>
         <small>请只发给信任的伙伴。对方打开「伙伴圈」，选「邀请码加入」即可直接进入。已有圈子时先点右上角切换按钮。</small>
         <button type="button" class="pc-btn main" @click="copyInvite">{{ copied ? '已复制邀请码' : '复制邀请码' }}</button>
-        <button type="button" class="pc-link" @click="open('rotate')">更换邀请码</button>
+        <button type="button" class="pc-link" @click="navigate('rotate')">更换邀请码</button>
       </template>
       <template v-else-if="page === 'settings' && circle">
         <div class="pc-row pc-between"><b class="pc-grow">{{ circle.settings.name }}</b>
-          <button type="button" v-if="circle.invite" class="pc-link" @click="open('edit')">编辑圈子 ›</button>
+          <button type="button" v-if="circle.invite" class="pc-link" @click="navigate('edit')">编辑圈子 ›</button>
         </div>
         <p>{{ circle.settings.kind }}圈 · {{ circle.members.length }} 人 · {{ circle.settings.listed ? '公开招募' : '仅限邀请' }}</p>
         <small>按北京时间，入圈后每天步行和跑步累计满 5 分钟算 1 次，周一重新累计。打卡会计入集体进度。</small>
         <label class="pc-check"><input v-model="privacy.days" type="checkbox" />在圈内展示本周打卡日期与次数</label>
         <label class="pc-check"><input v-model="privacy.km" type="checkbox" />将我的本周里程计入共同里程</label>
         <small>同时开启两项后，动态会显示每日里程。修改对本周已有记录同样生效。圈内不会展示轨迹、准确运动时间和私人计划。</small>
-        <button class="pc-link danger" type="button" @click="open(circle.invite ? 'dissolve' : 'leave')">{{ circle.invite ? '解散圈子' : '退出圈子' }}</button>
+        <button class="pc-link danger" type="button" @click="navigate(circle.invite ? 'dissolve' : 'leave')">{{ circle.invite ? '解散圈子' : '退出圈子' }}</button>
       </template>
       <template v-else-if="page === 'inbox' && circle">
         <b>{{ circle.settings.name }}</b>
-        <button type="button" v-if="otherUnread" class="pc-link" @click="open('switch')">其他圈子也有新消息 ›</button>
+        <button type="button" v-if="otherUnread" class="pc-link" @click="navigate('switch')">其他圈子也有新消息 ›</button>
         <div v-for="request in circle.requests" :key="request.id" class="pc-row">
           <span class="pc-grow">{{ request.name }} 申请入圈</span>
           <button type="button" class="pc-link" :disabled="busy" @click="review(request,false)">拒绝</button>
@@ -249,8 +287,8 @@ async function copyInvite() {
         <template v-if="circle.me !== currentPerson.id">
           <button v-if="currentPerson.pet" type="button" :disabled="busy" class="pc-btn main" :aria-pressed="currentPerson.patted" @click="pat(currentPerson)">{{ currentPerson.patted ? '今天摸过啦 · 撤回' : '摸摸它' }}</button>
           <div v-if="circle.invite" class="pc-row pc-between">
-            <button class="pc-link" type="button" @click="open('transfer',currentPerson.id)">转让圈主</button>
-            <button class="pc-link danger" type="button" @click="open('remove',currentPerson.id)">移除伙伴</button>
+            <button class="pc-link" type="button" @click="navigate('transfer',currentPerson.id)">转让圈主</button>
+            <button class="pc-link danger" type="button" @click="navigate('remove',currentPerson.id)">移除伙伴</button>
           </div>
         </template>
       </template>
@@ -274,6 +312,7 @@ async function copyInvite() {
     </form>
     <p v-if="issue" class="pc-error" role="alert">{{ issue }}</p>
     <template #footer v-if="submitLabel">
+      <button v-if="confirmation" type="button" class="pc-btn" :disabled="busy" @click="sheet.requestBack()">取消</button>
       <button type="submit" form="pc-form" class="pc-btn main" :class="{ destructive: !!confirmation }" :disabled="busy">{{ busy ? '正在提交…' : submitLabel }}</button>
     </template>
   </HealthSheet>

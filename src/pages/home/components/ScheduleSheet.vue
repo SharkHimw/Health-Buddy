@@ -1,12 +1,12 @@
 <script setup>
 import { computed, defineAsyncComponent, ref, useId, watch } from 'vue'
 import HealthSheet from '../../../components/shared/HealthSheet.vue'
-import ScheduleActionPicker from './ScheduleActionPicker.vue'
 import calendarIcon from '../../../assets/calendar.svg'
 import { scheduleActivities } from '../../../data/schedule.js'
 import { useScheduleReminders } from '../../../data/scheduleReminders.js'
 import PetImage from '../../../components/shared/PetImage.vue'
 
+const ScheduleActionPicker = defineAsyncComponent(() => import('./ScheduleActionPicker.vue'))
 const SmartWorkoutSheet = defineAsyncComponent(() => import('./SmartWorkoutSheet.vue'))
 const props = defineProps({
   schedule: { type: Object, required: true },
@@ -35,6 +35,7 @@ const name = ref('')
 const selectedId = ref(null)
 const notice = ref('')
 const draft = ref(null)
+const originalSlot = ref('')
 const confirmingDelete = ref(false)
 const error = ref('')
 const items = computed(() => props.schedule.timeline.value)
@@ -98,6 +99,12 @@ function templateSummary(slots) {
 
 const planner = ref(null)
 const planning = computed(() => view.value === 'planner')
+const confirmExit = computed(() => {
+  if (confirmingDelete.value || (planning.value && planner.value?.previewing)) return null
+  const changed = draft.value ? originalSlot.value !== JSON.stringify(draft.value)
+    : planning.value ? planner.value?.dirty : view.value === 'name' && name.value.trim()
+  return changed ? { title: '放弃这次编辑？', message: '刚才填写的内容不会保存，原时间表保持不变。' } : null
+})
 function open(smart = false) {
   show(smart === true ? 'planner' : 'today')
   sheet.value.show()
@@ -108,7 +115,8 @@ function planned(count) {
 }
 
 function back() {
-  if (planning.value && planner.value?.previewing) planner.value.back()
+  if (confirmingDelete.value) confirmingDelete.value = false
+  else if (planning.value && planner.value?.previewing) planner.value.back()
   else show(planning.value ? 'today' : previousTab.value)
 }
 
@@ -130,6 +138,7 @@ function edit(item, startNew = false) {
     repeat: item ? item.repeat === true : props.repeatDaily,
     wasRepeating: item?.repeat === true,
   }
+  originalSlot.value = JSON.stringify(draft.value)
 }
 
 function save() {
@@ -201,13 +210,16 @@ defineExpose({ open })
   <HealthSheet
     ref="sheet"
     class="schedule-sheet"
-    :class="{ 'schedule-editor': draft, 'schedule-planning': planning }"
+    :class="{ 'schedule-planning': planning }"
     :title="planning ? (planner?.previewing ? '今日运动安排' : '智能安排运动') : title"
     :subtitle="planning ? '' : dateLabel"
     :help="helpTopic"
     :busy="planning && planner?.busy"
     :can-go-back="!mainView"
-    resizable
+    :fullscreen="planning"
+    :confirm-exit="confirmExit"
+    :dismissible="mainView"
+    :resizable="mainView"
     @closed="planning && show('today')"
     @back="back"
   >
@@ -372,7 +384,6 @@ defineExpose({ open })
         <button type="button" class="sheet-button danger" @click="remove">确认删除</button>
       </template>
       <template v-else-if="view === 'name'">
-        <button type="button" class="sheet-button" @click="show('today')">取消</button>
         <button type="submit" class="sheet-button primary" :form="formId" :disabled="!name.trim()">{{ existing ? '确认覆盖' : '保存' }}</button>
       </template>
       <template v-else-if="view === 'preview' && selected">
@@ -381,7 +392,6 @@ defineExpose({ open })
       </template>
       <template v-else-if="draft">
         <button v-if="draft.id" type="button" class="delete-link" @click="confirmingDelete = true">删除时段</button>
-        <button type="button" class="sheet-button" @click="show(previousTab)">取消</button>
         <button type="submit" class="sheet-button primary" :form="formId">保存时段</button>
       </template>
       <div v-else-if="view === 'today'" class="today-actions" :class="{ compact: (hasSlots || drafting) && !(drafting && missing.length) }">
@@ -411,10 +421,8 @@ defineExpose({ open })
 </template>
 
 <style scoped>
-.schedule-sheet.health-sheet--resizable { --sheet-compact: 69dvh; text-align: start; }
-.schedule-editor.health-sheet--resizable { --sheet-compact: 82dvh; }
-.schedule-planning.health-sheet--resizable { --sheet-compact: 93dvh; --sheet-expanded: 96dvh; }
-.schedule-sheet.schedule-planning :deep(.health-sheet-grip) { min-height: 34px; }
+.schedule-sheet { text-align: start; }
+.schedule-sheet.health-sheet--resizable { --sheet-compact: 69dvh; }
 @media (max-width: 365px) {
   .schedule-planning :deep(.health-sheet-heading) { padding-inline: 12px; gap: 6px; }
   .schedule-planning :deep(.health-heading-copy h2) { font-size: 19px; }

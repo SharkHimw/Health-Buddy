@@ -26,6 +26,7 @@ function forwardAction(action, label, payload) {
 }
 
 defineExpose({
+  backFromWorkout: () => workout.value.goBack(),
   openWorkout: type => workout.value.open(type),
   selectPlan: id => plans.value.selectPlan(id),
 })

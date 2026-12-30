@@ -94,9 +94,10 @@ async function apply() {
     void refresh()
   }
 }
-function escape(e) {
-  if (e.key === 'Escape' && !busy.value) emit('back')
+function back() {
+  if (!busy.value) emit('back')
 }
+defineExpose({ back })
 watch(tab, () => nextTick(() => grid.value?.scrollTo(0,0)))
 onMounted(() => {
   if (props.focusCode && choice.value?.code === props.focusCode) {
@@ -104,10 +105,8 @@ onMounted(() => {
     grid.value?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block:'nearest' })
   }
   title.value.focus({preventScroll:true})
-  window.addEventListener('keydown',escape)
 })
 onUnmounted(() => {
-  window.removeEventListener('keydown',escape)
   clearTimeout(timer)
 })
 </script>
@@ -115,7 +114,7 @@ onUnmounted(() => {
 <template>
   <section class="backpack" aria-labelledby="backpack-title">
     <header>
-      <CampusBack label="上一页" @back="emit('back')" />
+      <CampusBack label="上一页" @back="back" />
       <h1 id="backpack-title" ref="title" tabindex="-1">我的背包</h1>
       <button class="store" type="button" @click="emit('market')"><img :src="shop" alt="" />去集市</button>
     </header>

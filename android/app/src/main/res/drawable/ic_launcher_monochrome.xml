@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- goose-leaf-v2.svg: center the 72dp artwork on the 108dp adaptive canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1881" android:viewportHeight="1881">
+    <group android:translateX="313.5" android:translateY="313.5">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M960 395C978 417 996 424 1018 432C1040 440 1038 458 1019 470C997 484 953 486 910 473Z"/>
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+            android:pathData="M620 216C667 254 715 239 766 239C868 239 948 306 962 397Q963 403 960 409L923 470Q920 475 913 477C881 486 855 480 835 494C812 510 824 543 858 568C925 617 959 674 959 748C959 893 791 1024 614 1024C371 1024 201 811 201 610C201 538 218 518 244 542C301 595 362 572 422 548C550 497 710 574 795 695C759 578 602 546 602 423C602 361 640 311 703 289C660 289 618 270 602 238C592 218 603 203 620 216Z M298 681C410 742 495 615 613 615C693 615 774 660 795 695C788 736 680 839 550 839C446 839 338 759 298 681Z M838 390a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"/>
+    </group>
+</vector>

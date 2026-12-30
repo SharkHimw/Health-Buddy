@@ -20,6 +20,7 @@ import { createShopApi } from '../api/shop.js'
 import { createShopState } from '../data/shop.js'
 import { authKey } from '../data/auth.js'
 import { createTheme, themeKey } from '../data/theme.js'
+import { useSystemBack } from '../components/shared/useSystemBack.js'
 import { helpKey } from '../data/helpKey.js'
 import { petAppearanceKey, petChoices } from '../data/pets.js'
 import HomePage from '../pages/home/home.vue'
@@ -169,7 +170,7 @@ onMounted(() => {
       || bag.equipped.value.head || bag.equipped.value.neck
       || !['awake', 'idle'].includes(props.petAnimationState) || scheduledPose.value || showWorkout.value) return
     looking.value = true
-    returnTimer = setTimeout(() => { looking.value = false }, { baby: 2550, youth: 3200, adult: 1600 }[pet.stage])
+    returnTimer = setTimeout(() => { looking.value = false }, { baby: 3200, youth: 2800, adult: 4000 }[pet.stage])
   }, 28000)
 })
 onUnmounted(() => { clearInterval(glanceTimer); clearTimeout(returnTimer); requestId++ })
@@ -202,6 +203,19 @@ watch([activePage, campusScreen, log.entries, log.today], () => {
   if (campusScreen.value || ['records', 'shop'].includes(activePage.value)) void circles.refresh()
 })
 const shopEntry = ref(null)
+const shopFlow = ref(null)
+const inventoryView = ref(null)
+
+useSystemBack(() => {
+  if (helpTopic.value) helpTopic.value = ''
+  else if (shopEntry.value) shopFlow.value ? shopFlow.value.back() : closeShop()
+  else if (inventoryTab.value) inventoryView.value ? inventoryView.value.back() : closeBag()
+  else if (campusScreen.value) closeCampus()
+  else if (showWorkout.value) homePage.value.backFromWorkout()
+  else if (activePage.value !== 'home') selectTab({ id: 'home' })
+  else return false
+  return true
+})
 let shopLauncher = null
 let campusLauncher = null
 const activeTabIndex = computed(() => navigation.findIndex(item => item.id === activePage.value))
@@ -561,10 +575,10 @@ function openAction(action, label, payload) {
 
     <Transition name="campus-overlay" @before-leave="element => { element.inert = true }">
       <div v-if="inventoryTab" class="campus-overlay">
-        <InventoryView :focus-code="inventoryFocus" :initial="inventoryTab" :pet="pet" @back="closeBag" @market="browseVirtual" />
+        <InventoryView ref="inventoryView" :focus-code="inventoryFocus" :initial="inventoryTab" :pet="pet" @back="closeBag" @market="browseVirtual" />
       </div>
     </Transition>
-    <ShopFlow v-if="shopEntry" :entry="shopEntry" :shop="shop" @exit="closeShop" @browse="browseShop" />
+    <ShopFlow v-if="shopEntry" ref="shopFlow" :entry="shopEntry" :shop="shop" @exit="closeShop" @browse="browseShop" />
     <NameEditor ref="nameEditor" :busy="savingProfile" :error="profileError" @save="saveNames" />
     <AccountSheet ref="accountSheet" :user="user" :busy="loggingOut" @edit="editNames" @logout="logout" />
     <GrowthSheet ref="growthSheet" :pet="pet" :diary="diary" :failed="growthError" :previewing="previewGrowth !== null" @retry="refreshGrowth()" />

@@ -93,8 +93,13 @@ function showScreen(destination) {
   void focusHeading()
 }
 
+defineExpose({ back })
 function back() {
   if (busy.value) return
+  if (confirmingCancel.value) {
+    confirmingCancel.value = false
+    return
+  }
   if (screen.value === 'checkout' || (screen.value === 'orders' && ordersFromCart.value)) {
     ordersFromCart.value = false
     showScreen('cart')
@@ -206,7 +211,7 @@ onUnmounted(() => { ++readVersion })
 </script>
 
 <template>
-  <section class="shop-flow" aria-labelledby="shop-flow-title" @keydown.esc.stop="back">
+  <section class="shop-flow" aria-labelledby="shop-flow-title">
     <header class="shop-bar">
       <button type="button" class="shop-back" :disabled="busy" @click="back" aria-label="返回上一页">
         <span aria-hidden="true"></span>

@@ -203,9 +203,9 @@ const petStats = computed(() => {
   grid-template-rows: minmax(var(--speech-bottom), max-content) 1fr;
   min-width: 0;
 }
-/* 不同成长阶段的头顶高度不同，转头时小鹅还会站直。 */
+/* 不同成长阶段按静止时的身高留白，转头时保持气泡位置不变。 */
 .pet-column:has([data-pet-stage="baby"]) { --speech-bottom: 80px; }
-.pet-column:has([data-animation-state="looking"]) { --speech-bottom: 44px; --jump-height: -5%; }
+.pet-column:has([data-pet-stage="adult"]) { --speech-bottom: 56px; }
 .pet-column:not([data-species="GOOSE"]) { --speech-bottom: 40px; }
 .pet-column:has(.scheduled-workout) { --speech-bottom: 48px; --jump-height: -3%; }
 .speech {
@@ -231,6 +231,10 @@ const petStats = computed(() => {
 .scheduled-workout { flex: none; min-height: 48px; padding: 0 4px; border-radius: 9px; color: var(--deep-leaf); background: transparent; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .pet-identity { grid-area: 1 / 1 / -1 / 2; align-self: start; z-index: 1; min-width: 0; margin-top: 34px; padding-left: 8px; pointer-events: none; }
 .pet-column:not([data-species="GOOSE"]) .pet-identity { margin-top: 18px; }
+/* 短屏中回头的喙尖靠近等级标签，提前为整个动作留出空间。 */
+@media (max-height: 850px), (max-width: 390px) {
+  .pet-column:has([data-pet-stage="youth"], [data-pet-stage="adult"]) .pet-identity { margin-top: 16px; }
+}
 .pet-column:has(.scheduled-workout) .pet-identity { margin-top: 48px; }
 .pet-name-row { display: flex; align-items: center; }
 .pet-identity h1 { margin: 0 2px 0 0; min-width: 0; color: var(--ink); font: 800 clamp(24px, 7cqi, 34px)/1.2 'PingFang SC', 'Microsoft YaHei', sans-serif; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }

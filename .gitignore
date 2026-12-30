@@ -25,6 +25,10 @@ application-local.properties
 *.p12
 *.jks
 /GitHub-Upload.cmd
+/Publish-Health-Buddy.cmd
+/*.doc
+/*.docx
+*.keystore
 
 # Editor directories and files
 .vscode/*

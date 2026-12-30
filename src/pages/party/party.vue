@@ -38,17 +38,12 @@ async function act(path, method, body, success) {
 function reload() {
   if (!document.hidden && !loading.value && !root.value?.querySelector('dialog[open]')) void refresh()
 }
-function escape(e) {
-  if (e.key === 'Escape' && !root.value?.querySelector('dialog[open]')) emit('back')
-}
 onMounted(() => {
   root.value.querySelector('h1')?.focus({ preventScroll:true })
-  window.addEventListener('keydown', escape)
   document.addEventListener('visibilitychange', reload)
   poll = setInterval(reload, 30000)
 })
 onUnmounted(() => {
-  window.removeEventListener('keydown', escape)
   document.removeEventListener('visibilitychange', reload)
   clearTimeout(timeout)
   clearInterval(poll)

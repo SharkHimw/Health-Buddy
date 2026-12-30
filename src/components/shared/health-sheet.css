@@ -82,6 +82,7 @@
   color: var(--sheet-action);
   font: 25px/1 'Segoe UI', sans-serif;
 }
+.health-sheet .back-mark,
 .health-sheet .close-mark {
   display: block;
   width: 20px;
@@ -89,10 +90,34 @@
   background: currentColor;
   mask: url('../../assets/plan-survey/close.svg') center / contain no-repeat;
 }
+.health-sheet .back-mark { mask-image: url('../../assets/plan-survey/back.svg'); }
+.health-sheet--full {
+  --sheet-limit: 100dvh;
+  height: var(--sheet-limit);
+  border: 0;
+  border-radius: 0;
+}
+.health-sheet--full .health-sheet-frame { height: 100%; max-height: none; }
+.health-sheet--full .health-sheet-heading { padding-top: max(12px, env(safe-area-inset-top)); }
+.health-sheet-footer > .primary:only-child { flex: 1; }
+.health-sheet[open]:has(.sheet-confirm) { display: grid; align-items: center; }
+.sheet-confirm { min-height: 0; padding: 16px 18px max(14px, env(safe-area-inset-bottom)); overflow: auto; text-align: start; }
+.sheet-confirm h2 { margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--sheet-line); font-size: 21px; font-weight: 820; outline: none; }
+.sheet-confirm p { margin: 14px 0 20px; padding: 14px; border-radius: 15px; background: var(--sheet-wash); color: var(--sheet-subtle); font-size: 14px; line-height: 1.6; }
+.sheet-confirm strong { display: block; margin-bottom: 6px; color: var(--sheet-ink); font-size: 17px; }
+.health-sheet--full:has(.sheet-confirm) { background: var(--sheet-wash); }
+.health-sheet--full .sheet-confirm { background: var(--sheet-surface); border-radius: 22px; margin-inline: 12px; padding-inline: 14px; }
+.sheet-confirm div { display: flex; flex-wrap: wrap; gap: 8px; }
+.sheet-confirm .sheet-button { flex: 1; padding-inline: 6px; white-space: nowrap; }
+.sheet-confirm .sheet-button:first-child:nth-last-child(2) { flex: 0 0 32%; }
+@media (prefers-reduced-motion: no-preference) {
+  .health-sheet--full[open] { animation: health-page-in 240ms ease-out; }
+  .health-sheet-body.sheet-detail { animation: health-page-in 200ms ease-out; }
+}
+@keyframes health-page-in { from { opacity: .4; transform: translateX(32px); } }
 .health-sheet-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 18px 18px; }
 .health-sheet-body:last-child { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
 .health-sheet-footer { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 7px; padding: 10px 18px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--sheet-line); }
-.health-sheet--resizable .health-sheet-footer > .primary:only-child { flex: 1; }
 .health-sheet .sheet-button {
   min-height: 44px;
   padding: 7px 16px;

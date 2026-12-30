@@ -80,7 +80,8 @@ onMounted(() => {
     frame.value.style.setProperty('--closed-width', rect.width + 'px')
     anchor.setAttribute('data-pulled', '')
   }
-  drawer.value.showModal()
+  if (anchor) drawer.value.showModal()
+  else nextTick(() => heading.value?.focus({ preventScroll: true }))
   // 先将面板停在手机左边界，标签与原按钮重合，再一同滑入。
   frame.value.getBoundingClientRect()
   shown.value = true
@@ -103,26 +104,33 @@ async function close(review = false) {
   await nextTick()
   await Promise.allSettled(frame.value.getAnimations().map(animation => animation.finished))
   props.anchor?.removeAttribute('data-pulled')
-  drawer.value?.close()
+  if (props.anchor) drawer.value?.close()
   emit('closed')
   if (draft) emit('review', draft)
 }
+
+function previous() {
+  if (step.value) go(step.value - 1)
+  else close()
+}
+
+defineExpose({ previous })
 </script>
 
 <template>
-  <dialog ref="drawer" class="survey" :class="{ shown }" aria-label="计划问卷"
-    @cancel.prevent="close()" @click.self="close()">
+  <component :is="anchor ? 'dialog' : 'section'" ref="drawer" class="survey" :class="{ shown, inline: !anchor }" aria-label="计划问卷"
+    @cancel.prevent="previous" @click.self="close()">
     <div ref="frame" class="frame">
       <SurveyTab v-if="anchor" pulled :class="{ open: shown }" @click="close()" />
       <header>
-        <button type="button" aria-label="上一题" :disabled="!step" @click="go(step - 1)">
+        <button type="button" :aria-label="step ? '上一题' : '返回'" :disabled="!!anchor && !step" @click="previous">
           <img :src="backIcon" alt="" />
         </button>
         <div class="meter">
           <div><b>{{ reviewing ? '一周参考计划' : '计划问卷' }}</b><span>{{ reviewing ? '已完成' : (step + 1) + ' / ' + questions.length }}</span></div>
           <progress aria-label="问卷完成进度" :value="completed" :max="questions.length" />
         </div>
-        <button type="button" aria-label="关闭问卷" @click="close()">
+        <button v-if="anchor || step" type="button" aria-label="关闭问卷" @click="close()">
           <img :src="closeIcon" alt="" />
         </button>
       </header>
@@ -174,7 +182,7 @@ async function close(review = false) {
         </button>
       </footer>
     </div>
-  </dialog>
+  </component>
 </template>
 
 <style scoped>
@@ -196,6 +204,8 @@ async function close(review = false) {
   background: transparent;
   text-align: left;
 }
+.survey.inline { position: absolute; --tab-width: 0px; }
+.inline .frame { border-radius: 0; }
 .survey::backdrop { background: transparent; }
 .survey.shown { background: #25352d60; }
 .frame {

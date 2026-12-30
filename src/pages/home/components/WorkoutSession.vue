@@ -202,12 +202,12 @@ onUnmounted(() => {
   stopTimer()
   sensors.stop()
 })
-defineExpose({ open, updateMetrics })
+defineExpose({ open, updateMetrics, goBack })
 </script>
 
 <template>
   <Transition name="workout">
-    <section v-if="phase === 'active' || paused" class="workout-card" aria-labelledby="workout-status" @keydown.esc="expanded = false">
+    <section v-if="phase === 'active' || paused" class="workout-card" aria-labelledby="workout-status">
       <div class="map-area">
         <WorkoutMap v-if="route.length" :route="route" :pose="pose" :tracking="tracking"
           :online="online" :expanded="expanded" @expand="expanded = !expanded" />

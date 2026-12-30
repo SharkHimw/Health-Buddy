@@ -13,8 +13,14 @@ const log = useHealthLog()
 const sheet = ref(null)
 const PlanSurvey = defineAsyncComponent(() => import('../../pages/home/components/PlanSurvey.vue'))
 const survey = shallowRef(null)
+const questionnaire = ref(null)
+const inlineSurvey = computed(() => survey.value && !survey.value.anchor)
+let listOffset = 0
+let detailOffset = 0
+let surveyOffset = 0
 
 function openSurvey(anchor = null) {
+  if (!anchor) surveyOffset = sheet.value.scrollTop()
   survey.value = { anchor }
 }
 const mode = ref('list')
@@ -26,7 +32,6 @@ const removing = ref(false)
 const kind = ref('week')
 const formError = ref('')
 const saving = ref(false)
-const form = ref(null)
 const weekOptions = ref([])
 const weekdayLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
 const periodOptions = [
@@ -65,6 +70,30 @@ const visiblePlans = computed(() => {
   return tab.value === 'day' ? [...log.todayPlans.value.filter(plan => plan.weekPlanId), ...saved] : saved
 })
 const formOpen = computed(() => ['today', 'large', 'edit'].includes(mode.value))
+// 草稿只保留在当前账号的界面会话中，避免把任务内容存到共享设备。
+const drafts = new Map()
+const draftKey = ref('')
+const restored = ref(false)
+const baseline = ref('')
+function snapshot() {
+  return JSON.stringify({ kind: kind.value, week, single: single.value, stage })
+}
+
+const confirmExit = computed(() => {
+  if (inlineSurvey.value || !formOpen.value || snapshot() === baseline.value) return null
+  const canKeep = Boolean(draftKey.value)
+  return {
+    title: canKeep ? '要保留这份草稿吗？' : '放弃未保存的修改？',
+    message: canKeep ? '下次从这里打开时可以接着写。刷新页面或退出账号后，草稿会清除。' :
+      chatEditor.value ? '返回后聊天中的原计划保持不变。' : '已填写的内容将丢失。',
+    keep: canKeep ? '保留草稿' : '',
+  }
+})
+
+function keepDraft() {
+  drafts.set(draftKey.value, { content: snapshot(), createId })
+}
+
 const scheduleForm = computed(() => kind.value === 'week' && (mode.value === 'large' || !!editing.value?.tasks))
 const stageForm = computed(() => kind.value === 'stage')
 const singleHasWindows = computed(() => !stageForm.value || !!editing.value?.mealWindows?.length)
@@ -93,13 +122,15 @@ function openSaved(id) {
   const plan = log.plans.value.find(item => item.id === id)
   if (!plan) return openManager()
   tab.value = plan.period
+  mode.value = 'list'
   sheet.value.show()
-  selectPlan(plan)
+  selectPlan(plan, 0)
 }
 
 function openManager(period = 'day') {
   chatEditor.value = null
   mode.value = 'list'
+  selectedId.value = null
   tab.value = period
   sheet.value.show()
   log.refresh()
@@ -109,6 +140,10 @@ function openForm(nextMode, plan = null, fromList = false, draft = null) {
   if (plan?.weekPlanId) plan = log.plans.value.find(item => item.id === plan.weekPlanId)
   if (nextMode === 'edit' && !plan) return
   chatEditor.value = null
+  if (fromList) {
+    if (nextMode === 'edit') detailOffset = sheet.value.scrollTop()
+    else listOffset = sheet.value.scrollTop()
+  }
   mode.value = nextMode
   editing.value = plan
   cameFromList.value = fromList
@@ -131,13 +166,31 @@ function openForm(nextMode, plan = null, fromList = false, draft = null) {
   })
   single.value = taskDraft(initial, Boolean(draft))
   Object.assign(stage, { startDate: initial?.startDate ?? localDay(now), endDate: initial?.endDate ?? '' })
+  // 已保存的计划有新版本时，不用旧草稿覆盖它。
+  if (plan && kind.value !== 'day') draftKey.value = `edit:${plan.id}:${plan.revision}`
+  else draftKey.value = nextMode === 'large' ? (fromList ? tab.value : 'large') : ''
+  const saved = !draft && drafts.get(draftKey.value)
+  restored.value = Boolean(saved)
+  if (saved) {
+    const data = JSON.parse(saved.content)
+    kind.value = data.kind
+    single.value = data.single
+    Object.assign(week, data.week)
+    Object.assign(stage, data.stage)
+    createId = saved.createId
+    drafts.delete(draftKey.value)
+  }
+  baseline.value = draft || saved ? '' : snapshot()
   sheet.value.show()
-  nextTick(() => { if (form.value) form.value.parentElement.scrollTop = 0 })
 }
 
 function openDraft(draft, bridge = null) {
   openForm('large', null, false, draft)
   chatEditor.value = bridge
+  if (bridge) {
+    draftKey.value = ''
+    baseline.value = snapshot()
+  }
 }
 
 function editorPayload() {
@@ -152,20 +205,29 @@ function returnToChat() {
   } catch (failure) { formError.value = failure.message }
 }
 
-function finishEditor() {
-  const bridge = chatEditor.value
-  chatEditor.value = null
-  if (bridge) {
-    try { bridge.apply(editorPayload()) }
-    catch (failure) { bridge.failed(failure.message) }
-  }
+function back() {
+  if (inlineSurvey.value) return questionnaire.value?.previous()
+  if (removing.value) {
+    removing.value = false
+    formError.value = ''
+  } else if (mode.value === 'edit') {
+    mode.value = 'detail'
+    formError.value = ''
+    sheet.value.focusTitle(detailOffset)
+  } else backToList()
+}
+
+function closeSurvey() {
+  survey.value = null
+  sheet.value.focusTitle(surveyOffset, '.survey-link')
 }
 
 function localDay(date) {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
 }
 
-function selectPlan(plan) {
+function selectPlan(plan, offset = sheet.value.scrollTop()) {
+  listOffset = offset
   selectedId.value = plan.id
   removing.value = false
   formError.value = ''
@@ -177,7 +239,7 @@ function backToList() {
   mode.value = 'list'
   removing.value = false
   formError.value = ''
-  sheet.value.focusTitle()
+  sheet.value.focusTitle(listOffset, '.current-plan')
 }
 
 function addTask() {
@@ -220,8 +282,8 @@ async function submitPlan() {
     emit('saved', id)
     emit('notice', mode.value === 'edit' ? '计划已更新' : period === 'week' ? '周计划已创建' : period === 'stage' ? '阶段目标已创建' : '今日任务已添加')
     if (cameFromList.value) {
-      tab.value = period
-      backToList()
+      if (mode.value !== 'edit') tab.value = period
+      back()
     } else {
       sheet.value.close()
     }
@@ -275,13 +337,22 @@ defineExpose({ openSaved, openManager, openForm, openDraft, openSurvey })
 <template>
   <HealthSheet
     ref="sheet"
-    :title="mode === 'large' && cameFromList ? creationLabels[kind] : titles[mode]"
-    :can-go-back="mode === 'detail' || (formOpen && cameFromList)"
+    :title="inlineSurvey ? '计划问卷' : mode === 'large' && cameFromList ? creationLabels[kind] : titles[mode]"
+    :can-go-back="!!inlineSurvey || mode === 'detail' || (formOpen && cameFromList)"
     :busy="saving"
-    :resizable="mode === 'large' || (mode === 'edit' && kind !== 'day')"
-    @back="backToList"
-    @closed="finishEditor"
+    :fullscreen="mode === 'large' || (mode === 'edit' && kind !== 'day')"
+    :detail="mode === 'detail'"
+    :confirm-exit="confirmExit"
+    @keep="keepDraft"
+    @back="back"
+    @closed="chatEditor = null"
   >
+    <template v-if="mode === 'large' && !cameFromList && !chatEditor && log.hasWorkoutTasks.value" #header-action>
+      <button type="button" class="survey-link" :disabled="saving" @click="openSurvey()">计划问卷</button>
+    </template>
+    <template v-if="inlineSurvey" #page>
+      <PlanSurvey ref="questionnaire" @closed="closeSurvey" @review="openDraft" />
+    </template>
     <template v-if="mode === 'list'">
       <div class="sheet-segments" role="group" aria-label="计划分类">
         <button v-for="(label, period) in planPeriods" :key="period" type="button" :aria-pressed="tab === period" @click="tab = period">{{ period === 'day' ? '单日任务' : label }}</button>
@@ -289,7 +360,7 @@ defineExpose({ openSaved, openManager, openForm, openDraft, openSurvey })
 
       <ul v-if="visiblePlans.length" class="sheet-list">
         <li v-for="plan in visiblePlans" :key="plan.id">
-          <button type="button" class="sheet-row" @click="selectPlan(plan)">
+          <button type="button" class="sheet-row" :class="{ 'current-plan': plan.id === selectedId }" @click="selectPlan(plan)">
             <span class="sheet-row-icon"><img :src="planIcon(plan.type)" alt="" /></span>
             <span class="sheet-row-copy">
               <span class="plan-row-title">
@@ -340,12 +411,8 @@ defineExpose({ openSaved, openManager, openForm, openDraft, openSurvey })
       <p v-if="removing" class="sheet-hint" role="status">删除计划会移除它的进度，运动与饮食记录仍可查看。</p>
     </template>
 
-    <form v-else id="health-plan-form" ref="form" class="health-plan-form" @input="formError = ''" @submit.prevent="submitPlan">
-      <button v-if="mode === 'large' && !cameFromList && !chatEditor && log.hasWorkoutTasks.value" type="button"
-        class="survey-link" aria-haspopup="dialog" :disabled="saving" @click="openSurvey()">
-        <img :src="recordIcon" alt="" />
-        <strong>计划问卷</strong><span>帮我安排一周</span><b aria-hidden="true">›</b>
-      </button>
+    <form v-else id="health-plan-form" class="health-plan-form" @input="formError = ''" @submit.prevent="submitPlan">
+      <p v-if="restored" class="sheet-hint" role="status">已恢复上次保留的草稿</p>
       <fieldset v-if="mode === 'large' && !cameFromList" class="plan-group">
         <legend>计划类型<HelpTip label="计划类型" topic="kind" /></legend>
         <div class="choice-grid">
@@ -362,7 +429,10 @@ defineExpose({ openSaved, openManager, openForm, openDraft, openSurvey })
           <div class="choice-grid">
             <label v-for="option in weekOptions" :key="option.start" class="plan-choice week-choice">
               <input v-model="week.weekStart" name="plan-week" type="radio" :value="option.start" :disabled="saving" />
-              <span class="choice-copy"><strong>{{ option.label }}</strong><small>{{ rangeText(option.dates) }}</small></span>
+              <span class="choice-copy"><strong>{{ option.label }}</strong>
+                <small class="long-date">{{ rangeText(option.dates) }}</small>
+                <small class="short-date">{{ option.dates.startDate.slice(5).replace('-', '/') }}–{{ option.dates.endDate.slice(5).replace('-', '/') }}</small>
+              </span>
             </label>
           </div>
         </fieldset>
@@ -432,7 +502,7 @@ defineExpose({ openSaved, openManager, openForm, openDraft, openSurvey })
       </template>
     </template>
   </HealthSheet>
-  <PlanSurvey v-if="survey" :anchor="survey.anchor" @closed="survey = null" @review="openDraft" />
+  <PlanSurvey v-if="survey?.anchor" :anchor="survey.anchor" @closed="survey = null" @review="openDraft" />
 </template>
 
 <style scoped>
@@ -449,10 +519,21 @@ defineExpose({ openSaved, openManager, openForm, openDraft, openSurvey })
 }
 .task-source.from-week { background: var(--sheet-wash); color: var(--sheet-action); }
 .health-plan-form { display: grid; gap: 15px; }
-.survey-link { display: flex; align-items: center; gap: 8px; min-height: 48px; background: var(--sheet-wash); border-radius: 13px; padding: 8px 13px; color: var(--sheet-action); }
-.survey-link img { width: 19px; height: 19px; }
-.survey-link span { margin-left: auto; color: var(--sheet-subtle); font-size: 13px; }
-.survey-link b { font-size: 21px; line-height: 1; }
+.survey-link { min-height: 44px; padding: 8px 12px; border-radius: 13px; background: var(--sheet-wash); color: var(--sheet-action); font-size: 14px; font-weight: 750; }
+.short-date { display: none; }
+@media (max-width: 360px), (max-height: 680px) {
+  .week-choice .long-date { display: none; }
+  .week-choice .short-date { display: inline; }
+  .week-choice .choice-copy { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
+  .week-choice .choice-copy strong { font-size: 12px; }
+  .health-sheet--full :deep(.health-heading-copy h2) { font-size: 19px; }
+  .health-plan-form { gap: 10px; }
+  .health-plan-form .plan-choice { position: relative; display: grid; place-items: center; padding: 5px 2px; text-align: center; }
+  .health-plan-form .plan-choice input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; }
+  .health-plan-form .plan-group legend { margin-bottom: 4px; }
+  .health-plan-form .schedule-task { gap: 7px; }
+  .health-plan-form .weekday-grid span { min-height: 38px; }
+}
 .plan-group { min-width: 0; margin: 0; padding: 0; border: 0; }
 .plan-group legend { margin-bottom: 6px; padding: 0; color: var(--sheet-subtle); font-size: 12px; font-weight: 750; }
 .plan-group legend small { margin-inline-start: 5px; font: inherit; font-weight: 500; }

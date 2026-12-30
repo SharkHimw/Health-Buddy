@@ -21,6 +21,9 @@ const { restored, ...initial } = plannerPreferences(saved, schedule.minutesNow.v
 const prefs = ref(initial)
 const tasks = computed(() => log.todayPlans.value.filter(t => isWorkoutPlan(t.type) && !t.done && t.metric !== 'distance'))
 const taskId = ref(tasks.value[0]?.id ?? '')
+const snapshot = () => JSON.stringify([prefs.value, taskId.value])
+const initialPrefs = snapshot()
+const dirty = computed(() => snapshot() !== initialPrefs)
 const task = computed(() => tasks.value.find(t => t.id === taskId.value))
 const reserved = computed(() => {
   if (!task.value) return 0
@@ -131,7 +134,7 @@ onMounted(() => {
     generate(true)
   }
 })
-defineExpose({ back, busy, error, previewing, primary })
+defineExpose({ back, dirty, busy, error, previewing, primary })
 </script>
 
 <template>

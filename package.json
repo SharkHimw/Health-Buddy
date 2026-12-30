@@ -12,6 +12,7 @@
     "android:debug": "npm run android:sync && cd android && gradlew.bat :app:assembleDebug",
     "android:run": "node scripts/android-run.mjs",
     "android:phone": "node scripts/android-run.mjs --phone",
+    "android:wifi": "node scripts/android-run.mjs --wifi",
     "preview": "vite preview"
   },
   "dependencies": {
