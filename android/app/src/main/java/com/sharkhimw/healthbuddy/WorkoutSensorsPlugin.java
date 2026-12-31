@@ -1,6 +1,8 @@
 package com.sharkhimw.healthbuddy;
 
 import android.Manifest;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
@@ -9,8 +11,10 @@ import android.hardware.SensorManager;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Looper;
+import android.provider.Settings;
 import android.view.WindowManager;
 
 import com.getcapacitor.JSObject;
@@ -23,19 +27,34 @@ import com.getcapacitor.annotation.Permission;
 @CapacitorPlugin(name = "WorkoutSensors", permissions = {
     @Permission(alias = "location", strings = {
         Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION
-    })
+    }),
+    @Permission(alias = "camera", strings = { Manifest.permission.CAMERA })
 })
 public class WorkoutSensorsPlugin extends Plugin implements SensorEventListener, LocationListener {
     private SensorManager sensors;
     private LocationManager locations;
     private boolean motionRequested;
     private boolean workoutRequested;
+    private boolean locationEnabled;
     private boolean foreground = true;
 
     @Override
     public void load() {
         sensors = getContext().getSystemService(SensorManager.class);
         locations = getContext().getSystemService(LocationManager.class);
+    }
+
+    @PluginMethod
+    public void openAppSettings(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            Uri app = Uri.fromParts("package", getContext().getPackageName(), null);
+            try {
+                getActivity().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app));
+                call.resolve();
+            } catch (ActivityNotFoundException | SecurityException e) {
+                call.reject("请从手机设置进入健康伙伴的应用权限。");
+            }
+        });
     }
 
     @PluginMethod
@@ -72,6 +91,7 @@ public class WorkoutSensorsPlugin extends Plugin implements SensorEventListener,
     public void setWorkout(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             workoutRequested = call.getBoolean("enabled", false);
+            locationEnabled = workoutRequested && call.getBoolean("locationEnabled", true);
             updateWorkout();
             call.resolve();
         });
@@ -84,6 +104,7 @@ public class WorkoutSensorsPlugin extends Plugin implements SensorEventListener,
             return;
         }
         getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (!locationEnabled) return;
         if (getContext().checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             status("denied");
             return;
@@ -110,7 +131,7 @@ public class WorkoutSensorsPlugin extends Plugin implements SensorEventListener,
 
     @Override
     public void onLocationChanged(Location location) {
-        if (!foreground || !workoutRequested || !location.hasAccuracy()) return;
+        if (!foreground || !workoutRequested || !locationEnabled || !location.hasAccuracy()) return;
         JSObject data = new JSObject();
         data.put("latitude", location.getLatitude());
         data.put("longitude", location.getLongitude());

@@ -12,6 +12,7 @@ import PlanSheet from '../components/health/PlanSheet.vue'
 import { createHealthLog, healthLogKey } from '../data/healthLog.js'
 import { createSchedule } from '../data/schedule.js'
 import { stepCounterKey, useStepCounter } from '../data/steps.js'
+import { createDevicePrivacy, devicePrivacyKey } from '../data/devicePrivacy.js'
 import StepSheet from '../components/health/StepSheet.vue'
 import { createHealthApi } from '../api/health.js'
 import { createMealRecognizer } from '../api/mealRecognition.js'
@@ -62,6 +63,7 @@ provide(circleKey, circles)
 const shop = createShopState(createShopApi(accountRequest))
 provide(healthLogKey, log)
 provide(stepCounterKey, useStepCounter(props.user.id, log.today))
+provide(devicePrivacyKey, createDevicePrivacy(props.user.id))
 
 const userName = computed(() => props.user.nickname)
 const { wallet } = shop
@@ -415,7 +417,7 @@ const healthActions = {
   'pet-fullness': () => { careTab.value = 'fullness' },
   'pet-preview': () => { careTab.value = 'preview' },
   'pet-pat': () => care?.act('pat'),
-  privacy: () => stepSheet.value.open('settings'),
+  privacy: view => stepSheet.value.open(view ?? 'privacy'),
   'step-history': () => stepSheet.value.open('history'),
   growth: () => openGrowth('progress'),
   'growth-diary': () => openGrowth('diary'),

@@ -1,5 +1,7 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue'
+import TimeRangeFields from '../../../components/shared/pickers/TimeRangeFields.vue'
+import OptionPicker from '../../../components/shared/pickers/OptionPicker.vue'
 import { lengths, levels, minutes, presets, timeName } from '../../../data/workoutPlanner.js'
 
 const props = defineProps({ prefs: { type: Object, required: true }, minute: { type: Number, required: true } })
@@ -14,6 +16,8 @@ const pastCount = computed(() => windows.filter(past).length)
 const active = computed(() => windows.filter(w => w.enabled && !past(w)))
 const preset = computed(() => presets.find(p => p.minimum === props.prefs.minimum && p.maximum === props.prefs.maximum))
 const customLimits = ref(!preset.value)
+const lengthGroups = [{ options: lengths.map(value => ({ value, label: value + ' 分钟' })) }]
+const levelGroups = [{ options: levels.map((label, i) => ({ value: i + 1, label })) }]
 
 function edit(w) {
   editing.value = editing.value === w ? null : w
@@ -63,8 +67,7 @@ function expand() {
             </svg>
           </button>
           <div v-if="editing === w" ref="editor" class="time-fields">
-            <label>开始时间<input v-model="w.start" type="time" @input="w.enabled = true" /></label>
-            <label>结束时间<input v-model="w.end" type="time" @input="w.enabled = true" /></label>
+            <TimeRangeFields class="window-times" :range="w" @change="w.enabled = true" />
             <button type="button" class="remove" @click="windows.splice(i, 1); editing = null">移除时段</button>
             <button type="button" class="done" :disabled="!w.start || !w.end || w.start >= w.end" @click="edit(w)">完成</button>
           </div>
@@ -89,23 +92,19 @@ function expand() {
         <button type="button" :aria-pressed="customLimits" @click="choose(null)">自定义</button>
       </div>
       <div v-if="customLimits" class="limits">
-        <label>最短<select v-model="prefs.minimum"><option v-for="n in lengths" :key="n" :value="n">{{ n }} 分钟</option></select></label>
-        <label>最长<select v-model="prefs.maximum"><option v-for="n in lengths" :key="n" :value="n">{{ n }} 分钟</option></select></label>
+        <OptionPicker v-model="prefs.minimum" label="最短" :groups="lengthGroups" />
+        <OptionPicker v-model="prefs.maximum" label="最长" :groups="lengthGroups" />
       </div>
       <strong v-if="active.length">更喜欢什么时候运动？</strong>
-      <label v-for="(w,i) in active" :key="i" class="preference">
-        {{ w.start || '--:--' }} – {{ w.end || '--:--' }}
-        <select v-model="w.preference">
-          <option v-for="(name,j) in levels" :key="name" :value="j+1">{{ name }}</option>
-        </select>
-      </label>
+      <OptionPicker v-for="(w,i) in active" :key="i" v-model="w.preference" class="preference" layout="row"
+        :label="(w.start || '--:--') + ' – ' + (w.end || '--:--')" :groups="levelGroups" />
     </div>
   </div>
 </template>
 
 <style scoped>
 .availability { margin-top: 7px; font-variant-numeric: tabular-nums; }
-.heading, .range, .more, .preference { display: flex; align-items: center; justify-content: space-between; }
+.heading, .range, .more { display: flex; align-items: center; justify-content: space-between; }
 .availability button { min-height: 48px; padding: 0; background: transparent; color: var(--sheet-action); font-weight: 700; font-size: 14px; }
 .availability button:disabled { opacity: .58; cursor: default; }
 .ranges { padding-inline: 12px; background: white; border: 1px solid var(--sheet-line); border-radius: 16px; }
@@ -122,8 +121,7 @@ function expand() {
 .hours small { font-size: 12px; font-weight: 500; color: var(--sheet-action); }
 .availability .past { font-size: 13px; font-weight: 500; }
 .time-fields, .limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex-basis: 100%; padding: 6px 0 12px; }
-label { font-size: 14px; color: var(--sheet-subtle); }
-input, select { display: block; margin-top: 4px; width: 100%; min-width: 0; min-height: 48px; padding: 4px 7px; border-radius: 10px; border: 1px solid var(--sheet-line); color: var(--sheet-ink); background: white; font: inherit; font-size: 16px; }
+.window-times { grid-column: 1 / -1; }
 .time-fields .remove { color: #923924; }
 .time-fields .done { border-radius: 11px; background: var(--sheet-wash); }
 .availability .more { width: 100%; margin-top: 8px; color: var(--sheet-ink); font-size: 15px; }
@@ -132,7 +130,6 @@ input, select { display: block; margin-top: 4px; width: 100%; min-width: 0; min-
 .details .sheet-segments button { padding: 6px 2px; min-height: 54px; }
 .details .sheet-segments small { font-size: 11px; font-weight: 500; white-space: nowrap; }
 .preference { margin-top: 6px; }
-.preference select { width: 40%; margin: 0; }
 @media (max-width: 365px) {
   .ranges { padding-inline: 8px; }
   .hours, .toggle { gap: 5px; }

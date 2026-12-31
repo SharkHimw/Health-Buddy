@@ -55,10 +55,16 @@ async function capture() {
   const id = generation
   shooting.value = true
   try {
+    // 与取景框的 object-fit: cover 一致，只截取用户看到的中央区域。
+    const preview = video.value
+    const { videoWidth, videoHeight, clientWidth, clientHeight } = preview
+    const scale = Math.max(clientWidth / videoWidth, clientHeight / videoHeight)
     const canvas = document.createElement('canvas')
-    canvas.width = video.value.videoWidth
-    canvas.height = video.value.videoHeight
-    canvas.getContext('2d').drawImage(video.value, 0, 0)
+    canvas.width = Math.round(clientWidth / scale)
+    canvas.height = Math.round(clientHeight / scale)
+    canvas.getContext('2d').drawImage(preview,
+      (videoWidth - canvas.width) / 2, (videoHeight - canvas.height) / 2,
+      canvas.width, canvas.height, 0, 0, canvas.width, canvas.height)
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88))
     if (id !== generation) return
     if (!blob) throw new Error()
@@ -89,7 +95,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="meal-camera">
-    <video ref="video" :class="{ 'is-loading': !ready }" muted playsinline aria-label="餐食取景画面"></video>
+    <video ref="video" muted playsinline aria-label="餐食取景画面"></video>
     <p v-if="!ready" class="sheet-empty" role="status">{{ issue || '正在打开相机…' }}</p>
     <div class="camera-controls">
       <button type="button" class="sheet-button" :disabled="shooting" @click="release(); emit('album')">从相册选</button>
@@ -101,8 +107,30 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.meal-camera video { display: block; width: 100%; max-height: 55dvh; object-fit: contain; background: #1c261e; border-radius: 16px; }
-.meal-camera video.is-loading { height: 1px; opacity: 0; }
-.camera-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.camera-controls .sheet-button { flex: 1; min-height: 48px; padding-inline: 10px; white-space: nowrap; }
+.meal-camera {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 14px;
+  height: 100%;
+}
+.meal-camera video, .meal-camera .sheet-empty { grid-area: 1 / 1; border-radius: 16px; }
+.meal-camera video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #1c261e;
+}
+.meal-camera .sheet-empty {
+  position: relative;
+  display: grid;
+  place-content: center;
+  padding: 12px 20px;
+  background: var(--sheet-wash);
+  line-height: 1.6;
+  overflow: auto;
+}
+.camera-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.camera-controls .sheet-button { flex: 1; min-height: 50px; padding-inline: 8px; white-space: nowrap; }
 </style>

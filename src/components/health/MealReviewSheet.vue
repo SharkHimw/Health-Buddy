@@ -1,6 +1,8 @@
 <script setup>
-import { computed, defineAsyncComponent, inject, onUnmounted, ref, useId } from 'vue'
+import { computed, defineAsyncComponent, inject, onUnmounted, ref, watch } from 'vue'
+import { devicePrivacyKey } from '../../data/devicePrivacy.js'
 import { petHealthKey } from '../../data/petHealth.js'
+import TimeField from '../shared/pickers/TimeField.vue'
 import HealthSheet from '../shared/HealthSheet.vue'
 import HelpTip from '../shared/HelpTip.vue'
 import PetImage from '../shared/PetImage.vue'
@@ -16,6 +18,7 @@ const props = defineProps({
 const emit = defineEmits(['notice', 'inventory'])
 const log = useHealthLog()
 const care = inject(petHealthKey, null)
+const { allowed: deviceAccess } = inject(devicePrivacyKey, { allowed: { camera: true } })
 const bag = useInventory()
 // 耗尽的餐食保留原位，连续点击不会误喂下一种。
 const foods = computed(() => bag.items.value.filter(item => item.category === 'food'))
@@ -30,7 +33,6 @@ const result = ref(null)
 const pending = ref(false)
 const error = ref('')
 const shareWithPet = ref(true)
-const timeId = useId()
 const mealTime = ref('')
 const currentTime = computed(() => log.now.value.toTimeString().slice(0, 5))
 const feedingFeedback = ref('')
@@ -98,6 +100,7 @@ function openReview() {
 }
 
 function openCamera() {
+  if (!deviceAccess.camera) return
   if (!navigator.mediaDevices?.getUserMedia) return cameraInput.value.click()
   cameraOpen.value = true
   sheet.value.focusTitle()
@@ -105,12 +108,14 @@ function openCamera() {
 
 function pickImage(input) {
   cameraOpen.value = false
+  if (input === cameraInput.value && !deviceAccess.camera) return
   input.click()
 }
 
 function choosePhoto(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
+  if (event.target === cameraInput.value && !deviceAccess.camera) return
   if (file) reviewPhoto(file)
 }
 
@@ -259,6 +264,9 @@ function goBack() {
   sheet.value.focusTitle()
 }
 
+watch(() => deviceAccess.camera, enabled => {
+  if (!enabled && cameraOpen.value) goBack()
+})
 onUnmounted(resetReview)
 defineExpose({ open, openReview })
 </script>
@@ -279,15 +287,17 @@ defineExpose({ open, openReview })
     <input ref="photoInput" type="file" accept="image/*" hidden @change="choosePhoto" />
     <input ref="cameraInput" type="file" accept="image/*" capture="environment" hidden @change="choosePhoto" />
 
-    <MealCamera v-if="cameraOpen" @photo="reviewPhoto" @album="pickImage(photoInput)" @fallback="pickImage(cameraInput)" />
+    <MealCamera v-if="cameraOpen && deviceAccess.camera" @photo="reviewPhoto" @album="pickImage(photoInput)" @fallback="pickImage(cameraInput)" />
     <template v-else-if="mode === 'menu'">
       <div class="food-choices">
         <section class="food-choice real-choice">
           <h3>记录真实饮食</h3>
-          <button type="button" class="sheet-button primary" @click="openCamera">{{ recognizeMeal ? '拍照识别' : '拍照记录' }}</button>
+          <button v-if="deviceAccess.camera" type="button" class="sheet-button primary" @click="openCamera">{{ recognizeMeal ? '拍照识别' : '拍照记录' }}</button>
+          <button v-else type="button" class="sheet-button primary" @click="photoInput.click()">从相册选</button>
           <div class="food-links">
-            <button type="button" class="food-link" @click="photoInput.click()">从相册选</button>
+            <button v-if="deviceAccess.camera" type="button" class="food-link" @click="photoInput.click()">从相册选</button>
             <button type="button" class="food-link" @click="startReview(null, true)">手动记录</button>
+            <span v-if="!deviceAccess.camera" class="sheet-hint">可在「我的 → 权限与隐私」开启相机</span>
           </div>
         </section>
         <button class="virtual-choice" type="button" @click="showVirtual">
@@ -324,7 +334,7 @@ defineExpose({ open, openReview })
     <template v-else>
       <img v-if="photoUrl" class="meal-photo" :src="photoUrl" alt="本次选取的餐食照片" />
       <div v-if="!pending && !eatenAt" class="food-links">
-        <button type="button" class="food-link" :disabled="saving" @click="openCamera">{{ photoUrl ? '重新拍照' : '拍照' }}</button>
+        <button v-if="deviceAccess.camera" type="button" class="food-link" :disabled="saving" @click="openCamera">{{ photoUrl ? '重新拍照' : '拍照' }}</button>
         <button type="button" class="food-link" :disabled="saving" @click="photoInput.click()">从相册选</button>
         <button v-if="!result" type="button" class="food-link" @click="fillManually">手动填写</button>
         <button v-if="result && !editing" type="button" class="food-link" @click="editing = true">修改结果</button>
@@ -367,8 +377,8 @@ defineExpose({ open, openReview })
           </li>
         </ul>
         <div v-if="care" class="meal-clock">
-          <span><label :for="timeId">今天的用餐时间</label><HelpTip label="用餐时间" topic="meal-time" /></span>
-          <input :id="timeId" v-model="mealTime" type="time" :max="currentTime" :disabled="saving || !!eatenAt" />
+          <span>今天的用餐时间<HelpTip label="用餐时间" topic="meal-time" /></span>
+          <TimeField v-model="mealTime" label="今天的用餐时间" clearable :max="currentTime" :disabled="saving || !!eatenAt" />
         </div>
         <label class="meal-share">
           <PetImage pose="awake" alt="" />
@@ -395,7 +405,6 @@ defineExpose({ open, openReview })
 
 <style scoped>
 .meal-clock { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; margin-top: 10px; font-size: 14px; font-weight: 700; }
-.meal-clock input { min-width: 0; min-height: 44px; padding: 6px; font-size: 16px; border: 1px solid var(--sheet-line); background: white; border-radius: 10px; }
 .food-choices { display: grid; gap: 10px; }
 .food-choice {
   display: grid;

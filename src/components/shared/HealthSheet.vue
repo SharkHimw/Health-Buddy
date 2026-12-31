@@ -1,6 +1,9 @@
 <script setup>
-import { nextTick, ref } from 'vue'
+import { defineAsyncComponent, nextTick, provide, ref, shallowRef } from 'vue'
 import HelpTip from './HelpTip.vue'
+import { timePickerKey } from './pickers/timePickerKey.js'
+
+const TimePicker = defineAsyncComponent(() => import('./pickers/TimePicker.vue'))
 
 const props = defineProps({
   dismissible: Boolean,
@@ -19,6 +22,24 @@ const emit = defineEmits(['back', 'closed', 'keep'])
 const dialog = ref(null)
 const heading = ref(null)
 const body = ref(null)
+const timeEdit = shallowRef(null)
+
+// 在当前面板内选择时间，保留原表单和滚动位置。
+provide(timePickerKey, (trigger, options, apply) => {
+  timeEdit.value = { trigger, options, apply, offset: scrollTop() }
+})
+
+function finishTime(times) {
+  const edit = timeEdit.value
+  if (!edit) return
+  if (times) edit.apply(times)
+  timeEdit.value = null
+  nextTick(() => {
+    body.value?.scrollTo(0, edit.offset)
+    edit.trigger.focus({ preventScroll: true })
+  })
+}
+
 const confirmation = ref(null)
 const promptTitle = ref(null)
 let returnFocus
@@ -34,6 +55,7 @@ function show() {
 }
 
 function close() {
+  timeEdit.value = null
   confirmation.value = null
   returnFocus = null
   dialog.value.close()
@@ -66,6 +88,7 @@ function leave(keep = false) {
 }
 
 function requestBack() {
+  if (timeEdit.value) return finishTime()
   if (props.busy) return
   if (confirmation.value) return resume()
   if (!props.confirmExit) return leave()
@@ -122,9 +145,9 @@ defineExpose({ show, close, ask, requestBack, focusTitle, scrollTop })
   <dialog
     ref="dialog"
     class="health-sheet"
-    :class="{ 'health-sheet--full': fullscreen, 'health-sheet--resizable': resizable && !fullscreen, 'is-expanded': expanded, 'is-dragging': dragHeight !== null }"
+    :class="{ 'health-sheet--full': fullscreen && !timeEdit, 'health-sheet--resizable': resizable && !fullscreen && !timeEdit, 'is-expanded': expanded, 'is-dragging': dragHeight !== null }"
     :style="dragHeight === null ? null : { '--sheet-drag-height': `${dragHeight}px` }"
-    :aria-label="confirmation?.title || title"
+    :aria-label="timeEdit?.options.title || confirmation?.title || title"
     :aria-busy="busy"
     @click.self="dismiss"
     @cancel.prevent="requestBack"
@@ -139,8 +162,9 @@ defineExpose({ show, close, ask, requestBack, focusTitle, scrollTop })
         <button type="button" class="sheet-button primary" @click="resume">{{ confirmation.resume || '继续编辑' }}</button>
       </div>
     </section>
-    <slot name="page" />
-    <div v-show="!confirmation && !$slots.page" class="health-sheet-frame">
+    <TimePicker v-if="timeEdit" v-bind="timeEdit.options" @cancel="finishTime()" @apply="finishTime" />
+    <slot v-else name="page" />
+    <div v-show="!timeEdit && !confirmation && !$slots.page" class="health-sheet-frame">
       <button
         v-if="resizable && !fullscreen"
         type="button"

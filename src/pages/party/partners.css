@@ -95,8 +95,7 @@
 .pc-error { margin:8px 14px; font-size:14px; color:#992b27; background:#ffedeb; padding:10px; border-radius:10px }
 .pc-form { display:grid; grid-template-columns:minmax(0,1fr); gap:13px }
 .pc-form label { display:grid; gap:6px; font-weight:700; font-size:14px; min-width:0 }
-.pc-form input:not([type=checkbox]),.pc-form select { min-width:0; width:100%; min-height:48px; padding:8px 10px; border:1px solid var(--theme-outline,#b8cbae); border-radius:13px; color:var(--ink); font-family:inherit; font-size:16px; font-weight:400; background:var(--pc-surface) }
-.pc-form select:focus-visible { outline:2px solid var(--deep-leaf); outline-offset:2px }
+.pc-form input:not([type=checkbox]) { min-width:0; width:100%; min-height:48px; padding:8px 10px; border:1px solid var(--theme-outline,#b8cbae); border-radius:13px; color:var(--ink); font-family:inherit; font-size:16px; font-weight:400; background:var(--pc-surface) }
 .pc-pair,.pc-choice { display:grid; grid-template-columns:1fr 1.4fr; gap:8px }
 .pc-choice { grid-template-columns:repeat(3,1fr); margin-top:7px }
 .pc-choice button,.pc-form .pc-switch { background:var(--pc-surface); border:1px solid var(--pc-line); border-radius:13px; padding:6px; font-size:14px; color:var(--muted) }

@@ -1,4 +1,6 @@
 <script setup>
+import OptionPicker from '../../../components/shared/pickers/OptionPicker.vue'
+import DateField from '../../../components/shared/pickers/DateField.vue'
 import { computed, ref } from 'vue'
 
 const props = defineProps({
@@ -50,38 +52,24 @@ function submit() {
       <legend>{{ mode === 'analysis' ? '分析运动记录' : '生成大计划' }}</legend>
 
       <template v-if="mode === 'analysis'">
-        <label class="tool-field">
-          统计范围
-          <select v-model.number="days">
-            <option v-for="value in [7, 14, 30]" :key="value" :value="value">最近 {{ value }} 天</option>
-          </select>
-        </label>
+        <OptionPicker v-model="days" label="统计范围" layout="field"
+          :options="[7, 14, 30].map(value => ({ value, label: '最近 ' + value + ' 天' }))" />
         <p class="tool-note">同意后，DeepSeek 将收到这段时间的运动次数、时长和已记录里程摘要。</p>
         <button type="submit" class="sheet-button primary">同意并分析 · 8%</button>
       </template>
 
       <template v-else>
         <div class="tool-fields">
-          <label class="tool-field">
-            计划类型
-            <select v-model="period">
-              <option value="week">周计划</option>
-              <option value="stage">阶段目标</option>
-            </select>
-          </label>
+          <OptionPicker v-model="period" layout="field" label="计划类型"
+            :options="[{ value: 'week', label: '周计划' }, { value: 'stage', label: '阶段目标' }]" />
           <label class="tool-field">
             单次最多（分钟）
             <input v-model.number="maxSessionMinutes" type="number" min="5" max="45" step="1" required />
           </label>
         </div>
         <template v-if="period === 'week'">
-          <label class="tool-field">
-            计划周
-            <select v-model.number="weekOffset">
-              <option :value="0">本周</option>
-              <option :value="1">下周</option>
-            </select>
-          </label>
+          <OptionPicker v-model="weekOffset" layout="field" label="计划周"
+            :options="[{ value: 0, label: '本周' }, { value: 1, label: '下周' }]" />
           <fieldset class="tool-days">
             <legend>方便活动的日子</legend>
             <div class="tool-day-grid">
@@ -94,8 +82,8 @@ function submit() {
         </template>
         <template v-else>
           <div class="tool-fields">
-            <label class="tool-field">开始日期<input v-model="startDate" type="date" required /></label>
-            <label class="tool-field">结束日期<input v-model="endDate" type="date" :min="startDate" required /></label>
+            <DateField v-model="startDate" label="开始日期" />
+            <DateField v-model="endDate" label="结束日期" :min="startDate" />
           </div>
           <p v-if="!validStage" class="tool-note">请选择 1–84 天的计划周期。</p>
         </template>
@@ -126,10 +114,10 @@ function submit() {
 .tool-options legend { padding: 0 0 8px; color: var(--ink); font-size: 14px; font-weight: 800; }
 .tool-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tool-field { display: grid; min-width: 0; gap: 4px; color: var(--muted); font-size: 12px; font-weight: 700; }
-.tool-field :is(input, select) {
+.tool-field input {
   width: 100%;
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px 6px;
   border: 1px solid var(--record-border);
   border-radius: 8px;
@@ -138,7 +126,6 @@ function submit() {
   font: inherit;
   font-size: 16px;
 }
-.tool-field input[type='date'] { padding-inline: 3px; font-size: 16px; }
 .tool-days legend { padding-bottom: 4px; font-size: 12px; }
 .tool-day-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .tool-day-grid label { position: relative; }

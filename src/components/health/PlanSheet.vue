@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, reactive, ref, shallowRef } from 'vue'
 import HealthSheet from '../shared/HealthSheet.vue'
 import HelpTip from '../shared/HelpTip.vue'
+import DateField from '../shared/pickers/DateField.vue'
 import PlanTaskFields from './PlanTaskFields.vue'
 import sportIcon from '../../assets/sport.svg'
 import foodIcon from '../../assets/food.svg'
@@ -254,6 +255,15 @@ async function submitPlan() {
   const payload = scheduleForm.value
     ? { ...week }
     : { ...single.value, ...(stageForm.value ? stage : {}), mealWindows: singleHasWindows.value ? single.value.mealWindows : [] }
+  const meals = scheduleForm.value ? week.tasks : singleHasWindows.value ? [single.value] : []
+  for (const [i, task] of meals.entries()) {
+    if (task.type !== 'meal') continue
+    const missingTime = task.mealWindows.findIndex(window => !window.start || !window.end)
+    if (missingTime !== -1) {
+      formError.value = (scheduleForm.value ? '安排 ' + (i + 1) + '：' : '') + '请设置第 ' + (missingTime + 1) + ' 餐的用餐时段。'
+      return
+    }
+  }
   if (scheduleForm.value) {
     const missing = week.tasks.findIndex(task => !task.weekdays.length)
     if (missing !== -1) {
@@ -261,8 +271,8 @@ async function submitPlan() {
       document.getElementById(week.tasks[missing].key + '-weekday-1')?.focus()
       return
     }
-  } else if (stageForm.value && stage.endDate < stage.startDate) {
-    formError.value = '结束日期不能早于开始日期。'
+  } else if (stageForm.value && (!stage.endDate || stage.endDate < stage.startDate)) {
+    formError.value = !stage.endDate ? '请选择结束日期。' : '结束日期不能早于开始日期。'
     return
   }
   saving.value = true
@@ -460,7 +470,7 @@ defineExpose({ openSaved, openManager, openForm, openDraft, openSurvey })
             安排名称
             <input :id="task.key + '-title'" v-model.trim="task.title" required maxlength="32" placeholder="例：跑步、记录午餐" :disabled="saving" />
           </label>
-          <PlanTaskFields :task="task" :field-key="task.key" measure-label="每日目标" meal-schedule :locked="task.locked" :busy="saving" :draft="mode !== 'edit' || !editing?.tasks?.some(item => item.id === task.id)" />
+          <PlanTaskFields @change="formError = ''" :task="task" :field-key="task.key" measure-label="每日目标" meal-schedule :locked="task.locked" :busy="saving" :draft="mode !== 'edit' || !editing?.tasks?.some(item => item.id === task.id)" />
         </section>
         <button type="button" class="sheet-button add-task" :disabled="saving" @click="addTask"><span aria-hidden="true">＋</span> 添加一项安排</button>
       </template>
@@ -474,11 +484,11 @@ defineExpose({ openSaved, openManager, openForm, openDraft, openSurvey })
         <fieldset v-else-if="stageForm" class="plan-group" :disabled="saving">
           <legend>计划周期<HelpTip label="计划周期" topic="dates" /></legend>
           <div class="choice-grid date-fields">
-            <label class="plan-field">开始日期<input v-model="stage.startDate" type="date" required /></label>
-            <label class="plan-field">结束日期<input v-model="stage.endDate" type="date" :min="stage.startDate" required /></label>
+            <DateField v-model="stage.startDate" label="开始日期" @update:model-value="formError = ''" />
+            <DateField v-model="stage.endDate" label="结束日期" :min="stage.startDate" @update:model-value="formError = ''" />
           </div>
         </fieldset>
-        <PlanTaskFields :task="single" :field-key="single.key" :measure-label="stageForm ? '累计目标' : '目标'" :meal-schedule="singleHasWindows" :match-meal-count="!stageForm" :locked="single.locked" :busy="saving" :draft="mode !== 'edit'" />
+        <PlanTaskFields @change="formError = ''" :task="single" :field-key="single.key" :measure-label="stageForm ? '累计目标' : '目标'" :meal-schedule="singleHasWindows" :match-meal-count="!stageForm" :locked="single.locked" :busy="saving" :draft="mode !== 'edit'" />
       </template>
     </form>
 
@@ -559,7 +569,6 @@ defineExpose({ openSaved, openManager, openForm, openDraft, openSurvey })
 .period-note { margin-top: 6px; line-height: 1.5; }
 .plan-field { display: grid; gap: 5px; min-width: 0; color: var(--sheet-subtle); font-size: 12px; font-weight: 700; }
 .plan-field input { width: 100%; min-width: 0; min-height: 44px; padding: 6px 8px; border: 1px solid var(--sheet-line); border-radius: 10px; background: #fff; color: var(--sheet-ink); font: inherit; font-size: 14px; }
-.plan-field input[type='date'] { font-variant-numeric: tabular-nums; }
 .plan-choice:has(input:focus-visible), .plan-field input:focus-visible { outline: 2px solid var(--sheet-action); outline-offset: 2px; }
 .schedule-task { display: grid; gap: 10px; min-width: 0; padding: 11px 9px; border: 1px solid var(--sheet-line); border-radius: 13px; background: var(--theme-wash, #f0f5ed); }
 .schedule-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }

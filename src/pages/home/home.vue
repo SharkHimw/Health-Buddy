@@ -47,7 +47,7 @@ defineExpose({
       @care="action => emit('action', action)"
       @survey="anchor => emit('action', 'plan-survey', '计划问卷', anchor)"
       @account="emit('action', 'account', '账号与安全')"
-      @privacy="emit('action', 'privacy', '计步与轮播')"
+      @privacy="emit('action', 'privacy', '计步与轮播', 'settings')"
       @outfit="emit('action', 'outfit', '装扮')"
       @chat="emit('action', 'pet-chat', '聊天')"
       @exercise="type => emit('action', 'exercise', '运动', type)"

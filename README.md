@@ -2,9 +2,15 @@
 
 用每天的运动和饮食记录陪伴小鹅成长。你可以制定运动计划、记录跑步路线、拍照估算餐食热量，也可以在伙伴圈展示小鹅的新装扮。
 
-## Android 1.0 首个体验版
+## Android 1.0 · 第二个体验版
 
-**[下载 Android APK](releases/v1.0.0-preview.1/Health-Buddy-1.0-debug.apk)** · Android 8.0 及以上 · 约 10 MB · 调试签名
+**[下载新版 APK](releases/v1.0.0-preview.2/Health-Buddy-1.0.0-preview.2-debug.apk)** · Android 8.0 及以上 · 约 10 MB · 调试签名
+
+- 更换头像时可以拖动照片、双指缩放或使用滑杆调整裁剪范围。
+- 在「我的 → 权限与隐私」分别控制运动定位和相机。关闭定位后仍能计时计步，关闭相机后仍可从相册选图或手动记录。
+- 日程和运动计划改用统一的日期、时间与选项选择器。
+
+[下载首个体验版](releases/v1.0.0-preview.1/Health-Buddy-1.0-debug.apk) · 旧包留档，Android 通常会阻止直接降级安装。
 
 这是需要连接电脑后端的体验版。APK 已包含前端，登录和数据同步仍需 Spring Boot、MySQL 和 ADB 端口转发。没有配置公网服务，单独安装无法完整体验。
 
@@ -12,7 +18,7 @@
 2. 按下方「首次启动与换电脑」配置数据库，在电脑运行 `npm run backend`。使用脚本前先执行一次 `npm install`，无需启动 Vite。
 3. 手机开启 USB 调试，连接并授权电脑。另开终端运行 `npm run android:phone -- --connect-only`。无线连接方式见下方 Android 调试说明。
 
-版本标签为 `v1.0.0-preview.1`，包名为 `com.sharkhimw.healthbuddy`。APK 的 SHA-256 为 `bb60aa421e4a8739ca345729c600123bf24ca386057f566f867c22c081a48f8d`。
+版本标签为 `v1.0.0-preview.2`，包名为 `com.sharkhimw.healthbuddy`。APK 的 SHA-256 为 `434bcc41799081ea2d9e70acc86f0e7ab5a8a3a3044429a96cea836dba8dd551`。
 
 Vue 3 健康记录应用，配套 Spring Boot 后端。用户、领养信息、任务计划和实际运动、饮食记录按账号存入 MySQL。
 

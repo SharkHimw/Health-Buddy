@@ -1,9 +1,11 @@
 <script setup>
 import { computed, nextTick, onUnmounted, reactive, ref, shallowRef, useId } from 'vue'
+import OptionPicker from '../shared/pickers/OptionPicker.vue'
 import HealthSheet from '../shared/HealthSheet.vue'
 import PetImage from '../shared/PetImage.vue'
 import UserAvatar from '../shared/UserAvatar.vue'
-import { prepareAvatar } from '../../data/avatar.js'
+import AvatarCropper from './AvatarCropper.vue'
+import { loadAvatarImage } from '../../data/avatar.js'
 
 const props = defineProps({ busy: Boolean, error: { type: String, default: '' } })
 const emit = defineEmits(['save'])
@@ -15,6 +17,8 @@ const locked = computed(() => props.busy || preparing.value)
 const imageError = ref('')
 const preview = ref('')
 const avatarFile = shallowRef(null)
+const cropImage = shallowRef(null)
+const cropper = ref(null)
 const draft = reactive({
   userName: '', petName: '', featherColor: '#fffdf9', avatarUrl: null, species: 'GOOSE',
   followSchedule: false, repeatDaily: false,
@@ -29,11 +33,17 @@ function clearPreview() {
   preview.value = ''
 }
 
-async function open(settings) {
+function clearImages() {
   generation++
+  preparing.value = false
+  cropImage.value = null
   clearPreview()
   avatarFile.value = null
   imageError.value = ''
+}
+
+async function open(settings) {
+  clearImages()
   Object.assign(draft, settings)
   baseline.value = JSON.stringify(draft)
   await nextTick()
@@ -43,21 +53,46 @@ async function open(settings) {
 
 async function selectAvatar(event) {
   const file = event.target.files?.[0]
+  event.target.value = ''
   if (!file) return
   const current = ++generation
   preparing.value = true
   imageError.value = ''
   try {
-    const processed = await prepareAvatar(file)
+    const image = await loadAvatarImage(file)
     if (current !== generation) return
-    clearPreview()
-    avatarFile.value = processed
-    preview.value = URL.createObjectURL(processed)
+    cropImage.value = image
+    editor.value.focusTitle()
   } catch (failure) {
     if (current === generation) imageError.value = failure.message
   } finally {
     if (current === generation) preparing.value = false
-    event.target.value = ''
+  }
+}
+
+function leaveCrop() {
+  cropImage.value = null
+  imageError.value = ''
+  editor.value.focusTitle(0, '.change-avatar')
+}
+
+async function applyCrop() {
+  if (locked.value || !cropper.value) return
+  const current = ++generation
+  preparing.value = true
+  imageError.value = ''
+  try {
+    const processed = await cropper.value.toFile()
+    if (current !== generation) return
+    const url = URL.createObjectURL(processed)
+    clearPreview()
+    avatarFile.value = processed
+    preview.value = url
+    leaveCrop()
+  } catch (failure) {
+    if (current === generation) imageError.value = failure.message
+  } finally {
+    if (current === generation) preparing.value = false
   }
 }
 
@@ -69,20 +104,29 @@ function resetAvatar() {
 }
 
 function save() {
-  if (locked.value || !draft.userName || !draft.petName) return
+  if (locked.value || cropImage.value || !draft.userName || !draft.petName) return
   emit('save', { ...draft, avatarFile: avatarFile.value })
 }
 
-onUnmounted(() => { generation++; clearPreview() })
+onUnmounted(clearImages)
 defineExpose({ open, close: () => editor.value.close() })
 </script>
 
 <template>
-  <HealthSheet ref="editor" title="个人与宠物设置" :busy="locked" :confirm-exit="confirmExit" @closed="clearPreview">
-    <form :id="formId" class="profile-editor" :aria-busy="locked" @submit.prevent="save">
+  <HealthSheet ref="editor" :title="cropImage ? '调整头像' : '个人与宠物设置'" :busy="locked"
+    :can-go-back="!!cropImage" :confirm-exit="cropImage ? null : confirmExit" @back="leaveCrop" @closed="clearImages">
+    <template v-if="cropImage">
+      <AvatarCropper ref="cropper" :image="cropImage" :busy="locked" />
+      <p v-if="imageError" class="profile-error" role="alert">{{ imageError }}</p>
+    </template>
+    <form v-else :id="formId" class="profile-editor" :aria-busy="locked" @submit.prevent="save">
       <div class="avatar-editor">
         <UserAvatar class="avatar-preview" :src="preview || draft.avatarUrl" :name="draft.userName" />
-        <div class="avatar-controls"><button type="button" :disabled="locked" @click="fileInput.click()">{{ preparing ? '正在处理…' : '更换头像' }}</button><button type="button" class="reset-avatar" :disabled="locked || (!draft.avatarUrl && !avatarFile)" @click="resetAvatar">使用默认头像</button><small>JPG / PNG，最大 3MB</small></div>
+        <div class="avatar-controls">
+          <button type="button" class="change-avatar" :disabled="locked" @click="fileInput.click()">{{ preparing ? '正在处理…' : '更换头像' }}</button>
+          <button type="button" class="reset-avatar" :disabled="locked || (!draft.avatarUrl && !avatarFile)" @click="resetAvatar">使用默认头像</button>
+          <small>JPG / PNG，最大 3MB</small>
+        </div>
         <input ref="fileInput" class="avatar-file" type="file" accept="image/jpeg,image/png" aria-label="选择头像图片" :disabled="locked" @change="selectAvatar" />
       </div>
       <p v-if="imageError" class="profile-error" role="alert">{{ imageError }}</p>
@@ -94,19 +138,15 @@ defineExpose({ open, close: () => editor.value.close() })
           <span>宠物动作跟随时间表</span>
           <input v-model="draft.followSchedule" type="checkbox" role="switch" :disabled="locked" />
         </label>
-        <label class="repeat-preference">
-          <span>日常时段默认重复方式</span>
-          <select v-model="draft.repeatDaily" :disabled="locked">
-            <option :value="false">仅当天</option>
-            <option :value="true">每天重复</option>
-          </select>
-        </label>
+        <OptionPicker v-model="draft.repeatDaily" class="repeat-preference" layout="row" label="日常时段默认重复方式"
+          :options="[{ value: false, label: '仅当天' }, { value: true, label: '每天重复' }]" :disabled="locked" />
       </div>
       <p v-if="error" class="profile-error" role="alert">{{ error }}</p>
     </form>
     <template #footer>
       <button type="button" class="sheet-button" :disabled="locked" @click="editor.requestBack()">取消</button>
-      <button type="submit" class="sheet-button primary" :form="formId" :disabled="locked">{{ busy ? '保存中…' : '保存' }}</button>
+      <button v-if="cropImage" type="button" class="sheet-button primary" :disabled="locked" @click="applyCrop">{{ preparing ? '正在处理…' : '确认裁剪' }}</button>
+      <button v-else type="submit" class="sheet-button primary" :form="formId" :disabled="locked">{{ busy ? '保存中…' : '保存' }}</button>
     </template>
   </HealthSheet>
 </template>
@@ -129,7 +169,7 @@ defineExpose({ open, close: () => editor.value.close() })
 .reset-color { min-height: 36px; padding: 4px; color: var(--deep-leaf); background: transparent; font-size: 13px; }
 .schedule-preferences { padding-inline: 11px; border: 1px solid var(--sheet-line); border-radius: 14px; font-size: 14px; }
 .schedule-preferences label { display: flex; min-height: 52px; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
-.schedule-preferences label + label { border-top: 1px solid var(--sheet-line); }
+.repeat-preference { padding-block: 6px; border-top: 1px solid var(--sheet-line); }
 .schedule-switch { position: relative; cursor: pointer; }
 .schedule-switch input {
   appearance: none;
@@ -147,8 +187,7 @@ defineExpose({ open, close: () => editor.value.close() })
 .schedule-switch input::before { width: 20px; height: 20px; border: 1px solid var(--theme-muted, #7c907d); border-radius: 50%; background: white; content: ''; }
 .schedule-switch input:checked { border-color: var(--sheet-action); background: var(--sheet-action); justify-items: end; }
 .schedule-switch input:disabled { opacity: .55; }
-.repeat-preference select { min-height: 48px; padding: 4px; border: 0; border-radius: 8px; background: transparent; color: var(--sheet-action); font-size: 16px; }
-.schedule-preferences :is(input, select):focus-visible { outline: 2px solid var(--sheet-action); outline-offset: 1px; }
+.schedule-preferences input:focus-visible { outline: 2px solid var(--sheet-action); outline-offset: 1px; }
 .profile-error { margin: 0; color: #a0432d; font-size: 13px; }
 button:disabled { opacity: .55; cursor: default; }
 </style>

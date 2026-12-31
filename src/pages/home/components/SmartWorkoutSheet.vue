@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import PetImage from '../../../components/shared/PetImage.vue'
 import WorkoutWindows from './WorkoutWindows.vue'
+import OptionPicker from '../../../components/shared/pickers/OptionPicker.vue'
 import { formatNumber, isWorkoutPlan, useHealthLog } from '../../../data/healthLog.js'
 import { clock, levels, minutes, plannerPreferences, recommendationReason, requestWindows, sameSessions } from '../../../data/workoutPlanner.js'
 
@@ -21,6 +22,11 @@ const { restored, ...initial } = plannerPreferences(saved, schedule.minutesNow.v
 const prefs = ref(initial)
 const tasks = computed(() => log.todayPlans.value.filter(t => isWorkoutPlan(t.type) && !t.done && t.metric !== 'distance'))
 const taskId = ref(tasks.value[0]?.id ?? '')
+const goalGroups = computed(() => [{ options: [
+  ...tasks.value.map(t => ({ value: t.id, label: t.title + ' · ' + t.total + ' 分钟' })),
+  { value: '', label: '自定时长' },
+] }])
+const workoutGroups = [{ options: [{ value: 'walk', label: '步行' }, { value: 'run', label: '跑步' }] }]
 const snapshot = () => JSON.stringify([prefs.value, taskId.value])
 const initialPrefs = snapshot()
 const dirty = computed(() => snapshot() !== initialPrefs)
@@ -161,13 +167,7 @@ defineExpose({ back, dirty, busy, error, previewing, primary })
       </div>
     </div>
     <fieldset v-if="!preview" key="settings" class="step" :disabled="busy">
-      <label v-if="tasks.length" class="goal">
-        <strong>运动目标</strong>
-        <select v-model="taskId">
-          <option v-for="t in tasks" :key="t.id" :value="t.id">{{ t.title }} · {{ t.total }} 分钟</option>
-          <option value="">自定时长</option>
-        </select>
-      </label>
+      <OptionPicker v-if="tasks.length" v-model="taskId" class="goal" layout="row" label="运动目标" :groups="goalGroups" />
       <p v-if="reserved" class="hint">已扣除今天接下来安排的 {{ reserved }} 分钟。</p>
       <div v-if="!task || task.type === 'exercise'" class="custom">
         <div class="sheet-segments" role="group" aria-label="运动方式">
@@ -190,10 +190,8 @@ defineExpose({ back, dirty, busy, error, previewing, primary })
               <strong>{{ s.start }} – {{ s.end }}</strong>
               <span>{{ preview.label }}<template v-if="s.preference >= 4"> · {{ levels[s.preference - 1] }}时段</template></span>
             </div>
-            <select v-if="preview.mixed" v-model="selected.sessions[i].workout" :aria-label="s.start + ' 运动方式'">
-              <option value="walk">步行</option>
-              <option value="run">跑步</option>
-            </select>
+            <OptionPicker v-if="preview.mixed" v-model="selected.sessions[i].workout" layout="compact"
+              :label="s.start + ' 运动方式'" :groups="workoutGroups" />
             <b>{{ s.duration }} 分钟</b>
           </li>
         </ol>
@@ -220,9 +218,8 @@ defineExpose({ back, dirty, busy, error, previewing, primary })
 .summary small { font-size: 15px; letter-spacing: 0; }
 .summary progress { margin-top: 5px; height: 6px; background: #fff9; }
 .step { border: 0; margin: 0; padding: 12px 0 0; min-width: 0; }
-.goal, .custom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.goal select { max-width: 69%; text-overflow: ellipsis; }
-.goal select, .custom input, .route select { font: inherit; font-size: 16px; color: var(--sheet-ink); background: white; border: 1px solid var(--sheet-line); border-radius: 11px; min-height: 48px; padding: 0 7px; min-width: 0; }
+.custom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.custom input { font: inherit; font-size: 16px; color: var(--sheet-ink); background: white; border: 1px solid var(--sheet-line); border-radius: 11px; min-height: 48px; padding: 0 7px; min-width: 0; }
 .goal ~ .custom { margin-top: 10px; }
 .custom .sheet-segments { flex: 1; margin: 0; }
 .custom .sheet-segments button { min-height: 48px; font-size: 14px; }
@@ -235,17 +232,15 @@ defineExpose({ back, dirty, busy, error, previewing, primary })
 .route li { display: flex; position: relative; align-items: center; padding: 6px 3px 10px 23px; justify-content: space-between; gap: 10px; }
 .route li:not(:last-child)::after { position: absolute; content: ''; top: 22px; bottom: -12px; left: 0; border-left: 2px dashed var(--theme-outline, #aac5a2); }
 .route li::before { content: ''; position: absolute; border: 3px solid var(--theme-end, #4e8050); width: 12px; height: 12px; border-radius: 50%; top: 11px; left: -5px; background: #ffda82; }
-.route div { flex: 1; min-width: 0; }
-.route select { flex: none; }
+.route li > div:first-child { flex: 1; min-width: 0; }
+.route .compact { flex: none; }
 .route strong { font-size: clamp(15px,4.6vw,19px); font-variant-numeric: tabular-nums; }
 .route span { display: block; margin-top: 3px; font-size: 13px; overflow-wrap: anywhere; color: var(--sheet-subtle); }
 .route b { font-size: 14px; flex: none; color: var(--sheet-action); }
 .alternative { display: grid; grid-template-columns: 1fr auto; align-items: center; width: 100%; text-align: left; gap: 5px; padding: 13px 14px; margin-top: 12px; color: var(--sheet-action); background: var(--sheet-wash); font-size: 14px; font-weight: 700; border-radius: 14px; }
 .alternative small { grid-column: 1 / -1; font-size: 13px; font-weight: 500; color: var(--sheet-subtle); }
-.planner :deep(select:focus-visible) { outline: 2px solid var(--sheet-action); outline-offset: 1px; }
 @media (max-width: 365px) {
   .route li { gap: 5px; padding-left: 14px; }
-  .route select { padding-inline: 3px; font-size: 14px; }
   .route b { font-size: 13px; }
   .summary { width: 70%; }
 }

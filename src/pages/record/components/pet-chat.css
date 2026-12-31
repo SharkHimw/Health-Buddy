@@ -26,7 +26,7 @@
 .chat-slide-enter-active, .chat-slide-leave-active { transition: transform 280ms cubic-bezier(.2,.76,.24,1); }
 .chat-slide-leave-active { transition-duration: 210ms; pointer-events: none; }
 .chat-slide-enter-from, .chat-slide-leave-to { transform: translateX(-100%); }
-.pet-chat button { display: inline-flex; justify-content: center; align-items: center; padding: 0; background: transparent; font: inherit; }
+.pet-chat button:not(:where(.action-picker button, .date-field button)) { display: inline-flex; justify-content: center; align-items: center; padding: 0; background: transparent; font: inherit; }
 .pet-chat button:disabled { cursor: default; opacity: .6; }
 .pet-chat button:active:not(:disabled) { transform: scale(.97); }
 .pet-chat svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }

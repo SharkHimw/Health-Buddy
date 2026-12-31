@@ -14,6 +14,7 @@ function metresBetween(a, b) {
 }
 
 export const locationHints = {
+  off: '运动定位已关闭，可在「我的 → 权限与隐私」中开启',
   waiting: '正在获取 GPS 定位…',
   tracking: 'GPS 定位中',
   weak: '定位信号弱，请移至开阔处',
@@ -43,7 +44,7 @@ export function useWorkoutSensors(onInterrupted) {
     stopPosition = null
   }
 
-  function start(motionAllowed) {
+  function start(motionAllowed, locationEnabled = true) {
     stop()
     const resumedAt = Date.now()
     let anchor
@@ -74,7 +75,7 @@ export function useWorkoutSensors(onInterrupted) {
       }
     }
 
-    trackSignal('waiting')
+    trackSignal(locationEnabled ? 'waiting' : 'off')
     stopPosition = watchPosition(point => {
       if (point.status === 'interrupted') return onInterrupted()
       if (point.status) {
@@ -111,7 +112,7 @@ export function useWorkoutSensors(onInterrupted) {
       if (distance / seconds > 10 || speed > 10) return
       distanceKm.value = (distanceKm.value ?? 0) + distance / 1000
       append(point, false)
-    })
+    }, locationEnabled)
   }
 
   function reset() {

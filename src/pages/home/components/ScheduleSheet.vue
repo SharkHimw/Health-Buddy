@@ -1,12 +1,13 @@
 <script setup>
 import { computed, defineAsyncComponent, ref, useId, watch } from 'vue'
 import HealthSheet from '../../../components/shared/HealthSheet.vue'
+import TimeRangeFields from '../../../components/shared/pickers/TimeRangeFields.vue'
+import OptionPicker from '../../../components/shared/pickers/OptionPicker.vue'
 import calendarIcon from '../../../assets/calendar.svg'
 import { scheduleActivities } from '../../../data/schedule.js'
 import { useScheduleReminders } from '../../../data/scheduleReminders.js'
 import PetImage from '../../../components/shared/PetImage.vue'
 
-const ScheduleActionPicker = defineAsyncComponent(() => import('./ScheduleActionPicker.vue'))
 const SmartWorkoutSheet = defineAsyncComponent(() => import('./SmartWorkoutSheet.vue'))
 const props = defineProps({
   schedule: { type: Object, required: true },
@@ -23,11 +24,11 @@ watch(popup, value => {
   else reminderDialog.value.close()
 }, { flush: 'post' })
 
-async function selectReminder(event) {
-  const select = event.target
-  await changeMode(select.value)
-  select.value = mode.value
-}
+const reminders = [{ options: [
+  { value: 'off', label: '关闭', note: '时段开始时不提醒' },
+  { value: 'app', label: '应用内', note: '使用应用时弹出提醒' },
+  { value: 'system', label: '应用内和系统', note: '切到后台时尝试发送系统通知' },
+] }]
 const formId = useId()
 const view = ref('today')
 const previousTab = ref('today')
@@ -231,14 +232,8 @@ defineExpose({ open })
     </div>
     <p v-if="notice" class="schedule-notice" role="status">{{ notice }}</p>
     <template v-if="view === 'today'">
-      <label class="reminder-setting">
-        <span>时段开始时提醒</span>
-        <select :value="mode" :disabled="busy" @change="selectReminder">
-          <option value="off">关闭</option>
-          <option value="app">应用内</option>
-          <option value="system">应用内和系统</option>
-        </select>
-      </label>
+      <OptionPicker layout="reminder" label="时段开始时提醒" :groups="reminders"
+        :model-value="mode" :disabled="busy" @update:model-value="changeMode" />
       <p v-if="issue" class="slot-error" role="status">{{ issue }}</p>
       <p v-else-if="mode === 'system'" class="slot-hint">请保持页面打开。后台通知会显示时段名称，可能延迟。</p>
       <div v-if="drafting || (items.length && missing.length)" class="schedule-guide">
@@ -325,10 +320,7 @@ defineExpose({ open })
     </template>
 
     <form v-else-if="draft" :id="formId" class="slot-form" @submit.prevent="save">
-      <div class="slot-times">
-        <label>开始时间<input v-model="draft.start" type="time" required /></label>
-        <label>结束时间<input v-model="draft.end" type="time" required /></label>
-      </div>
+      <TimeRangeFields :range="draft" :overnight="isActivity" @change="error = ''" />
       <p v-if="isActivity && draft.start && draft.end && draft.end < draft.start" class="slot-hint">这个时段会持续到次日 {{ draft.end }}。</p>
 
       <fieldset class="repeat-field">
@@ -338,7 +330,7 @@ defineExpose({ open })
             :aria-pressed="draft.category === category" @click="chooseCategory(category)">{{ category }}</button>
         </div>
       </fieldset>
-      <ScheduleActionPicker
+      <OptionPicker
         v-if="draft.category === '运动' || (draft.category === '饮食' && actionGroups.length > 1)"
         v-model="draft.choice" :groups="actionGroups" :label="draft.category === '运动' ? '运动方式' : '饮食安排'"
         @update:model-value="error = ''"
@@ -436,9 +428,6 @@ defineExpose({ open })
 .schedule-sheet .schedule-tabs { margin: 2px 0 6px; }
 .schedule-sheet .schedule-tabs button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font-size: 14px; }
 .schedule-tabs span { padding: 0 6px; border-radius: 10px; color: white; background: var(--sheet-action); font-size: 12px; font-variant-numeric: tabular-nums; }
-.reminder-setting { display: flex; align-items: center; justify-content: space-between; padding: 3px 6px 4px 10px; border-bottom: 1px solid var(--sheet-line); color: var(--sheet-ink); font-size: 14px; font-weight: 700; }
-.reminder-setting select { padding: 6px; min-height: 42px; border: 0; color: var(--sheet-action); background: transparent; font: inherit; }
-.reminder-setting select:focus-visible { outline: 2px solid var(--sheet-action); }
 .reminder-dialog { text-align: center; }
 .reminder-pet { width: 118px; height: 88px; object-fit: contain; }
 .reminder-dialog p { color: var(--muted); margin: 0 0 5px; font-size: 14px; }
@@ -516,8 +505,7 @@ defineExpose({ open })
 .timeline-empty strong { color: var(--sheet-ink); font-size: 16px; }
 .slot-form { display: grid; gap: 14px; padding-block: 6px; }
 .slot-form label { display: grid; min-width: 0; gap: 6px; font-size: 14px; font-weight: 700; }
-.slot-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.slot-form input:is([type='time'], [type='text']) {
+.slot-form input[type='text'] {
   width: 100%;
   min-width: 0;
   min-height: 48px;

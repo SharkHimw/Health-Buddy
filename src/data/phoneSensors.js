@@ -3,6 +3,29 @@ import { Capacitor, registerPlugin } from '@capacitor/core'
 const native = Capacitor.getPlatform() === 'android' && Capacitor.isPluginAvailable('WorkoutSensors')
   ? registerPlugin('WorkoutSensors') : null
 
+export const hasAndroidSettings = Boolean(native)
+
+export async function checkDevicePermissions() {
+  if (native) return native.checkPermissions()
+  async function query(name) {
+    try {
+      return (await navigator.permissions.query({ name })).state
+    } catch {
+      return 'unknown'
+    }
+  }
+  const [location, camera] = await Promise.all([query('geolocation'), query('camera')])
+  return { location, camera }
+}
+
+export function requestDevicePermission(permission) {
+  return native.requestPermissions({ permissions: [permission] })
+}
+
+export function openAppSettings() {
+  return native.openAppSettings()
+}
+
 export async function requestMotionAccess() {
   if (native) return true
   const motion = window.DeviceMotionEvent
@@ -10,12 +33,13 @@ export async function requestMotionAccess() {
   return !motion.requestPermission || await motion.requestPermission() === 'granted'
 }
 
-export async function prepareWorkout() {
+export async function prepareWorkout(locationEnabled = true) {
   if (native) {
+    if (!locationEnabled) return true
     // 定位授权失败时，加速度计仍可独立工作。
     const permissions = await native.checkPermissions().catch(() => null)
     if (permissions && permissions.location !== 'granted') {
-      await native.requestPermissions({ permissions: ['location'] }).catch(() => null)
+      await requestDevicePermission('location').catch(() => null)
     }
     return true
   }
@@ -58,20 +82,22 @@ export function watchMotion(listener) {
   }
 }
 
-export function watchPosition(listener) {
+export function watchPosition(listener, locationEnabled = true) {
   let active = true
   const send = point => {
-    if (active && (!document.hidden || point.status === 'interrupted')) listener(point)
+    if (active && (point.status === 'interrupted' || (locationEnabled && !document.hidden))) listener(point)
   }
   if (native) {
+    // 关闭 GPS 后仍需保持运动页常亮，并在应用退到后台时暂停。
     const handle = native.addListener('position', send)
-    native.setWorkout({ enabled: true }).catch(() => send({ status: 'unavailable' }))
+    native.setWorkout({ enabled: true, locationEnabled }).catch(() => send({ status: 'unavailable' }))
     return () => {
       active = false
       native.setWorkout({ enabled: false }).catch(() => {})
       handle.then(subscription => subscription.remove()).catch(() => {})
     }
   }
+  if (!locationEnabled) return
   if (!navigator.geolocation || !window.isSecureContext) {
     send({ status: 'unavailable' })
     return

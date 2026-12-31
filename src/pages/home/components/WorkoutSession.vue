@@ -1,6 +1,7 @@
 <script setup>
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, defineAsyncComponent, inject, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import PetImage from '../../../components/shared/PetImage.vue'
+import { devicePrivacyKey } from '../../../data/devicePrivacy.js'
 import { prepareWorkout } from '../../../data/phoneSensors.js'
 import { locationHints, useWorkoutSensors } from '../../../data/workoutSensors.js'
 import HoldToFinish from './HoldToFinish.vue'
@@ -19,6 +20,7 @@ const phase = ref('idle')
 const activity = ref(activities[0])
 const countdown = ref(3)
 const elapsedSeconds = ref(0)
+const { allowed: deviceAccess } = inject(devicePrivacyKey)
 const sensors = useWorkoutSensors(pauseForBackground)
 const { distanceKm, route, steps, status, motionMissing } = sensors
 const expanded = ref(false)
@@ -31,7 +33,7 @@ const paused = computed(() => phase.value === 'paused')
 const tracking = computed(() => !paused.value && status.value === 'tracking')
 const pose = computed(() => paused.value ? 'workout-paused' : activity.value.id === 'run' ? 'running' : 'walking')
 const gps = computed(() => paused.value ? '已暂停' : ({
-  waiting: '定位中', tracking: 'GPS 良好', weak: '信号弱', denied: '未授权', disabled: '定位关闭',
+  waiting: '定位中', tracking: 'GPS 良好', weak: '信号弱', denied: '未授权', disabled: '定位关闭', off: '定位已关',
 })[status.value] ?? '无定位')
 const hint = computed(() => paused.value
   ? (backgroundPause.value ? '已自动暂停，点继续恢复记录' : '已暂停记录')
@@ -81,7 +83,7 @@ async function open(type = 'walk') {
   countdown.value = 3
   const id = ++setupId
   setPhase('preparing')
-  const permission = prepareWorkout().catch(() => false)
+  const permission = prepareWorkout(deviceAccess.location).catch(() => false)
   await nextTick()
   if (!dialog.value || id !== setupId) return
   dialog.value.showModal()
@@ -116,7 +118,7 @@ function tick() {
       estimatedCalories.value = null
       dialog.value.close()
       setPhase('active')
-      sensors.start(motionAllowed)
+      sensors.start(motionAllowed, deviceAccess.location)
       nextTick(() => cardTitle.value?.focus({ preventScroll: true }))
     }
   } else if (phase.value === 'active') {
@@ -136,7 +138,7 @@ function togglePause() {
     backgroundPause.value = false
     activeSince = performance.now()
     setPhase('active')
-    sensors.start(motionAllowed)
+    sensors.start(motionAllowed, deviceAccess.location)
     timer = setInterval(tick, 100)
   }
 }
@@ -194,6 +196,10 @@ function goBack() {
   finishButton.value?.cancel()
   leaveDialog.value.showModal()
 }
+
+watch(() => deviceAccess.location, enabled => {
+  if (!enabled && phase.value === 'active') sensors.start(motionAllowed, false)
+})
 
 onMounted(() => document.addEventListener('visibilitychange', visibilityChanged))
 onUnmounted(() => {
@@ -276,9 +282,12 @@ defineExpose({ open, updateMetrics, goBack })
 
   <dialog ref="dialog" class="editor workout-dialog" aria-labelledby="workout-dialog-title" @cancel.prevent="cancelSetup">
     <h2 id="workout-dialog-title">准备{{ activity.label }}</h2>
-    <p class="sensor-hint">定位用于记录里程和轨迹，加速度计用于估算步数。锁屏或切到后台会暂停。</p>
-    <label class="network"><input v-model="online" type="checkbox" />联网加载地图</label>
-    <p class="sensor-hint">{{ online ? '将向 OpenStreetMap 请求所在区域的底图。' : '仅在本机网格上显示运动轨迹。' }}</p>
+    <template v-if="deviceAccess.location">
+      <p class="sensor-hint">定位用于记录里程和轨迹，加速度计用于估算步数。锁屏或切到后台会暂停。</p>
+      <label class="network"><input v-model="online" type="checkbox" />联网加载地图</label>
+      <p class="sensor-hint">{{ online ? '将向 OpenStreetMap 请求所在区域的底图。' : '仅在本机网格上显示运动轨迹。' }}</p>
+    </template>
+    <p v-else class="sensor-hint">运动定位已关闭，本次仅计时和计步。锁屏或切到后台会暂停。</p>
     <p v-if="phase === 'preparing'" role="status">正在检查权限…</p>
     <div v-else class="countdown" role="status" aria-atomic="true">
       <span v-if="phase === 'countdown'" :key="countdown">{{ countdown }}</span>

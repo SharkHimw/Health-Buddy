@@ -1,5 +1,8 @@
 <script setup>
 import { computed, nextTick, reactive, ref } from 'vue'
+import OptionPicker from '../../../components/shared/pickers/OptionPicker.vue'
+import TimeField from '../../../components/shared/pickers/TimeField.vue'
+import DateField from '../../../components/shared/pickers/DateField.vue'
 import HealthSheet from '../../../components/shared/HealthSheet.vue'
 import PetImage from '../../../components/shared/PetImage.vue'
 import { kinds, useCircles } from '../../../data/campusCircle.js'
@@ -207,7 +210,8 @@ async function copyInvite() {
         <label>简介（选填）<input v-model.trim="edit.intro" maxlength="80" placeholder="说说大家想一起做什么" /></label>
         <div class="pc-pair">
           <label>每周目标<input v-model.number="edit.goal" required type="number" min="1" max="9999" step="1" inputmode="numeric" /></label>
-          <label>计量方式<select v-model="edit.metric"><option value="days">运动人次</option><option value="km">共同里程（公里）</option></select></label>
+          <OptionPicker v-model="edit.metric" label="计量方式"
+            :options="[{ value: 'days', label: '运动人次' }, { value: 'km', label: '共同里程（公里）' }]" />
         </div>
         <small>{{ edit.metric === 'days' ? '按北京时间，入圈后步行和跑步每天累计满 5 分钟记 1 人次。' : '仅累计开启里程分享的伙伴的距离，请在圈子设置中开启。' }}周一重新计数。</small>
         <label v-if="listedAllowed" class="pc-check"><input type="checkbox" v-model="edit.listed" />公开招募，入圈须经圈主审核</label>
@@ -301,11 +305,12 @@ async function copyInvite() {
       </template>
       <template v-else-if="page === 'event'">
         <div class="pc-pair">
-          <label>运动类型<select v-model="meeting.workout"><option value="walk">步行</option><option value="run">跑步</option></select></label>
+          <OptionPicker v-model="meeting.workout" label="运动类型"
+            :options="[{ value: 'walk', label: '步行' }, { value: 'run', label: '跑步' }]" />
           <label>时长（分钟）<input type="number" v-model.number="meeting.minutes" inputmode="numeric" required min="5" max="180" /></label>
         </div>
-        <label>日期<input type="date" v-model="meeting.day" :min="state.today" :max="shiftDay(state.today, 6)" required /></label>
-        <label>出发时间（北京时间）<input type="time" v-model="meeting.start" required /></label>
+        <DateField v-model="meeting.day" label="日期" :current-day="state.today" :min="state.today" :max="shiftDay(state.today, 6)" />
+        <label>出发时间（北京时间）<TimeField v-model="meeting.start" label="出发时间（北京时间）" /></label>
         <small>伙伴可以各自运动。按约定时间开始，当天累计同类运动达到目标就算完成。公开显示报名人数和完成人数。</small>
       </template>
       <p v-else-if="confirmation">{{ confirmation }}</p>
