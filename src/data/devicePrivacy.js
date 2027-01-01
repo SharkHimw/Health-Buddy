@@ -35,5 +35,5 @@ export function createDevicePrivacy(userId) {
   read()
   onMounted(() => window.addEventListener('storage', sync))
   onUnmounted(() => window.removeEventListener('storage', sync))
-  return { allowed, setAllowed, temporary }
+  return { userId: String(userId), allowed, setAllowed, temporary }
 }

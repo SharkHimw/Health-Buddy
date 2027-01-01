@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, shallowReactive, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Capacitor } from '@capacitor/core'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -18,7 +18,7 @@ defineEmits(['expand'])
 const surface = ref(null)
 const markerContent = document.createElement('div')
 const mode = ref('overview')
-const failedTiles = shallowReactive(new Set())
+
 const bounds = L.latLngBounds([])
 let map, resize, marker, start
 let outline, line, arrows
@@ -49,16 +49,21 @@ function locate() {
 
 function syncRoute() {
   if (!map || !props.route.length) return
-  // 回看时整段绘制，避免每追加一个历史点都重画整条路线。
+  // 回看和解锁后可能一次收到数千个点，整段绘制避免逐点重画。
   const options = { interactive: false, smoothFactor: 1 }
-  if (props.review) {
+  if (props.review || props.route.length - rendered > 1) {
     const segments = []
     for (const point of props.route) {
+      bounds.extend(point)
       if (point.newSegment) segments.push([])
       segments.at(-1).push(point)
     }
-    L.polyline(segments, { ...options, color: 'white', weight: 10 }).addTo(map)
-    L.polyline(segments, { ...options, color: '#05ab39', weight: 6 }).addTo(map)
+    outline ??= L.polyline([], { ...options, color: 'white', weight: props.review ? 10 : 12 }).addTo(map)
+    line ??= L.polyline([], { ...options, color: '#05ab39', weight: props.review ? 6 : 8 }).addTo(map)
+    outline.setLatLngs(segments)
+    line.setLatLngs(segments)
+    rendered = props.route.length
+    updateView()
     marker.setLatLng(props.route.at(-1))
     updateDecorations()
     return
@@ -66,12 +71,13 @@ function syncRoute() {
   while (rendered < props.route.length) {
     const point = props.route[rendered++]
     bounds.extend(point)
-    if (point.newSegment) {
-      outline = L.polyline([], { ...options, color: 'white', weight: 12 }).addTo(map)
-      line = L.polyline([], { ...options, color: '#05ab39', weight: 8 }).addTo(map)
+    outline ??= L.polyline([], { ...options, color: 'white', weight: 12 }).addTo(map)
+    line ??= L.polyline([], { ...options, color: '#05ab39', weight: 8 }).addTo(map)
+    for (const layer of [outline, line]) {
+      const segments = layer.getLatLngs()
+      if (point.newSegment) segments.push([])
+      layer.addLatLng(point, segments.at(-1))
     }
-    outline.addLatLng(point)
-    line.addLatLng(point)
   }
   updateView()
   marker.setLatLng(props.route.at(-1))
@@ -105,11 +111,76 @@ function updateDecorations() {
   arrows.setLatLngs(shapes).bringToFront()
 }
 
-function retryTiles() {
-  for (const tile of failedTiles) {
-    if (tile.isConnected) tile.src = tile.src
+const source = ref('OpenFreeMap')
+const loadFailed = ref(false)
+let background, timeout, generation = 0
+
+async function loadBackground(name, fallback = false) {
+  const token = ++generation
+  clearTimeout(timeout)
+  background?.remove()
+  background = null
+  source.value = name
+  loadFailed.value = false
+  const ready = () => {
+    if (token !== generation) return
+    clearTimeout(timeout)
+    loadFailed.value = false
   }
-  failedTiles.clear()
+  const fail = () => {
+    if (token !== generation) return
+    clearTimeout(timeout)
+    if (fallback) loadBackground('OpenStreetMap')
+    else loadFailed.value = true
+  }
+  timeout = setTimeout(fail, 12000)
+  if (name === 'OpenStreetMap') {
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      referrerPolicy: Capacitor.isNativePlatform() ? 'no-referrer' : 'strict-origin-when-cross-origin',
+      updateWhenIdle: true, keepBuffer: 1,
+    })
+    let errors = 0
+    tiles.on('loading', () => { errors = 0 })
+    tiles.on('tileerror', () => { errors++ })
+    tiles.on('load', () => errors ? fail() : ready())
+    background = tiles.addTo(map)
+    return
+  }
+  try {
+    if (!document.createElement('canvas').getContext('webgl2')) return fail()
+    await import('@maplibre/maplibre-gl-leaflet')
+    if (generation !== token) return
+    const layer = L.maplibreGL({
+      style: 'https://tiles.openfreemap.org/styles/liberty',
+      interactive: false, attributionControl: false, renderWorldCopies: false,
+      localIdeographFontFamily: 'sans-serif',
+    })
+    background = layer
+    layer.addTo(map)
+    const gl = layer.getMaplibreMap()
+    let loaded = false
+    gl.on('sourcedata', event => {
+      if (event.sourceDataType === 'content' && event.tile && event.source?.type === 'vector') {
+        loaded = true
+        ready()
+      }
+    })
+    gl.on('error', event => {
+      if (!loaded && !event.tile) queueMicrotask(fail)
+      else if (loaded && event.tile && generation === token) loadFailed.value = true
+    })
+    gl.on('webglcontextlost', () => queueMicrotask(fail))
+  } catch {
+    fail()
+  }
+}
+
+function switchBackground() {
+  loadBackground(source.value === 'OpenFreeMap' ? 'OpenStreetMap' : 'OpenFreeMap')
+}
+
+function retryTiles() {
+  loadBackground(source.value, source.value === 'OpenFreeMap')
 }
 
 onMounted(() => {
@@ -120,13 +191,7 @@ onMounted(() => {
   for (const point of props.route) bounds.extend(point)
   updateView()
   if (props.online) {
-    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      referrerPolicy: Capacitor.isNativePlatform() ? 'no-referrer' : 'strict-origin-when-cross-origin',
-      updateWhenIdle: true, keepBuffer: 1,
-    })
-    tiles.on('tileerror', ({ tile }) => { if (tile.isConnected) failedTiles.add(tile) })
-    tiles.on('tileunload tileload', ({ tile }) => failedTiles.delete(tile))
-    tiles.addTo(map)
+    loadBackground('OpenFreeMap', true)
     window.addEventListener('online', retryTiles)
   }
   const options = { interactive: false, keyboard: false }
@@ -151,6 +216,8 @@ onMounted(() => {
 
 watch(() => props.route.length, syncRoute)
 onBeforeUnmount(() => {
+  generation++
+  clearTimeout(timeout)
   resize?.disconnect()
   window.removeEventListener('online', retryTiles)
   map?.remove()
@@ -179,8 +246,16 @@ onBeforeUnmount(() => {
       </svg>
     </button>
   </div>
-  <button v-if="failedTiles.size" class="retry" type="button" @click="retryTiles">底图加载失败，点此重试</button>
-  <a v-if="online" class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+  <button v-if="online" class="switch-layer" type="button" aria-label="切换地图来源" @click="switchBackground">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5" /></svg>
+  </button>
+  <button v-if="loadFailed" class="retry" type="button" @click="retryTiles">底图加载失败，点此重试</button>
+  <span v-if="online && source === 'OpenFreeMap'" class="credit">
+    <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>
+    © <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>
+    © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>
+  </span>
+  <a v-else-if="online" class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
   <span v-else class="credit">仅显示轨迹 · 北向上</span>
 </template>
 
@@ -249,6 +324,17 @@ onBeforeUnmount(() => {
   border-width: 0 1.5px 1.5px 0;
   transform: skewY(-25deg) rotate(45deg);
 }
+.switch-layer {
+  position: absolute; left: 12px; top: 79px; width: 40px; height: 40px;
+  display: grid; place-items: center; background: #fffef9f5; color: var(--theme-text, #365f39);
+  border-radius: 50%; box-shadow: 0 3px 11px #233e2430;
+}
+.switch-layer svg { width: 23px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linejoin: round; }
+.review ~ .switch-layer { left: 8px; top: 9px; }
+.credit a { color: inherit; }
+.credit { max-width: calc(100% - 64px); line-height: 1.2; }
+.surface :deep(.maplibregl-map) { position: relative; overflow: hidden; }
+.surface :deep(.maplibregl-canvas) { position: absolute; left: 0; top: 0; }
 .tools { position: absolute; right: 14px; bottom: 43px; display: grid; gap: 10px; }
 .tools button {
   display: grid;

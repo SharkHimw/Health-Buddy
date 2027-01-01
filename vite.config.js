@@ -12,7 +12,7 @@ export default defineConfig({
     fs: {
       deny: [
         '.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**',
-        '**/work/android-avd.local/**',
+        '**/backend/config/**', '**/work/android-avd.local/**',
       ],
     },
     proxy: { '/api': { target: 'http://localhost:8081', changeOrigin: true } },

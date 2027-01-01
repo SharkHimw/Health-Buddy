@@ -23,7 +23,7 @@ export const locationHints = {
   unavailable: '无法使用定位，仍可记录时长',
 }
 
-export function useWorkoutSensors(onInterrupted) {
+export function useWorkoutSensors() {
   const distanceKm = ref(null)
   // 只保存本次运动的有效点。新段起点不与暂停或丢失信号前的位置相连。
   const route = shallowReactive([])
@@ -77,7 +77,6 @@ export function useWorkoutSensors(onInterrupted) {
 
     trackSignal(locationEnabled ? 'waiting' : 'off')
     stopPosition = watchPosition(point => {
-      if (point.status === 'interrupted') return onInterrupted()
       if (point.status) {
         anchor = null
         trackSignal(point.status)

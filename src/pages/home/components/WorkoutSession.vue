@@ -2,7 +2,7 @@
 import { computed, defineAsyncComponent, inject, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import PetImage from '../../../components/shared/PetImage.vue'
 import { devicePrivacyKey } from '../../../data/devicePrivacy.js'
-import { prepareWorkout } from '../../../data/phoneSensors.js'
+import { androidWorkout, prepareWorkout } from '../../../data/phoneSensors.js'
 import { locationHints, useWorkoutSensors } from '../../../data/workoutSensors.js'
 import HoldToFinish from './HoldToFinish.vue'
 import startIcon from '../../../assets/start.svg'
@@ -20,15 +20,20 @@ const phase = ref('idle')
 const activity = ref(activities[0])
 const countdown = ref(3)
 const elapsedSeconds = ref(0)
-const { allowed: deviceAccess } = inject(devicePrivacyKey)
-const sensors = useWorkoutSensors(pauseForBackground)
+const { allowed: deviceAccess, userId } = inject(devicePrivacyKey)
+const sensors = useWorkoutSensors()
 const { distanceKm, route, steps, status, motionMissing } = sensors
 const expanded = ref(false)
 const online = ref(true)
 const leaveDialog = ref(null)
 const leaveButton = ref(null)
 const finishButton = ref(null)
-const backgroundPause = ref(false)
+const serviceNotice = ref('')
+const changing = ref(false)
+let nativeActive = false
+let reading = false
+let lastRead = 0
+let disposed = false
 const paused = computed(() => phase.value === 'paused')
 const tracking = computed(() => !paused.value && status.value === 'tracking')
 const pose = computed(() => paused.value ? 'workout-paused' : activity.value.id === 'run' ? 'running' : 'walking')
@@ -36,7 +41,7 @@ const gps = computed(() => paused.value ? '已暂停' : ({
   waiting: '定位中', tracking: 'GPS 良好', weak: '信号弱', denied: '未授权', disabled: '定位关闭', off: '定位已关',
 })[status.value] ?? '无定位')
 const hint = computed(() => paused.value
-  ? (backgroundPause.value ? '已自动暂停，点继续恢复记录' : '已暂停记录')
+  ? '已暂停记录'
   : tracking.value ? '' : locationHints[status.value])
 const estimatedCalories = ref(null)
 const distance = computed(() => distanceKm.value?.toFixed(2) ?? (route.length ? '0.00' : '—'))
@@ -103,58 +108,133 @@ function cancelSetup() {
   dialog.value.close()
 }
 
+// 串行读取增量，防止定时刷新与结束操作重复追加坐标。
+let queue = Promise.resolve()
+function command(action) {
+  const run = queue.then(async () => {
+    const data = await androidWorkout.workout({
+      action, owner: userId, startedAt, type: activity.value.id,
+      locationEnabled: deviceAccess.location, online: online.value, offset: route.length,
+    })
+    if (disposed || data.missing) return false
+    if (action === 'restore') {
+      if (phase.value !== 'idle') return false
+      activity.value = activities.find(item => item.id === data.type)
+      startedAt = data.startedAt
+      online.value = data.online
+      nativeActive = true
+      setPhase(data.paused ? 'paused' : 'active')
+      if (!data.paused) timer = setInterval(tick, 250)
+    }
+    if (data.offset === route.length) {
+      for (const point of data.points) route.push(point)
+    }
+    status.value = data.status
+    distanceKm.value = data.distanceKm ?? null
+    steps.value = data.steps ?? null
+    motionMissing.value = steps.value == null
+    accumulatedMs = data.elapsedMs
+    activeSince = Date.now()
+    elapsedSeconds.value = Math.floor(data.elapsedMs / 1000)
+    serviceNotice.value = data.notification ? '' : '通知已关闭，可在系统设置中开启运动通知'
+    return true
+  })
+  queue = run.catch(() => {})
+  return run
+}
+
+async function startRecording() {
+  if (!androidWorkout) {
+    sensors.start(motionAllowed, deviceAccess.location)
+    return
+  }
+  changing.value = true
+  try {
+    nativeActive = await command('start')
+  } catch {
+    if (!disposed) {
+      serviceNotice.value = '后台服务未启动，锁屏后可能只记录时长。请检查定位或身体活动权限'
+      sensors.start(motionAllowed, deviceAccess.location)
+    }
+  } finally {
+    changing.value = false
+  }
+}
+
+async function refreshWorkout() {
+  if (!nativeActive || reading || changing.value || document.hidden) return
+  reading = true
+  lastRead = Date.now()
+  try {
+    if (!await command('read')) {
+      nativeActive = false
+      serviceNotice.value = '系统已停止后台服务，当前仅计时'
+    }
+  } catch {
+    serviceNotice.value = '正在重新读取运动数据…'
+  } finally {
+    reading = false
+  }
+}
+
 function tick() {
   const now = performance.now()
   if (phase.value === 'countdown') {
     countdown.value = Math.max(1, Math.ceil((countdownEnd - now) / 1000))
     if (now >= countdownEnd) {
       startedAt = new Date().toISOString()
-      activeSince = now
+      activeSince = Date.now()
       accumulatedMs = 0
       elapsedSeconds.value = 0
       expanded.value = false
       sensors.reset()
-      backgroundPause.value = false
+      serviceNotice.value = ''
       estimatedCalories.value = null
       dialog.value.close()
       setPhase('active')
-      sensors.start(motionAllowed, deviceAccess.location)
+      startRecording()
       nextTick(() => cardTitle.value?.focus({ preventScroll: true }))
     }
   } else if (phase.value === 'active') {
-    elapsedSeconds.value = Math.floor((accumulatedMs + now - activeSince) / 1000)
+    if (nativeActive && Date.now() - lastRead >= 1000) refreshWorkout()
+    elapsedSeconds.value = Math.floor((accumulatedMs + Math.max(0, Date.now() - activeSince)) / 1000)
   }
 }
 
-function togglePause() {
+async function togglePause() {
+  if (changing.value) return
   finishButton.value?.cancel()
-  if (phase.value === 'active') {
-    accumulatedMs += performance.now() - activeSince
-    elapsedSeconds.value = Math.floor(accumulatedMs / 1000)
+  const pausing = phase.value === 'active'
+  changing.value = true
+  try {
+    if (nativeActive) {
+      if (!await command(pausing ? 'pause' : 'resume')) throw new Error()
+    } else if (pausing) {
+      accumulatedMs += Math.max(0, Date.now() - activeSince)
+      elapsedSeconds.value = Math.floor(accumulatedMs / 1000)
+      sensors.stop()
+    } else {
+      activeSince = Date.now()
+      sensors.start(motionAllowed, deviceAccess.location)
+    }
     stopTimer()
-    sensors.stop()
-    setPhase('paused')
-  } else if (phase.value === 'paused') {
-    backgroundPause.value = false
-    activeSince = performance.now()
-    setPhase('active')
-    sensors.start(motionAllowed, deviceAccess.location)
-    timer = setInterval(tick, 100)
+    setPhase(pausing ? 'paused' : 'active')
+    if (!pausing) timer = setInterval(tick, 250)
+  } catch {
+    serviceNotice.value = '运动状态切换失败，请重试'
+  } finally {
+    changing.value = false
   }
 }
 
 function visibilityChanged() {
-  if (!document.hidden) return
-  if (phase.value === 'countdown') cancelSetup()
-  pauseForBackground()
-}
-
-function pauseForBackground() {
+  if (document.hidden) {
+    if (phase.value === 'countdown') cancelSetup()
+    return
+  }
   if (phase.value === 'active') {
-    leaveDialog.value?.close()
-    expanded.value = false
-    backgroundPause.value = true
-    togglePause()
+    tick()
+    refreshWorkout()
   }
 }
 
@@ -168,10 +248,21 @@ function updateMetrics(metrics) {
   }
 }
 
-function finish() {
-  if (phase.value !== 'active' && !paused.value) return
+async function finish() {
+  if (changing.value || (phase.value !== 'active' && !paused.value)) return
   leaveDialog.value?.close()
-  if (phase.value === 'active') tick()
+  if (nativeActive) {
+    changing.value = true
+    try {
+      await command('finish')
+      nativeActive = false
+    } catch {
+      serviceNotice.value = '无法结束运动，请重试'
+      return
+    } finally {
+      changing.value = false
+    }
+  } else if (phase.value === 'active') tick()
   stopTimer()
   sensors.stop()
   emit('finish', {
@@ -198,11 +289,18 @@ function goBack() {
 }
 
 watch(() => deviceAccess.location, enabled => {
-  if (!enabled && phase.value === 'active') sensors.start(motionAllowed, false)
+  if (enabled) return
+  if (nativeActive) command('read').catch(() => {})
+  else if (phase.value === 'active') sensors.start(motionAllowed, false)
 })
 
-onMounted(() => document.addEventListener('visibilitychange', visibilityChanged))
+onMounted(() => {
+  document.addEventListener('visibilitychange', visibilityChanged)
+  if (androidWorkout) command('restore').catch(() => {})
+})
 onUnmounted(() => {
+  disposed = true
+  if (androidWorkout && startedAt && (nativeActive || changing.value)) command('finish').catch(() => {})
   setupId++
   document.removeEventListener('visibilitychange', visibilityChanged)
   stopTimer()
@@ -231,7 +329,8 @@ defineExpose({ open, updateMetrics, goBack })
             {{ gps }}
           </span>
         </div>
-        <span v-if="route.length && hint" class="map-hint" role="status">{{ hint }}</span>
+        <span v-if="serviceNotice" class="map-hint" role="status">{{ serviceNotice }}</span>
+        <span v-else-if="route.length && hint" class="map-hint" role="status">{{ hint }}</span>
       </div>
 
       <div class="dashboard">
@@ -283,11 +382,12 @@ defineExpose({ open, updateMetrics, goBack })
   <dialog ref="dialog" class="editor workout-dialog" aria-labelledby="workout-dialog-title" @cancel.prevent="cancelSetup">
     <h2 id="workout-dialog-title">准备{{ activity.label }}</h2>
     <template v-if="deviceAccess.location">
-      <p class="sensor-hint">定位用于记录里程和轨迹，加速度计用于估算步数。锁屏或切到后台会暂停。</p>
+      <p class="sensor-hint">定位用于记录里程和轨迹，运动传感器用于计步。</p>
       <label class="network"><input v-model="online" type="checkbox" />联网加载地图</label>
-      <p class="sensor-hint">{{ online ? '将向 OpenStreetMap 请求所在区域的底图。' : '仅在本机网格上显示运动轨迹。' }}</p>
+      <p class="sensor-hint">{{ online ? '联网底图由 OpenFreeMap 或 OpenStreetMap 提供。' : '仅在本机网格上显示运动轨迹。' }}</p>
     </template>
-    <p v-else class="sensor-hint">运动定位已关闭，本次仅计时和计步。锁屏或切到后台会暂停。</p>
+    <p v-else class="sensor-hint">运动定位已关闭，本次仅计时和计步。</p>
+    <p class="sensor-hint">{{ androidWorkout ? '锁屏后继续记录。允许通知后，可在锁屏查看运动数据。' : '切到后台仍会计时，浏览器可能限制定位和计步。' }}</p>
     <p v-if="phase === 'preparing'" role="status">正在检查权限…</p>
     <div v-else class="countdown" role="status" aria-atomic="true">
       <span v-if="phase === 'countdown'" :key="countdown">{{ countdown }}</span>

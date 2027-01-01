@@ -3,6 +3,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core'
 const native = Capacitor.getPlatform() === 'android' && Capacitor.isPluginAvailable('WorkoutSensors')
   ? registerPlugin('WorkoutSensors') : null
 
+export const androidWorkout = native
 export const hasAndroidSettings = Boolean(native)
 
 export async function checkDevicePermissions() {
@@ -35,18 +36,23 @@ export async function requestMotionAccess() {
 
 export async function prepareWorkout(locationEnabled = true) {
   if (native) {
-    if (!locationEnabled) return true
-    // 定位授权失败时，加速度计仍可独立工作。
-    const permissions = await native.checkPermissions().catch(() => null)
-    if (permissions && permissions.location !== 'granted') {
+    const { sdk } = await native.platform()
+    const permissions = await native.checkPermissions()
+    if (locationEnabled && permissions.location !== 'granted') {
       await requestDevicePermission('location').catch(() => null)
+    }
+    if (sdk >= 29 && permissions.activity !== 'granted') {
+      await requestDevicePermission('activity').catch(() => null)
+    }
+    if (sdk >= 33 && permissions.notifications !== 'granted') {
+      await requestDevicePermission('notifications').catch(() => null)
     }
     return true
   }
   return requestMotionAccess()
 }
 
-// 日常计步和运动计步共用一个硬件监听，各自决定何时累加。
+// 网页计步共享一个监听。Android 运动期间由前台服务独立计步。
 const motionListeners = new Set()
 let motionHandle
 
@@ -84,19 +90,7 @@ export function watchMotion(listener) {
 
 export function watchPosition(listener, locationEnabled = true) {
   let active = true
-  const send = point => {
-    if (active && (point.status === 'interrupted' || (locationEnabled && !document.hidden))) listener(point)
-  }
-  if (native) {
-    // 关闭 GPS 后仍需保持运动页常亮，并在应用退到后台时暂停。
-    const handle = native.addListener('position', send)
-    native.setWorkout({ enabled: true, locationEnabled }).catch(() => send({ status: 'unavailable' }))
-    return () => {
-      active = false
-      native.setWorkout({ enabled: false }).catch(() => {})
-      handle.then(subscription => subscription.remove()).catch(() => {})
-    }
-  }
+  const send = point => { if (active) listener(point) }
   if (!locationEnabled) return
   if (!navigator.geolocation || !window.isSecureContext) {
     send({ status: 'unavailable' })
